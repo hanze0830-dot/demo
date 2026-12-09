@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>短剧版权包维度状态明细 · V1.1 交互 Demo</title>
+<style>
+:root{--primary:#13b9bd;--active:#17a88f;--line:#e5e8ec;--ink:#303b49;--muted:#87919f;--bg:#f1f3f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--active);outline-offset:3px}.demo-banner{padding:13px 24px;display:flex;justify-content:space-between;gap:20px;align-items:center;color:#687384;font-size:12px;background:#fff;border-bottom:1px solid var(--line)}.demo-banner strong{color:#465263;font-size:13px}.demo-banner a{color:#158d91;text-decoration:none}.window{background:#fff;min-height:650px;margin:16px 20px;border:1px solid #dfe4e9;box-shadow:0 3px 14px #22334506}.window-title{height:48px;display:flex;align-items:center;padding:0 20px;justify-content:space-between;border-bottom:1px solid var(--line)}h1{font-size:15px;margin:0;display:flex;align-items:center;gap:10px}h1:before{content:"";width:4px;height:16px;background:var(--active);border-radius:2px}.icon-close{background:none;border:0;font-size:23px;line-height:1;color:#7d8795;padding:4px 8px}.tabs{display:flex;flex-wrap:wrap;background:#f5f6f8;border-bottom:1px solid #dfe4e9;padding-left:1px;gap:3px}.tab{height:42px;padding:0 24px;background:none;color:#8d99ac;font-weight:600;border:0;border-radius:3px 3px 0 0}.tab.active{background:var(--active);color:white}.panel{padding:20px}.toolbar{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:14px}.caption{font-size:13px;color:#687384}.caption b{font-weight:500;color:#354254}.button{border:1px solid var(--line);background:white;color:#596575;padding:7px 15px;border-radius:3px;white-space:nowrap}.button.primary{background:var(--primary);border-color:var(--primary);color:white}.button:disabled{cursor:wait;opacity:.65}.table-wrap{overflow:auto;border:1px solid var(--line);max-height:600px}table{border-collapse:separate;border-spacing:0;width:100%;min-width:1440px;font-size:13px;text-align:left}th{background:#f7f8fa;color:#596575;font-weight:500;height:45px;white-space:nowrap;position:sticky;top:0;z-index:2}th,td{padding:12px 16px;border-bottom:1px solid var(--line)}tbody tr:last-child td{border-bottom:0}td{height:66px;background:#fff}tbody tr:hover td{background:#f9fcfc}.pkg-col{min-width:300px;width:25%;position:sticky;left:0;z-index:1;border-right:1px solid #edf0f3}th.pkg-col{z-index:3;background:#f7f8fa}.package-name{font-weight:500;color:#2b3d4d;font-size:14px}.package-code{font-size:12px;color:#929ba8;margin-top:3px;overflow-wrap:anywhere}.product{min-width:110px;white-space:nowrap}.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border:1px solid;border-radius:4px;white-space:nowrap;font-size:12px}.badge:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}.green{color:#16966a;background:#effaf5;border-color:#ceeedd}.blue{color:#4881af;background:#f0f6fb;border-color:#d9e6f2}.red{color:#ce5557;background:#fff3f3;border-color:#f4d5d5}.gray{color:#7a8492;background:#f5f6f8;border-color:#e3e6eb}.show-yes{font-weight:600;color:#139365;white-space:nowrap}.show-no{color:#9aa2ad;white-space:nowrap}.datetime{font-variant-numeric:tabular-nums;white-space:nowrap;color:#596575;font-size:12px}.dash{color:#adb5c0}.table-note{color:#8c96a3;font-size:12px;padding-top:10px}.footer{display:flex;justify-content:center;padding:22px 20px 24px}.state-cell{text-align:center;height:250px;color:#7e8997}.state-cell p{margin:7px 0 14px}.error-icon{color:#cc5c5c;font-size:24px}.demo-tools{margin:0 20px 24px;border:1px dashed #ccd4dc;border-radius:5px;background:#f8fafb;color:#667482;font-size:12px}.demo-tools summary{padding:13px 16px;cursor:pointer}.tools-body{padding:3px 16px 17px}.tool-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}.tool-row select{border:1px solid #d8dfe5;background:#fff;border-radius:3px;padding:6px 9px;color:#465365}.tool-row label{display:flex;gap:7px;align-items:center}.tool-row .button{padding:5px 12px;font-size:12px}.tools-note{max-width:1000px;color:#8793a0}.toast{position:fixed;bottom:30px;left:50%;transform:translate(-50%,12px);padding:11px 20px;background:#293545eb;color:white;border-radius:5px;font-size:13px;opacity:0;pointer-events:none;transition:.18s;z-index:9}.toast.visible{opacity:1;transform:translate(-50%,0)}.closed{margin:60px auto;text-align:center;color:#81909f}.closed[hidden]{display:none}@media(min-width:1850px){table{min-width:1500px}.datetime{font-size:13px}}@media(max-width:800px){.window{margin:10px}.panel{padding:12px}.tab{padding:0 14px}.demo-banner{padding:10px 14px;align-items:flex-start}.demo-tools{margin:0 10px 20px}.toolbar{align-items:flex-start}.caption{max-width:65%}}
+.filter-form{margin-bottom:18px;padding:16px;background:#fafbfc;border:1px solid var(--line);border-radius:3px}.filter-primary{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.2fr 1fr;gap:14px}.filter-field{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px;color:#657181}.filter-field>span{white-space:nowrap}.filter-field input,.filter-field select,.filter-time select,.filter-time input{min-width:0;width:100%;height:32px;border:1px solid #d8dfe5;border-radius:3px;background:#fff;color:#465365;padding:4px 8px;font-family:inherit;font-size:12px;line-height:1.5}.filter-field input::placeholder{color:#a0a8b3}.filter-form input:focus-visible{outline:2px solid var(--active);outline-offset:2px}.filter-time{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:14px;color:#7e8997;font-size:12px}.filter-time label{display:flex;align-items:center;gap:8px}.filter-time select{width:174px}.filter-time input{width:202px}.filter-time .button{font-size:12px;padding:5px 17px}.filter-error{margin:8px 0 0;color:#c65454;font-size:12px}.filter-hint{font-size:12px;color:#9aa3af}.filter-time .filter-actions{display:flex;gap:8px;margin-left:auto}.state-cell .button{font-size:12px}.filter-form select{cursor:pointer}@media(max-width:1250px){.filter-primary{grid-template-columns:repeat(3,minmax(0,1fr))}.filter-time .filter-actions{margin-left:0}}@media(max-width:700px){.filter-primary{grid-template-columns:1fr}.filter-field>span{width:128px}.filter-time{align-items:flex-start}.filter-time label{width:100%}.filter-time label>span{width:74px}.filter-time label input,.filter-time label select{flex:1;width:auto}.filter-hint{width:100%}}
+</style>
+</head>
+<body>
+<div class="demo-banner"><span><strong>短剧版权 · 包维度状态明细</strong>　V1.1 交互 Demo · 所有状态与时间均为演示数据</span><a href="https://www.tapd.cn/tapd_fe/63476182/story/detail/1163476182001028548">查看 PRD ↗</a></div>
+<main class="window" id="detail-window">
+ <header class="window-title"><h1>短剧详情</h1><button class="icon-close" aria-label="关闭详情" data-close>×</button></header>
+ <nav class="tabs" aria-label="短剧详情页签"><button class="tab">短剧信息</button><button class="tab active" aria-current="page">版权</button><button class="tab">原始配置</button><button class="tab">附件</button><button class="tab">剧集</button><button class="tab">演员信息</button><button class="tab">父子关系</button><button class="tab">系列关系</button></nav>
+ <section class="panel" id="copyright">
+  <form id="filter-form" class="filter-form" aria-label="包版权筛选">
+   <div class="filter-primary">
+    <label class="filter-field"><span>包名</span><input id="filter-keyword" type="search" placeholder="包名称 / 包标识" autocomplete="off"></label>
+    <label class="filter-field"><span>产品线</span><select id="filter-product"><option value="">全部</option></select></label>
+    <label class="filter-field"><span>版权状态</span><select id="filter-copyright"><option value="">全部</option><option>上架</option><option>入库</option></select></label>
+    <label class="filter-field"><span>TT媒资库审核状态</span><select id="filter-audit"><option value="">全部</option><option>未送审</option><option>过审</option><option>过审失败</option></select></label>
+    <label class="filter-field"><span>包内是否展示</span><select id="filter-visible"><option value="">全部</option><option value="yes">是</option><option value="no">否</option></select></label>
+   </div>
+   <div class="filter-time">
+    <label><span>时间类型</span><select id="filter-time-field"><option value="first">版权首次上架时间</option><option value="latest">版权最新上架时间</option><option value="passed">媒资库过审时间</option></select></label>
+    <label><span>开始时间</span><input id="filter-start" type="datetime-local" step="1"></label>
+    <label><span>结束时间</span><input id="filter-end" type="datetime-local" step="1"></label>
+    <span class="filter-hint">未填时间则不限</span>
+    <div class="filter-actions"><button class="button primary" type="submit">查询</button><button class="button" type="button" id="reset-filters">重置</button></div>
+   </div>
+   <p id="filter-error" class="filter-error" role="alert" hidden></p>
+  </form>
+  <div class="toolbar"><div class="caption">包版权明细 <b id="row-count"></b></div><button class="button primary" id="refresh">刷新版权配置</button></div>
+  <div class="table-wrap" aria-busy="false" id="table-wrap"><table aria-label="各包版权与媒资库审核状态">
+   <thead><tr><th class="pkg-col">包名</th><th>产品线</th><th>版权状态</th><th>TT媒资库审核状态</th><th title="本剧在当前包首次成功上架的时间">版权首次上架时间</th><th title="本剧在当前包最近一次成功上架的时间">版权最新上架时间</th><th title="TT 包最近一次成功过审的时间；非 TT 包不适用">媒资库过审时间</th><th title="TT 包：上架且过审；非 TT 包：上架">包内是否展示</th></tr></thead>
+   <tbody id="rows"></tbody>
+  </table></div>
+  <div class="table-note">TT 包上架且过审时展示；非 TT 包上架即可展示。非 TT 包的媒资库字段以「—」展示。</div>
+ </section>
+ <footer class="footer"><button class="button primary" data-close>✓&nbsp; 关闭</button></footer>
+</main>
+<div id="closed" class="closed" hidden><p>短剧详情已关闭</p><button id="reopen" class="button primary">重新打开详情</button></div>
+<details class="demo-tools" id="demo-scenarios"><summary>演示场景（仅用于核对交互，不属于产品功能）</summary><div class="tools-body">
+ <div class="tool-row"><span>页面状态</span><button class="button" data-state="normal">正常数据</button><button class="button" data-state="empty">空数据</button><button class="button" data-state="error">加载失败</button><button class="button" id="reset">重置演示</button></div>
+ <div class="tool-row"><span>TikTok 小程序场景</span><label>版权状态<select id="copyright-select"><option>上架</option><option>入库</option></select></label><label>媒资库状态<select id="audit-select"><option>未送审</option><option selected>过审</option><option>过审失败</option></select></label><button class="button" id="apply">应用状态</button></div>
+ <p class="tools-note">此处仅模拟状态变化：入库→上架记录一次上架事件；变为过审记录一次成功过审事件。刷新只重新读取当前演示数据。示例含曾上架后入库、曾过审后审核失败、缺少历史时间等情况。重新打开文件会恢复初始数据。</p>
+</div></details>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+const INITIAL_ROWS = [
+ {id:'tt-main',name:'TikTok小程序',code:'com.storymatrix.dramamini.tt',product:'海外短剧',isTT:true,copyright:'上架',audit:'过审',first:'2026-11-06 10:20:00',latest:'2026-12-07 14:30:00',passed:'2026-12-07 15:12:00'},
+ {id:'hippo',name:'HippoReels-TikTok小程序',code:'com.miniframe.hippomini.hipporeels',product:'免费海外短剧',isTT:true,copyright:'上架',audit:'未送审',first:'2026-12-08 09:10:00',latest:'2026-12-08 09:10:00',passed:null},
+ {id:'shortplay',name:'ShortPlay-TikTok小程序',code:'com.miniframe.hippomini.shortplay',product:'免费海外短剧',isTT:true,copyright:'上架',audit:'过审失败',first:'2026-11-25 16:00:00',latest:'2026-12-06 11:20:00',passed:'2026-11-25 16:30:00'},
+ {id:'globeshort',name:'GlobeShort-TikTok小程序',code:'com.miniframe.hippomini.globeshort',product:'免费海外短剧',isTT:true,copyright:'入库',audit:'过审',first:'2026-11-16 10:00:00',latest:'2026-11-16 10:00:00',passed:'2026-11-16 10:40:00'},
+ {id:'dramalama',name:'DramaPop-TikTok小程序',code:'com.miniframe.hippomini.dramapop',product:'免费海外短剧',isTT:true,copyright:'入库',audit:'未送审',first:null,latest:null,passed:null},
+ {id:'reelly',name:'Reellyy-TikTok小程序',code:'com.miniframe.hippomini.reellyy',product:'免费海外短剧',isTT:true,copyright:'入库',audit:'过审失败',first:null,latest:null,passed:null},
+ {id:'dramabox',name:'DramaBox（安卓、IOS）',code:'com.storymatrix.drama',product:'海外短剧',isTT:false,copyright:'上架',audit:null,first:'2026-10-16 10:00:00',latest:'2026-12-05 09:30:00',passed:null},
+ {id:'seo',name:'海外SEO短剧',code:'com.storymatrix.dramaseo',product:'海外短剧',isTT:false,copyright:'上架',audit:null,first:null,latest:null,passed:null},
+ {id:'dana',name:'DANA小程序',code:'com.storymatrix.dramamini.dana',product:'海外短剧',isTT:false,copyright:'入库',audit:null,first:'2026-11-12 13:10:00',latest:'2026-11-20 16:20:00',passed:null},
+ {id:'lite',name:'Dramabox Lite',code:'com.storymatrix.lite',product:'海外短剧',isTT:false,copyright:'入库',audit:null,first:null,latest:null,passed:null},
+ {id:'nest',name:'DramaNest',code:'com.storymatrix.dramamini.nest',product:'海外短剧',isTT:false,copyright:'上架',audit:null,first:'2026-12-03 14:00:00',latest:'2026-12-03 14:00:00',passed:null},
+ {id:'reelife',name:'Reelife App',code:'com.miniframe.hippo',product:'免费海外短剧',isTT:false,copyright:'入库',audit:null,first:null,latest:null,passed:null}
+];
+function visibleInPackage(row){return row.copyright==='上架' && (!row.isTT || row.audit==='过审');}
+function changeCopyright(row,status,time){
+ if(!['上架','入库'].includes(status)) throw new Error('非法版权状态');
+ const next={...row,copyright:status};
+ if(status==='上架' && row.copyright!=='上架'){
+  // 已有历史上架事件但缺失首次时间时，保持未知，不用本次时间补造历史。
+  if(!row.hasShelfHistory && !row.first && !row.latest) next.first=time;
+  next.latest=time; next.hasShelfHistory=true;
+ }
+ return next;
+}
+function changeAudit(row,status,time){
+ if(!row.isTT) return {...row};
+ if(!['未送审','过审','过审失败'].includes(status)) throw new Error('非法审核状态');
+ return {...row,audit:status,passed:status==='过审' && row.audit!=='过审'?time:row.passed};
+}
+function cloneInitial(){
+ const productOrder=['海外短剧','免费海外短剧'];
+ const packageOrder=['dramabox','seo','dana','lite','tt-main','nest','reelife','hippo','shortplay','globeshort','dramalama','reelly'];
+ return INITIAL_ROWS.map(row=>({...row,hasShelfHistory:!!row.first || !!row.latest || row.copyright==='上架'})).sort((a,b)=>productOrder.indexOf(a.product)-productOrder.indexOf(b.product) || packageOrder.indexOf(a.id)-packageOrder.indexOf(b.id));
+}
+function emptyFilters(){return {keyword:'',product:'',copyright:'',audit:'',visible:'',timeField:'first',start:'',end:''};}
+function normalizeFilterTime(value){const time=value.replace('T',' ');return time.length===16?time+':00':time;}
+function filterRows(data,filters){
+ const keyword=filters.keyword.trim().toLowerCase(),start=normalizeFilterTime(filters.start),end=normalizeFilterTime(filters.end);
+ return data.filter(row=>{
+  if(keyword && !row.name.toLowerCase().includes(keyword) && !row.code.toLowerCase().includes(keyword))return false;
+  if(filters.product && row.product!==filters.product)return false;
+  if(filters.copyright && row.copyright!==filters.copyright)return false;
+  if(filters.audit && (!row.isTT || row.audit!==filters.audit))return false;
+  if(filters.visible && visibleInPackage(row)!==(filters.visible==='yes'))return false;
+  if(start || end){
+   const value=filters.timeField==='passed' && !row.isTT?null:row[filters.timeField];
+   if(!value || (start && value<start) || (end && value>end))return false;
+  }
+  return true;
+ });
+}
+function hasFilters(filters){return !!(filters.keyword.trim() || filters.product || filters.copyright || filters.audit || filters.visible || filters.start || filters.end);}
+let rows=cloneInitial(), state='normal', busy=false, toastTimer;
+let activeFilters=emptyFilters();
+const $=id=>document.getElementById(id);
+const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function badge(text,kind){return '<span class="badge '+kind+'">'+escapeHTML(text)+'</span>';}
+function dateCell(time,title){return '<td class="datetime"'+(title?' title="'+escapeHTML(title)+'"':'')+'>'+(time?escapeHTML(time):'<span class="dash">—</span>')+'</td>';}
+function render(){
+ const matches=filterRows(rows,activeFilters);
+ $('row-count').textContent=state==='normal'?(hasFilters(activeFilters)?'· 筛选结果 '+matches.length+' / '+rows.length+' 个包':'· 共 '+rows.length+' 个包'):'';
+ if(state==='empty'){$('rows').innerHTML='<tr><td colspan="8" class="state-cell">暂无包名数据</td></tr>';return;}
+ if(state==='error'){$('rows').innerHTML='<tr><td colspan="8" class="state-cell"><span class="error-icon">!</span><p>版权明细加载失败，请重试</p><button id="retry" class="button">重新加载</button></td></tr>';return;}
+ if(!matches.length){$('rows').innerHTML='<tr><td colspan="8" class="state-cell"><p>暂无符合筛选条件的包</p><button id="clear-no-results" class="button">重置筛选</button></td></tr>';return;}
+ $('rows').innerHTML=matches.map(row=>{
+  const shown=visibleInPackage(row);
+  const audit=row.isTT?badge(row.audit,row.audit==='过审'?'green':row.audit==='过审失败'?'red':'gray'):'<span class="dash" title="非 TT 包不适用">—</span>';
+  const reason=row.isTT?(shown?'版权上架且媒资库过审':row.copyright!=='上架'?'版权未上架':row.audit==='未送审'?'媒资库未送审':'媒资库未过审'):(shown?'非 TT 包，版权已上架':'版权未上架');
+  return '<tr><td class="pkg-col"><div class="package-name">'+escapeHTML(row.name)+'</div><div class="package-code">'+escapeHTML(row.code)+'</div></td><td class="product">'+escapeHTML(row.product)+'</td><td>'+badge(row.copyright,row.copyright==='上架'?'green':'blue')+'</td><td>'+audit+'</td>'+dateCell(row.first)+dateCell(row.latest)+dateCell(row.isTT?row.passed:null,row.isTT?'最近一次成功过审时间，当前能否展示以当前状态为准':'非 TT 包不适用')+'<td><span class="'+(shown?'show-yes':'show-no')+'" title="'+reason+'">'+(shown?'✓ 是':'否')+'</span></td></tr>';
+ }).join('');
+}
+function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2600);}
+async function refresh(){
+ if(busy)return;busy=true;$('refresh').disabled=true;$('refresh').textContent='刷新中…';$('table-wrap').setAttribute('aria-busy','true');
+ try{await new Promise(resolve=>setTimeout(resolve,650));if(state==='error')state='normal';render();toast('版权配置已刷新（演示数据）');}
+ finally{busy=false;$('refresh').disabled=false;$('refresh').textContent='刷新版权配置';$('table-wrap').setAttribute('aria-busy','false');}
+}
+$('refresh').addEventListener('click',refresh);
+$('filter-product').innerHTML='<option value="">全部</option>'+[...new Set(INITIAL_ROWS.map(row=>row.product))].map(product=>'<option value="'+escapeHTML(product)+'">'+escapeHTML(product)+'</option>').join('');
+function resetFilters(){
+ activeFilters=emptyFilters();
+ ['keyword','product','copyright','audit','visible','start','end'].forEach(key=>$('filter-'+key).value='');
+ $('filter-time-field').value='first';$('filter-error').hidden=true;$('filter-error').textContent='';render();
+}
+$('filter-form').addEventListener('submit',event=>{
+ event.preventDefault();
+ const next=emptyFilters();
+ ['keyword','product','copyright','audit','visible','start','end'].forEach(key=>next[key]=$('filter-'+key).value);
+ next.timeField=$('filter-time-field').value;
+ if(next.start && next.end && normalizeFilterTime(next.start)>normalizeFilterTime(next.end)){
+  $('filter-error').textContent='开始时间不能晚于结束时间，请调整后查询。';$('filter-error').hidden=false;return;
+ }
+ activeFilters=next;$('filter-error').hidden=true;$('filter-error').textContent='';render();
+});
+$('reset-filters').addEventListener('click',resetFilters);
+$('rows').addEventListener('click',event=>{if(event.target.id==='retry')refresh();if(event.target.id==='clear-no-results')resetFilters();});
+document.querySelectorAll('[data-state]').forEach(button=>button.addEventListener('click',()=>{state=button.dataset.state;render();}));
+$('apply').addEventListener('click',()=>{
+ const time=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai',hour12:false});
+ const index=rows.findIndex(row=>row.id==='tt-main');
+ rows[index]=changeAudit(changeCopyright(rows[index],$('copyright-select').value,time),$('audit-select').value,time);state='normal';render();toast('已应用 TikTok 小程序的演示状态，包内是否展示已重新计算');
+});
+$('reset').addEventListener('click',()=>{rows=cloneInitial();state='normal';$('copyright-select').value='上架';$('audit-select').value='过审';resetFilters();toast('已恢复初始演示数据');});
+document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>{$('detail-window').hidden=true;$('closed').hidden=false;}));
+$('reopen').addEventListener('click',()=>{$('detail-window').hidden=false;$('closed').hidden=true;});
+document.querySelectorAll('.tab:not(.active)').forEach(button=>button.addEventListener('click',()=>toast('「'+button.textContent+'」沿用现有页面，本次演示仅覆盖版权页签')));
+render();
+</script>
+</body>
+</html>
