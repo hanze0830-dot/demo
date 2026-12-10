@@ -1,0 +1,124 @@
+/* 内容中台 UI tokens · V1.3 · 2026-12-10
+   沿用统一语义色与列宽；V1.3 补齐搜索、日期、组合输入、弹窗及反馈参数。
+   不含未落地的警告/失败/加载建议。 */
+:root {
+
+  /* 颜色 · 已实现 */
+  --ui-primary: #0da3a0;
+  --ui-primary-hover: #098e8b;
+  --ui-primary-soft: #edf8f6;
+  --ui-text-primary: #304d63;
+  --ui-text-secondary: #536c7c;
+  --ui-text-muted: #94a3b2;
+  --ui-page-bg: #f2f5f8;
+  --ui-surface: #ffffff;
+  --ui-border: #dbe4ed;
+  --ui-sidebar-bg: #293446;
+  --ui-success: #348c70;
+  --ui-gold: #b0914e;
+  --ui-gold-bg: #faf5e9;
+  --ui-danger: #b45e65;
+  --ui-danger-bg: #fcf0f0;
+  --ui-focus-color: rgba(13, 163, 160, .12);
+  --ui-primary-dark-surface-hover: rgba(13, 163, 160, .20);
+  --ui-shadow-soft-color: rgba(41, 52, 70, .03);
+  --ui-shadow-float-color: rgba(41, 52, 70, .12);
+  --ui-shadow-modal-color: rgba(41, 52, 70, .20);
+  --ui-overlay-color: rgba(41, 52, 70, .27);
+  --ui-on-dark-soft: rgba(255, 255, 255, .08);
+  --ui-surface-translucent: rgba(255, 255, 255, .75);
+
+  /* 字体 · 已实现 */
+  --ui-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --ui-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ui-font-size-section: 16px;
+  --ui-line-height-section: 26px;
+  --ui-font-size-page-title: 14px;
+  --ui-line-height-page-title: 21px;
+  --ui-font-size-dialog: 17px;
+  --ui-line-height-dialog: 26px;
+  --ui-font-size-body: 13px;
+  --ui-line-height-body: 1.5;
+  --ui-font-size-compact: 12px;
+  --ui-line-height-table: 1.65;
+  --ui-font-size-auxiliary: 11px;
+  --ui-line-height-hint: 1.7;
+
+  /* 尺寸 · 已实现 */
+  --ui-sidebar-width: 200px;
+  --ui-sidebar-width-small: 184px;
+  --ui-topbar-height: 48px;
+  --ui-filter-width: 230px;
+  --ui-filter-width-small: 205px;
+  --ui-filter-width-wide: 260px;
+  --ui-form-max-width: 1240px;
+  --ui-form-label-width: 112px;
+  --ui-form-label-width-small: 108px;
+  --ui-form-column-gap: 36px;
+  --ui-form-column-gap-small: 26px;
+  --ui-form-field-gap: 12px;
+  --ui-form-control-width: 100%;
+  --ui-form-control-max-width: none;
+  --ui-form-row-gap: 20px;
+  --ui-form-control-height: 40px;
+  --ui-filter-control-height: 34px;
+  --ui-choice-height: 36px;
+  --ui-toolbar-button-height: 34px;
+  --ui-toolbar-height: 64px;
+  --ui-form-footer-height: 66px;
+  --ui-table-head-height: 44px;
+  --ui-table-row-css-height: 72px;
+  --ui-row-action-height: 26px;
+  --ui-status-height: 26px;
+  --ui-grade-size: 27px;
+  --ui-filter-collapsed-width: 120px;
+  --ui-filter-collapsed-height: 34px;
+
+  /* 圆角与层级 · 已实现 */
+  --ui-radius-control: 5px;
+  --ui-radius-button-toolbar: 6px;
+  --ui-radius-card-list: 10px;
+  --ui-radius-card-form: 9px;
+  --ui-radius-popover: 8px;
+  --ui-radius-dialog: 12px;
+  --ui-radius-status: 5px;
+  --ui-radius-grade: 6px;
+  --ui-shadow-list: 0 2px 8px var(--ui-shadow-soft-color);
+  --ui-shadow-form: 0 2px 5px var(--ui-shadow-soft-color);
+  --ui-shadow-popover: 0 8px 28px var(--ui-shadow-float-color);
+  --ui-shadow-dialog: 0 18px 64px var(--ui-shadow-modal-color);
+  --ui-z-table-action: 1;
+  --ui-z-table-header: 2;
+  --ui-z-table-action-header: 3;
+  --ui-z-section-nav: 5;
+  --ui-z-filter-collapsed: 6;
+  --ui-z-editor: 9;
+  --ui-z-demo-bar: 20;
+  --ui-z-toast: 90;
+  --ui-z-select-menu: 100;
+  --ui-z-dialog: 110;
+
+  /* 组件尺寸与状态 · V1.3 */
+  --ui-modal-form-width: 1040px;
+  --ui-modal-form-max-height: 1160px;
+  --ui-modal-padding: 24px;
+  --ui-modal-button-height: 36px;
+  --ui-modal-button-min-width: 76px;
+  --ui-modal-button-gap: 8px;
+  --ui-popover-gap: 6px;
+  --ui-viewport-gutter: 12px;
+  --ui-select-option-height: 34px;
+  --ui-select-search-height: 34px;
+  --ui-select-list-max-height: 218px;
+  --ui-calendar-width: 292px;
+  --ui-calendar-day-height: 32px;
+  --ui-calendar-week-height: 28px;
+  --ui-range-index-width: 28px;
+  --ui-range-separator-width: 24px;
+  --ui-range-action-width: 28px;
+  --ui-range-gap: 8px;
+  --ui-disabled-opacity: .45;
+  --ui-focus-outline-width: 2px;
+  --ui-z-dialog-popover: 210;
+  --ui-z-dialog-toast: 200;
+}
