@@ -69,17 +69,17 @@
       </section>
 
       <section class="page hidden" id="classificationView">
-        <div class="page-head"><div class="page-title-wrap"><button class="back" id="backBtn" aria-label="返回原始片库"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div><div class="page-title">内容分级</div><div class="page-sub">Beyond the Mist · <span class="mono">4200090100</span> · 共 80 集</div></div></div><div class="head-actions"><span class="muted" id="lastSaved">最近汇总：2026-12-11 10:26</span><button class="button" id="jumpEpisodes">查看分集配置</button><button class="button primary" id="openImportTop">导入分集模板</button></div></div>
-        <section class="card" id="dramaCard"><div class="card-head"><div><div class="section-title">一、剧维度汇总</div><div class="section-desc">默认从全部分集取最高分级与最高维度分值；国家分级独立汇总，9 维评分只保留一套。</div></div><span class="rating" id="dramaMode">自动汇总</span></div>
+        <div class="page-head"><div class="page-title-wrap"><button class="back" id="backBtn" aria-label="返回原始片库"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div><div class="page-title">内容分级</div><div class="page-sub">Beyond the Mist · <span class="mono">4200090100</span> · 共 80 集</div></div></div><div class="head-actions"><span class="muted" id="lastSaved">最近更新：2026-12-11 10:26</span><button class="button" id="jumpEpisodes">查看分集配置</button><button class="button primary" id="openImportTop">导入分集模板</button></div></div>
+        <section class="card" id="dramaCard"><div class="card-head"><div><div class="section-title">一、剧维度分级</div><div class="section-desc">不同国家 / 地区可采用“分集汇总”或“整剧配置”；通用 9 维评分按分集汇总，不随国家复制。</div></div><span class="rating" id="dramaMode">混合模式</span></div>
           <div class="card-body"><div class="meta-grid"><div class="meta-item"><span class="meta-label">短剧名称</span><span class="meta-value">Beyond the Mist</span></div><div class="meta-item"><span class="meta-label">短剧 ID</span><span class="meta-value mono">4200090100</span></div><div class="meta-item"><span class="meta-label">总集数</span><span class="meta-value">80 集</span></div></div>
-            <div class="summary-bar"><span class="auto-tag">随分集保存 / 导入自动更新</span><span class="muted">空值不参与最高值计算；所有分集为空时剧级显示未配置</span><span class="spacer"></span><button class="op" id="openDramaOverride">特殊情况手动调整</button></div>
+            <div class="summary-bar"><span class="auto-tag">越南按分集汇总；全球按整剧配置</span><span class="muted">分集汇总型国家必须全部分集完成后才生成剧级结果</span><span class="spacer"></span><button class="op" id="openDramaOverride">配置整剧分级</button></div>
             <div class="form-label">国家 / 地区年龄分级</div><div class="age-summary-grid" id="dramaAgeSummary"></div>
-            <div class="form-label">通用 9 维内容评分 <span class="dimension-help">各维度分别取全部分集最高值</span></div><div class="score-summary-grid" id="dramaScoreSummary"></div>
+            <div class="form-label">通用 9 维内容评分 <span class="dimension-help">各维度全部分集完成后，分别取最高值</span></div><div class="score-summary-grid" id="dramaScoreSummary"></div>
           </div>
         </section>
-        <section class="card" id="episodeCard"><div class="card-head"><div><div class="section-title">二、集维度内容分级</div><div class="section-desc">全部国家 / 地区分级平铺展示；每集仅有一套通用 9 维评分，单次编辑全部完成。</div></div><span class="rating" id="configuredSummary">78 / 80 已配置</span></div>
+        <section class="card" id="episodeCard"><div class="card-head"><div><div class="section-title">二、集维度内容分级</div><div class="section-desc">仅展示“分集汇总型”国家 / 地区；全球等整剧配置型分级不在分集重复维护。</div></div><span class="rating" id="configuredSummary">78 / 80 已配置</span></div>
           <div class="episode-toolbar"><button class="button small" id="downloadTemplate">下载导入模板</button><button class="button primary small" id="openImport">导入模板</button><span class="muted">模板按“每集一行”填写，不要求各集使用相同值</span><span class="spacer"></span><select class="select" id="statusFilter" aria-label="配置状态"><option value="all">全部状态</option><option value="configured">已配置</option><option value="empty">未完整配置</option></select><input class="search" id="episodeSearch" placeholder="搜索集数，如 12" inputmode="numeric"></div>
-          <div class="table-wrap"><table class="episode-table"><thead><tr><th>集数</th><th>越南分级</th><th>全球分级<br><span class="muted">虚构示例</span></th><th>暴力</th><th>性暴力</th><th>裸露</th><th>性内容</th><th>毒品</th><th>成瘾物质</th><th>恐怖内容</th><th>粗俗语言</th><th>危险行为</th><th>操作</th></tr></thead><tbody id="episodeBody"></tbody></table></div>
+          <div class="table-wrap"><table class="episode-table"><thead><tr><th>集数</th><th>越南分级</th><th>暴力</th><th>性暴力</th><th>裸露</th><th>性内容</th><th>毒品</th><th>成瘾物质</th><th>恐怖内容</th><th>粗俗语言</th><th>危险行为</th><th>操作</th></tr></thead><tbody id="episodeBody"></tbody></table></div>
           <div class="pagination"><span id="episodeTotal">共 80 集，当前展示 10 集</span><div class="pages"><button class="page-no active">1</button><button class="page-no">2</button><button class="page-no">3</button><button class="page-no">...</button><button class="page-no">8</button></div></div>
         </section>
       </section>
@@ -88,11 +88,11 @@
 </div>
 
 <div class="overlay hidden" id="episodeOverlay" role="dialog" aria-modal="true" aria-labelledby="episodeDialogTitle">
-  <div class="dialog"><div class="dialog-head"><div><div class="dialog-title" id="episodeDialogTitle">编辑第 1 集内容分级</div><div class="dialog-desc">一次编辑全部国家 / 地区年龄分级；9 维评分为跨国家共用信息。</div></div><button class="close" data-close="episode" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><div class="dialog-body"><div class="dialog-section"><div class="form-label">国家 / 地区年龄分级<span class="required">*</span></div><div class="age-flat" id="episodeAges"></div></div><div class="dialog-section"><div class="form-label">通用 9 维内容评分<span class="required">*</span></div><div class="dimension-grid" id="episodeDimensions"></div><div class="form-error" id="episodeError"></div></div></div><div class="dialog-foot"><button class="button" data-close="episode">取消</button><button class="button primary" id="saveEpisode">保存全部配置</button></div></div>
+  <div class="dialog"><div class="dialog-head"><div><div class="dialog-title" id="episodeDialogTitle">编辑第 1 集内容分级</div><div class="dialog-desc">一次编辑全部“分集汇总型”国家 / 地区年龄分级；9 维评分为跨国家共用信息。</div></div><button class="close" data-close="episode" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><div class="dialog-body"><div class="dialog-section"><div class="form-label">分集年龄分级<span class="required">*</span></div><div class="age-flat" id="episodeAges"></div></div><div class="dialog-section"><div class="form-label">通用 9 维内容评分<span class="required">*</span></div><div class="dimension-grid" id="episodeDimensions"></div><div class="form-error" id="episodeError"></div></div></div><div class="dialog-foot"><button class="button" data-close="episode">取消</button><button class="button primary" id="saveEpisode">保存全部配置</button></div></div>
 </div>
 
 <div class="overlay hidden" id="importOverlay" role="dialog" aria-modal="true" aria-labelledby="importDialogTitle">
-  <div class="dialog"><div class="dialog-head"><div><div class="dialog-title" id="importDialogTitle">通过模板导入分集内容分级</div><div class="dialog-desc">模板每集一行，各集可填写不同的国家分级与 9 维评分；导入不会把多集统一成相同值。</div></div><button class="close" data-close="import" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><div class="dialog-body">
+  <div class="dialog"><div class="dialog-head"><div><div class="dialog-title" id="importDialogTitle">通过模板导入分集内容分级</div><div class="dialog-desc">模板每集一行，仅包含分集汇总型国家分级与通用 9 维评分；全球分级在剧维度配置。</div></div><button class="close" data-close="import" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><div class="dialog-body">
     <div class="import-steps"><div class="import-step"><b>1. 下载最新模板</b><span>固定集数与字段名，包含各国家分级枚举说明。</span></div><div class="import-step"><b>2. 逐集填写</b><span>每行对应一集；全部字段为该集自身的值。</span></div><div class="import-step"><b>3. 校验后导入</b><span>先展示错误行，全部通过后一次性写入。</span></div></div>
     <div class="upload-box"><button class="button" id="downloadTemplateInDialog">下载模板</button><input type="file" id="importFile" accept=".xlsx,.xls,.csv" aria-label="选择内容分级模板文件"><span class="file-name" id="importFileName">尚未选择文件</span></div>
     <div id="importPreview" class="hidden"><div class="import-stats"><div class="import-stat"><span>读取行数</span><b>80</b></div><div class="import-stat"><span>可导入</span><b>78</b></div><div class="import-stat error"><span>错误行</span><b>2</b></div></div><table class="preview-table"><thead><tr><th>模板行</th><th>集数</th><th>校验结果</th><th>问题</th></tr></thead><tbody><tr><td>80</td><td>第 79 集</td><td class="error-text">未通过</td><td>越南分级“TV-14”不在可选枚举内</td></tr><tr><td>81</td><td>第 80 集</td><td class="error-text">未通过</td><td>暴力为空；评分必须为 0–4 的整数</td></tr></tbody></table><div class="form-error" id="importError">请修正模板中的 2 行错误后重新上传；本次不会写入任何数据。</div></div>
@@ -100,24 +100,23 @@
 </div>
 
 <div class="overlay hidden" id="dramaOverrideOverlay" role="dialog" aria-modal="true" aria-labelledby="dramaOverrideTitle">
-  <div class="dialog"><div class="dialog-head"><div><div class="dialog-title" id="dramaOverrideTitle">手动调整剧维度结果</div><div class="dialog-desc">仅用于特殊情况；保存后明确标记“人工调整”，可恢复为分集自动汇总值。</div></div><button class="close" data-close="dramaOverride" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><div class="dialog-body"><div class="dialog-section"><div class="form-label">国家 / 地区年龄分级</div><div class="age-flat" id="dramaOverrideAges"></div></div><div class="dialog-section"><div class="form-label">通用 9 维内容评分</div><div class="dimension-grid" id="dramaOverrideDimensions"></div></div></div><div class="dialog-foot"><button class="button" id="restoreDramaAuto">恢复自动汇总</button><button class="button" data-close="dramaOverride">取消</button><button class="button primary" id="saveDramaOverride">保存人工调整</button></div></div>
+  <div class="dialog medium"><div class="dialog-head"><div><div class="dialog-title" id="dramaOverrideTitle">配置整剧分级</div><div class="dialog-desc">仅展示“整剧配置型”国家 / 地区；保存后作为该地区所有分集的生效分级下发。</div></div><button class="close" data-close="dramaOverride" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><div class="dialog-body"><div class="dialog-section"><div class="form-label">国家 / 地区年龄分级<span class="required">*</span></div><div class="age-flat" id="dramaOverrideAges"></div><div class="form-error" id="dramaDirectError"></div></div></div><div class="dialog-foot"><button class="button" data-close="dramaOverride">取消</button><button class="button primary" id="saveDramaOverride">保存整剧分级</button></div></div>
 </div>
 <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
 <script>
   const ageSetsV2={VN:['P','K','T13','T16','T18'],GLOBAL:['G','PG','13+','16+','18+']};
   const countryLabelsV2={VN:'越南',GLOBAL:'全球（虚构示例）'};
-  const countriesV2=['VN','GLOBAL'];
+  const episodeCountriesV2=['VN'];
+  const dramaDirectCountriesV2=['GLOBAL'];
   const dimensionsV2=['暴力','性暴力','裸露','性内容','毒品','成瘾物质','恐怖内容','粗俗语言','危险行为'];
   const episodesV2=Array.from({length:80},(_,i)=>({
     no:i+1,
-    ages:{
-      VN:i===78||i===79?null:(i%11===0?'T18':i%5===0?'T13':'T16'),
-      GLOBAL:i===79?null:(i%17===0?'18+':i%9===0?'16+':'13+')
-    },
+    ages:{VN:i===78||i===79?null:(i%11===0?'T18':i%5===0?'T13':'T16')},
     scores:i===79?[null,null,null,null,null,null,null,null,null]:dimensionsV2.map((_,j)=>(i+j*2)%5)
   }));
-  let editingEpisodeV2=null,episodeDraftV2=null,dramaOverrideV2=null,dramaOverrideDraftV2=null,importRowsV2=[],importErrorsV2=[];
+  let dramaDirectV2={GLOBAL:'13+'};
+  let editingEpisodeV2=null,episodeDraftV2=null,dramaDirectDraftV2=null,importRowsV2=[],importErrorsV2=[];
   const byId=id=>document.getElementById(id);
   function ageButtonsV2(container,country,value,onSelect){
     container.innerHTML=ageSetsV2[country].map(a=>`<button type="button" class="choice ${a===value?'selected':''}" data-age="${a}">${a}</button>`).join('');
@@ -133,64 +132,74 @@
     container.innerHTML='';
     dimensionsV2.forEach((name,i)=>{const item=document.createElement('div');item.className='dimension';item.innerHTML=`<div class="dimension-top"><span class="dimension-name">${name}</span><span class="dimension-help">0–4 分</span></div>`;item.appendChild(scoreControlV2(values[i],v=>onSelect(i,v)));container.appendChild(item)});
   }
-  function renderAgeRowsV2(container,ages,onSelect){
+  function renderAgeRowsV2(container,ages,countries,onSelect){
     container.innerHTML='';
-    countriesV2.forEach(country=>{const row=document.createElement('div');row.className='age-row';row.innerHTML=`<div class="age-row-label"><b>${countryLabelsV2[country]}</b><span>${country==='GLOBAL'?'虚构示例，仅演示扩展':'P / K / T13 / T16 / T18'}</span></div><div class="age-options"></div>`;ageButtonsV2(row.querySelector('.age-options'),country,ages[country],v=>onSelect(country,v));container.appendChild(row)});
+    countries.forEach(country=>{const row=document.createElement('div');row.className='age-row';row.innerHTML=`<div class="age-row-label"><b>${countryLabelsV2[country]}</b><span>${country==='GLOBAL'?'G / PG / 13+ / 16+ / 18+':'P / K / T13 / T16 / T18'}</span></div><div class="age-options"></div>`;ageButtonsV2(row.querySelector('.age-options'),country,ages[country],v=>onSelect(country,v));container.appendChild(row)});
   }
   function autoDramaV2(){
-    const ages={},ageSources={};
-    countriesV2.forEach(country=>{let best=null,bestRank=-1,sources=[];episodesV2.forEach(ep=>{const value=ep.ages[country],rank=ageSetsV2[country].indexOf(value);if(rank>bestRank){best=value;bestRank=rank;sources=value?[ep.no]:[]}else if(value&&rank===bestRank)sources.push(ep.no)});ages[country]=best;ageSources[country]=sources});
-    const scores=dimensionsV2.map((_,i)=>Math.max(...episodesV2.map(ep=>ep.scores[i]===null?-1:ep.scores[i]))).map(v=>v<0?null:v);
-    const scoreSources=scores.map((value,i)=>episodesV2.filter(ep=>ep.scores[i]===value).map(ep=>ep.no));
-    return {ages,scores,ageSources,scoreSources};
+    const ages={},ageSources={},ageConfigured={};
+    episodeCountriesV2.forEach(country=>{
+      const configured=episodesV2.filter(ep=>ep.ages[country]).length;ageConfigured[country]=configured;
+      if(configured!==episodesV2.length){ages[country]=null;ageSources[country]=[];return}
+      let best=null,bestRank=-1,sources=[];
+      episodesV2.forEach(ep=>{const value=ep.ages[country],rank=ageSetsV2[country].indexOf(value);if(rank>bestRank){best=value;bestRank=rank;sources=[ep.no]}else if(rank===bestRank)sources.push(ep.no)});
+      ages[country]=best;ageSources[country]=sources;
+    });
+    const scoreConfigured=dimensionsV2.map((_,i)=>episodesV2.filter(ep=>ep.scores[i]!==null).length);
+    const scores=dimensionsV2.map((_,i)=>scoreConfigured[i]===episodesV2.length?Math.max(...episodesV2.map(ep=>ep.scores[i])):null);
+    const scoreSources=scores.map((value,i)=>value===null?[]:episodesV2.filter(ep=>ep.scores[i]===value).map(ep=>ep.no));
+    return {ages,scores,ageSources,ageConfigured,scoreSources,scoreConfigured};
   }
   function renderDramaV2(){
-    const auto=autoDramaV2(),final=dramaOverrideV2||auto;
-    const mode=byId('dramaMode');if(mode){mode.textContent=dramaOverrideV2?'人工调整':'自动汇总';mode.classList.toggle('empty',!!dramaOverrideV2)}
-    document.querySelector('.summary-bar .auto-tag').textContent=dramaOverrideV2?'人工调整已生效；分集修改不会覆盖人工值':'随分集保存 / 导入自动更新';
-    byId('openDramaOverride').textContent=dramaOverrideV2?'查看 / 修改人工调整':'特殊情况手动调整';
-    byId('dramaAgeSummary').innerHTML=countriesV2.map(country=>{const sources=auto.ageSources[country];return `<div class="age-summary"><div class="age-summary-top"><span class="age-summary-name">${countryLabelsV2[country]}</span><span class="age-summary-value">${final.ages[country]||'未配置'}</span></div><div class="source-note">${dramaOverrideV2?`人工调整；自动汇总为 ${auto.ages[country]||'未配置'}`:`最高值来自 ${sources.slice(0,4).map(n=>`第${n}集`).join('、')}${sources.length>4?' 等':''}`}</div></div>`}).join('');
-    byId('dramaScoreSummary').innerHTML=dimensionsV2.map((name,i)=>`<div class="score-summary"><span>${name}<small>${dramaOverrideV2?`自动汇总 ${auto.scores[i]}`:`最高值来自第 ${auto.scoreSources[i].slice(0,3).join('、')} 集等`}</small></span><b>${final.scores[i]===null?'—':final.scores[i]}</b></div>`).join('');
+    const auto=autoDramaV2();
+    byId('dramaMode').textContent='混合模式';
+    document.querySelector('.summary-bar .auto-tag').textContent='越南按分集汇总；全球按整剧配置';
+    byId('openDramaOverride').textContent='配置整剧分级';
+    const vnSources=auto.ageSources.VN;
+    const vnNote=auto.ages.VN?`分集汇总 · 最高值来自 ${vnSources.slice(0,4).map(n=>`第${n}集`).join('、')}${vnSources.length>4?' 等':''}`:`分集汇总 · 已配置 ${auto.ageConfigured.VN}/80 集；未补齐前越南整剧不可播放`;
+    const globalNote=dramaDirectV2.GLOBAL?'整剧配置 · 下发时应用到全部 80 集':'整剧配置 · 未配置，下游不生成全球分级';
+    byId('dramaAgeSummary').innerHTML=`<div class="age-summary"><div class="age-summary-top"><span class="age-summary-name">${countryLabelsV2.VN} · 分集汇总</span><span class="age-summary-value">${auto.ages.VN||'未配置'}</span></div><div class="source-note">${vnNote}</div></div><div class="age-summary"><div class="age-summary-top"><span class="age-summary-name">${countryLabelsV2.GLOBAL} · 整剧配置</span><span class="age-summary-value">${dramaDirectV2.GLOBAL||'未配置'}</span></div><div class="source-note">${globalNote}</div></div>`;
+    byId('dramaScoreSummary').innerHTML=dimensionsV2.map((name,i)=>{const value=auto.scores[i],sources=auto.scoreSources[i],note=value===null?`已配置 ${auto.scoreConfigured[i]}/80 集，需补齐后自动取最高值`:`最高值来自第 ${sources.slice(0,3).join('、')} 集${sources.length>3?'等':''}`;return `<div class="score-summary"><span>${name}<small>${note}</small></span><b>${value===null?'未配置':value}</b></div>`}).join('');
   }
-  function episodeCompleteV2(ep){return countriesV2.every(c=>ep.ages[c])&&ep.scores.every(v=>v!==null)}
+  function episodeCompleteV2(ep){return episodeCountriesV2.every(c=>ep.ages[c])&&ep.scores.every(v=>v!==null)}
   function getFilteredV2(){const q=byId('episodeSearch').value.trim(),state=byId('statusFilter').value;return episodesV2.filter(ep=>(!q||String(ep.no).includes(q))&&(state==='all'||state==='configured'&&episodeCompleteV2(ep)||state==='empty'&&!episodeCompleteV2(ep))).slice(0,10)}
   function renderEpisodesV2(){
     const rows=getFilteredV2();
-    byId('episodeBody').innerHTML=rows.map(ep=>`<tr><td>第 ${ep.no} 集</td>${countriesV2.map(c=>`<td><span class="rating ${ep.ages[c]?'':'empty'}">${ep.ages[c]||'未配置'}</span></td>`).join('')}${ep.scores.map(v=>`<td class="score-cell ${v===null?'empty':''}">${v===null?'—':v}</td>`).join('')}<td><button class="op" data-edit-v2="${ep.no}">编辑</button></td></tr>`).join('')||`<tr><td colspan="13" class="muted" style="height:180px">没有找到匹配的分集</td></tr>`;
+    byId('episodeBody').innerHTML=rows.map(ep=>`<tr><td>第 ${ep.no} 集</td>${episodeCountriesV2.map(c=>`<td><span class="rating ${ep.ages[c]?'':'empty'}">${ep.ages[c]||'未配置'}</span></td>`).join('')}${ep.scores.map(v=>`<td class="score-cell ${v===null?'empty':''}">${v===null?'—':v}</td>`).join('')}<td><button class="op" data-edit-v2="${ep.no}">编辑</button></td></tr>`).join('')||`<tr><td colspan="12" class="muted" style="height:180px">没有找到匹配的分集</td></tr>`;
     const completeCount=episodesV2.filter(episodeCompleteV2).length;byId('configuredSummary').textContent=`${completeCount} / 80 已配置`;byId('episodeTotal').textContent=`共 80 集，当前展示 ${rows.length} 集`;
     document.querySelectorAll('[data-edit-v2]').forEach(btn=>btn.onclick=()=>openEpisodeV2(Number(btn.dataset.editV2)));
   }
   function showClassificationV2(){byId('libraryView').classList.add('hidden');byId('classificationView').classList.remove('hidden');byId('topTab').textContent='内容分级';history.replaceState(null,'','?view=content');renderDramaV2();renderEpisodesV2()}
   function showLibraryV2(){byId('classificationView').classList.add('hidden');byId('libraryView').classList.remove('hidden');byId('topTab').textContent='原始片库';history.replaceState(null,'',location.pathname)}
   function openEpisodeV2(no){editingEpisodeV2=episodesV2.find(ep=>ep.no===no);episodeDraftV2={ages:{...editingEpisodeV2.ages},scores:[...editingEpisodeV2.scores]};byId('episodeDialogTitle').textContent=`编辑第 ${no} 集内容分级`;byId('episodeError').textContent='';renderEpisodeDraftV2();byId('episodeOverlay').classList.remove('hidden')}
-  function renderEpisodeDraftV2(){renderAgeRowsV2(byId('episodeAges'),episodeDraftV2.ages,(country,value)=>{episodeDraftV2.ages[country]=value;renderEpisodeDraftV2()});renderDimensionsV2(byId('episodeDimensions'),episodeDraftV2.scores,(i,value)=>{episodeDraftV2.scores[i]=value;renderEpisodeDraftV2()})}
+  function renderEpisodeDraftV2(){renderAgeRowsV2(byId('episodeAges'),episodeDraftV2.ages,episodeCountriesV2,(country,value)=>{episodeDraftV2.ages[country]=value;renderEpisodeDraftV2()});renderDimensionsV2(byId('episodeDimensions'),episodeDraftV2.scores,(i,value)=>{episodeDraftV2.scores[i]=value;renderEpisodeDraftV2()})}
   function closeOverlayV2(name){byId(name+'Overlay').classList.add('hidden')}
   function openImportV2(){byId('importFile').value='';byId('importFileName').textContent='尚未选择文件';byId('importPreview').classList.add('hidden');byId('confirmImport').disabled=true;importRowsV2=[];importErrorsV2=[];byId('importOverlay').classList.remove('hidden')}
-  const templateHeadersV2=['集数','越南年龄分级','全球年龄分级（虚构示例）',...dimensionsV2];
+  const templateHeadersV2=['集数','越南年龄分级',...dimensionsV2];
   function downloadTemplateV2(){
-    const rows=[templateHeadersV2,...episodesV2.map(ep=>[ep.no,ep.ages.VN||'',ep.ages.GLOBAL||'',...ep.scores.map(v=>v===null?'':v)])];
+    const rows=[templateHeadersV2,...episodesV2.map(ep=>[ep.no,ep.ages.VN||'',...ep.scores.map(v=>v===null?'':v)])];
     const blob=new Blob(['\ufeff'+rows.map(row=>row.join(',')).join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='内容分级导入模板_4200090100.csv';link.click();URL.revokeObjectURL(url);toastV2('已下载当前 80 集模板，可用 Excel 编辑后导入')
   }
   function parseImportV2(text){
     const lines=text.replace(/^\ufeff/,'').split(/\r?\n/).filter(line=>line.trim());importRowsV2=[];importErrorsV2=[];
     if(!lines.length){importErrorsV2.push({line:1,no:'—',message:'文件为空'});return}
     const headers=lines[0].split(',').map(v=>v.trim());if(headers.join('|')!==templateHeadersV2.join('|')){importErrorsV2.push({line:1,no:'—',message:'表头与最新模板不一致，请重新下载模板'});return}
-    const seen=new Set();lines.slice(1).forEach((line,index)=>{const lineNo=index+2,values=line.split(',').map(v=>v.trim()),no=Number(values[0]),row={no,ages:{VN:values[1],GLOBAL:values[2]},scores:values.slice(3).map(v=>v===''?null:Number(v))};const issues=[];if(!Number.isInteger(no)||no<1||no>80)issues.push('集数必须为 1–80 的整数');if(seen.has(no))issues.push('集数重复');seen.add(no);countriesV2.forEach(country=>{if(!ageSetsV2[country].includes(row.ages[country]))issues.push(`${countryLabelsV2[country]}分级无效`)});if(row.scores.length!==9||row.scores.some(v=>!Number.isInteger(v)||v<0||v>4))issues.push('9 维评分均须为 0–4 的整数');if(issues.length)importErrorsV2.push({line:lineNo,no:Number.isFinite(no)?`第 ${no} 集`:'—',message:issues.join('；')});else importRowsV2.push(row)});
+    const seen=new Set();lines.slice(1).forEach((line,index)=>{const lineNo=index+2,values=line.split(',').map(v=>v.trim()),no=Number(values[0]),row={no,ages:{VN:values[1]},scores:values.slice(2).map(v=>v===''?null:Number(v))};const issues=[];if(!Number.isInteger(no)||no<1||no>80)issues.push('集数必须为 1–80 的整数');if(seen.has(no))issues.push('集数重复');seen.add(no);if(!ageSetsV2.VN.includes(row.ages.VN))issues.push('越南分级无效');if(row.scores.length!==9||row.scores.some(v=>!Number.isInteger(v)||v<0||v>4))issues.push('9 维评分均须为 0–4 的整数');if(issues.length)importErrorsV2.push({line:lineNo,no:Number.isFinite(no)?`第 ${no} 集`:'—',message:issues.join('；')});else importRowsV2.push(row)});
   }
   function renderImportPreviewV2(){
     const total=importRowsV2.length+importErrorsV2.length,preview=byId('importPreview');preview.classList.remove('hidden');
     preview.innerHTML=`<div class="import-stats"><div class="import-stat"><span>读取行数</span><b>${total}</b></div><div class="import-stat"><span>可导入</span><b>${importRowsV2.length}</b></div><div class="import-stat ${importErrorsV2.length?'error':''}"><span>错误行</span><b>${importErrorsV2.length}</b></div></div>${importErrorsV2.length?`<table class="preview-table"><thead><tr><th>模板行</th><th>集数</th><th>问题</th></tr></thead><tbody>${importErrorsV2.slice(0,5).map(e=>`<tr><td>${e.line}</td><td>${e.no}</td><td class="error-text">${e.message}</td></tr>`).join('')}</tbody></table><div class="form-error">请修正全部错误后重新上传；本次不会写入任何数据。</div>`:`<div class="summary-bar"><span class="auto-tag">校验通过</span><span>将更新 ${importRowsV2.length} 集；未出现在文件中的分集保持原值。</span></div>`}`;
     byId('confirmImport').disabled=!!importErrorsV2.length||!importRowsV2.length;byId('confirmImport').textContent=`确认导入 ${importRowsV2.length} 集`;
   }
-  function openDramaOverrideV2(){const current=dramaOverrideV2||autoDramaV2();dramaOverrideDraftV2={ages:{...current.ages},scores:[...current.scores]};renderDramaOverrideV2();byId('dramaOverrideOverlay').classList.remove('hidden')}
-  function renderDramaOverrideV2(){renderAgeRowsV2(byId('dramaOverrideAges'),dramaOverrideDraftV2.ages,(country,value)=>{dramaOverrideDraftV2.ages[country]=value;renderDramaOverrideV2()});renderDimensionsV2(byId('dramaOverrideDimensions'),dramaOverrideDraftV2.scores,(i,value)=>{dramaOverrideDraftV2.scores[i]=value;renderDramaOverrideV2()})}
+  function openDramaOverrideV2(){dramaDirectDraftV2={...dramaDirectV2};byId('dramaDirectError').textContent='';renderDramaOverrideV2();byId('dramaOverrideOverlay').classList.remove('hidden')}
+  function renderDramaOverrideV2(){renderAgeRowsV2(byId('dramaOverrideAges'),dramaDirectDraftV2,dramaDirectCountriesV2,(country,value)=>{dramaDirectDraftV2[country]=value;renderDramaOverrideV2()})}
   function toastV2(text){byId('toast').textContent=text;byId('toast').classList.remove('hidden');clearTimeout(toastV2.timer);toastV2.timer=setTimeout(()=>byId('toast').classList.add('hidden'),2400)}
   document.querySelectorAll('[data-open-classification]').forEach(btn=>btn.onclick=showClassificationV2);byId('backBtn').onclick=showLibraryV2;byId('jumpEpisodes').onclick=()=>byId('episodeCard').scrollIntoView({behavior:'smooth',block:'start'});byId('episodeSearch').oninput=renderEpisodesV2;byId('statusFilter').onchange=renderEpisodesV2;byId('openImport').onclick=openImportV2;byId('openImportTop').onclick=openImportV2;byId('downloadTemplate').onclick=downloadTemplateV2;byId('downloadTemplateInDialog').onclick=downloadTemplateV2;byId('openDramaOverride').onclick=openDramaOverrideV2;
   document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>closeOverlayV2(btn.dataset.close));
-  byId('saveEpisode').onclick=()=>{if(countriesV2.some(country=>!episodeDraftV2.ages[country])||episodeDraftV2.scores.some(v=>v===null)){byId('episodeError').textContent='请一次完成全部国家 / 地区年龄分级与通用 9 维评分；0 为有效分值。';return}editingEpisodeV2.ages={...episodeDraftV2.ages};editingEpisodeV2.scores=[...episodeDraftV2.scores];closeOverlayV2('episode');renderEpisodesV2();renderDramaV2();byId('lastSaved').textContent='最近汇总：刚刚';toastV2(`第 ${editingEpisodeV2.no} 集已保存，剧级结果已重新汇总`)};
+  byId('saveEpisode').onclick=()=>{if(episodeCountriesV2.some(country=>!episodeDraftV2.ages[country])||episodeDraftV2.scores.some(v=>v===null)){byId('episodeError').textContent='请完成越南年龄分级与通用 9 维评分；0 为有效分值。';return}editingEpisodeV2.ages={...episodeDraftV2.ages};editingEpisodeV2.scores=[...episodeDraftV2.scores];closeOverlayV2('episode');renderEpisodesV2();renderDramaV2();byId('lastSaved').textContent='最近更新：刚刚';toastV2(`第 ${editingEpisodeV2.no} 集已保存，剧级结果已重新计算`)};
   byId('importFile').onchange=()=>{const file=byId('importFile').files[0];if(!file)return;byId('importFileName').textContent=file.name;if(!file.name.toLowerCase().endsWith('.csv')){importRowsV2=[];importErrorsV2=[{line:1,no:'—',message:'Demo 请使用下载的 CSV 模板；正式格式以研发实现为准'}];renderImportPreviewV2();return}const reader=new FileReader();reader.onload=()=>{parseImportV2(String(reader.result));renderImportPreviewV2()};reader.readAsText(file)};
-  byId('confirmImport').onclick=()=>{importRowsV2.forEach(row=>{const ep=episodesV2.find(item=>item.no===row.no);ep.ages={...row.ages};ep.scores=[...row.scores]});const count=importRowsV2.length;closeOverlayV2('import');renderEpisodesV2();renderDramaV2();byId('lastSaved').textContent='最近汇总：刚刚';toastV2(`已导入 ${count} 集，剧级结果已自动重新汇总`)};
-  byId('saveDramaOverride').onclick=()=>{dramaOverrideV2={ages:{...dramaOverrideDraftV2.ages},scores:[...dramaOverrideDraftV2.scores]};closeOverlayV2('dramaOverride');renderDramaV2();toastV2('剧维度人工调整已保存')};byId('restoreDramaAuto').onclick=()=>{dramaOverrideV2=null;closeOverlayV2('dramaOverride');renderDramaV2();toastV2('已恢复为分集自动汇总结果')};
+  byId('confirmImport').onclick=()=>{importRowsV2.forEach(row=>{const ep=episodesV2.find(item=>item.no===row.no);ep.ages.VN=row.ages.VN;ep.scores=[...row.scores]});const count=importRowsV2.length;closeOverlayV2('import');renderEpisodesV2();renderDramaV2();byId('lastSaved').textContent='最近更新：刚刚';toastV2(`已导入 ${count} 集，剧级结果已自动重新计算`)};
+  byId('saveDramaOverride').onclick=()=>{if(dramaDirectCountriesV2.some(country=>!dramaDirectDraftV2[country])){byId('dramaDirectError').textContent='请选择全球年龄分级。';return}dramaDirectV2={...dramaDirectDraftV2};closeOverlayV2('dramaOverride');renderDramaV2();byId('lastSaved').textContent='最近更新：刚刚';toastV2('整剧分级已保存，并应用到全球全部分集')};
   document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)toastV2('为避免丢失输入，请使用「取消」或关闭按钮')}));document.addEventListener('keydown',e=>{if(e.key==='Escape'){['import','dramaOverride','episode'].some(name=>{const overlay=byId(name+'Overlay');if(!overlay.classList.contains('hidden')){closeOverlayV2(name);return true}return false})}});
   const paramsV2=new URLSearchParams(location.search);if(paramsV2.get('view')){showClassificationV2();if(['batch','import'].includes(paramsV2.get('view')))openImportV2();if(paramsV2.get('view')==='episode')openEpisodeV2(Number(paramsV2.get('ep')||1))}else{renderDramaV2();renderEpisodesV2()}
 </script>
