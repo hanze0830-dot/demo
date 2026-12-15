@@ -417,16 +417,16 @@ dialog::backdrop { background: var(--ui-overlay-color); backdrop-filter: blur(2p
 .choice input:focus-visible { outline: none; }
 .numeric-group, .date-control { position: relative; display: flex; align-items: center; }
 .numeric-group {
-  width: 156px; max-width: 100%; min-width: 0;
+  width: var(--ui-form-control-width); min-width: 0;
   height: var(--ui-form-control-height); border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-control); background: var(--ui-surface);
 }
 .numeric-group input {
-  width: 100%; height: 100%; min-width: 0; padding: 0 6px; border: 0; outline: 0;
+  flex: 1; height: 100%; min-width: 0; padding: 0 12px; border: 0; outline: 0;
   border-radius: inherit; background: transparent; color: var(--ui-text-primary);
 }
 .numeric-group input::placeholder { color: var(--ui-text-muted); }
-.numeric-group span { flex: none; padding: 0 6px; border-left: 1px solid var(--ui-border); white-space: nowrap; }
+.numeric-group span { flex: none; padding: 0 12px; border-left: 1px solid var(--ui-border); white-space: nowrap; }
 .numeric-group:focus-within { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-color); }
 .date-control .icon { position: absolute; right: 12px; pointer-events: none; }
 .date-control input { padding-right: 34px; cursor: pointer; }
@@ -474,20 +474,25 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
 
 .history-subtitle { padding-left: 13px; margin-top: 4px; font-size: var(--ui-font-size-compact); }
 .history-id { padding-left: 8px; color: var(--ui-text-muted); font-family: var(--ui-font-mono); }
-.history-item { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card-form); overflow: hidden; }
-.history-item + .history-item { margin-top: 14px; }
-.history-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 24px; padding: 11px 14px; }
-.history-meta span { display: inline-flex; gap: 7px; align-items: center; }
-.history-meta strong, .history-meta time { color: var(--ui-text-primary); font-weight: 500; font-variant-numeric: tabular-nums; }
-.history-meta .icon { width: 14px; height: 14px; color: var(--ui-text-muted); }
+.history-table-frame {
+  border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card-form); overflow-x: auto;
+}
 .history-table {
-  width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left;
+  width: 100%; min-width: 660px; table-layout: fixed; border-collapse: collapse; text-align: left;
   font-size: var(--ui-font-size-compact); line-height: var(--ui-line-height-table);
 }
-.history-table th, .history-table td { padding: 10px 14px; border-top: 1px solid var(--ui-border); overflow-wrap: anywhere; }
-.history-table th { background: var(--ui-page-bg); font-weight: 550; }
-.history-table th:first-child { width: 25%; }
-.history-table td:last-child { color: var(--ui-text-primary); }
+.history-table th, .history-table td { padding: 10px 14px; overflow-wrap: anywhere; }
+.history-table th {
+  height: var(--ui-table-head-height); background: var(--ui-page-bg); font-weight: 550; line-height: 20px;
+}
+.history-table th:first-child { width: 100px; }
+.history-table th:nth-child(2) { width: 156px; }
+.history-table td { height: 44px; border-top: 1px solid var(--ui-border); }
+.history-table tbody tr:hover { background: var(--ui-primary-soft); }
+.history-table time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.history-values { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--ui-text-primary); }
+.history-change { min-width: 0; max-width: 100%; }
+.history-field { margin-right: 5px; color: var(--ui-text-secondary); font-weight: 550; }
 .toast {
   position: fixed; z-index: var(--ui-z-toast); inset: auto auto 24px 50%;
   transform: translateX(-50%); max-width: 80vw; border-radius: 7px;
@@ -546,8 +551,6 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></symbol>
   <symbol id="i-date" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 19a7 6 0 0 1 14 0"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-record" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></symbol>
 </svg>
 <div class="app" id="app">
@@ -1204,23 +1207,28 @@ rows.addEventListener('click', event => {
   else showHistory(record, button);
 });
 
-function showHistory(record, trigger) {
-  $('history-context').innerHTML = escapeText(record.name) + '<span class="history-id">CPid ' + record.id + '</span>';
-  const content = $('history-content');
-  content.innerHTML = record.history.map(entry => {
-    const changes = entry.changes.map(({ field, before, after }) =>
-      '<tr><td>' + logFields[field] + '</td><td>' + escapeText(displayValue(field, before)) + '</td><td>'
-      + escapeText(displayValue(field, after)) + '</td></tr>'
-    ).join('');
-    return '<article class="history-item"><div class="history-meta"><span>' + icon('user')
-      + '操作人 <strong>' + escapeText(entry.operator) + '</strong></span><span>' + icon('clock')
-      + '操作时间 <time datetime="' + escapeText(entry.at) + '">' + timeFormat.format(new Date(entry.at))
-      + '</time></span></div><table class="history-table"><thead><tr><th scope="col">修改字段</th>'
-      + '<th scope="col">原值</th><th scope="col">新值</th></tr></thead><tbody>' + changes + '</tbody></table></article>';
-  }).join('') || '<div class="empty">' + icon('record') + '暂无操作记录</div>';
-  openDialog(historyDialog, trigger);
+function renderHistoryValues(changes, valueKey) {
+  const values = changes.map(change =>
+    '<span class="history-change"><strong class="history-field">' + escapeText(logFields[change.field])
+    + '</strong> <span>' + escapeText(displayValue(change.field, change[valueKey])) + '</span></span>'
+  ).join('');
+  return '<div class="history-values">' + values + '</div>';
 }
 
+function showHistory(record, trigger) {
+  $('history-context').innerHTML = escapeText(record.name) + '<span class="history-id">CPid ' + record.id + '</span>';
+  const rows = record.history.map(({ operator, at, changes }) =>
+    '<tr><td>' + escapeText(operator) + '</td><td><time datetime="' + escapeText(at) + '">'
+    + timeFormat.format(new Date(at)) + '</time></td><td>' + renderHistoryValues(changes, 'before')
+    + '</td><td>' + renderHistoryValues(changes, 'after') + '</td></tr>'
+  ).join('');
+  $('history-content').innerHTML = rows
+    ? '<div class="history-table-frame" role="region" aria-label="操作记录表格" tabindex="0">'
+      + '<table class="history-table"><thead><tr><th scope="col">操作人</th><th scope="col">操作时间</th>'
+      + '<th scope="col">原值</th><th scope="col">新值</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+    : '<div class="empty">' + icon('record') + '暂无操作记录</div>';
+  openDialog(historyDialog, trigger);
+}
 
 const dropOptions = {
   partner: partners.map(value => [value, value]),
