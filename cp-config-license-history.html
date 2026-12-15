@@ -1,0 +1,1417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>CP配置 · 授权期限与操作记录</title>
+<style id="content-platform-ui-tokens">
+/* 内容中台 UI tokens · V1.3 · 2026-12-10
+   沿用统一语义色与列宽；V1.3 补齐搜索、日期、组合输入、弹窗及反馈参数。
+   不含未落地的警告/失败/加载建议。 */
+:root {
+
+  /* 颜色 · 已实现 */
+  --ui-primary: #0da3a0;
+  --ui-primary-hover: #098e8b;
+  --ui-primary-soft: #edf8f6;
+  --ui-text-primary: #304d63;
+  --ui-text-secondary: #536c7c;
+  --ui-text-muted: #94a3b2;
+  --ui-page-bg: #f2f5f8;
+  --ui-surface: #ffffff;
+  --ui-border: #dbe4ed;
+  --ui-sidebar-bg: #293446;
+  --ui-success: #348c70;
+  --ui-gold: #b0914e;
+  --ui-gold-bg: #faf5e9;
+  --ui-danger: #b45e65;
+  --ui-danger-bg: #fcf0f0;
+  --ui-focus-color: rgba(13, 163, 160, .12);
+  --ui-primary-dark-surface-hover: rgba(13, 163, 160, .20);
+  --ui-shadow-soft-color: rgba(41, 52, 70, .03);
+  --ui-shadow-float-color: rgba(41, 52, 70, .12);
+  --ui-shadow-modal-color: rgba(41, 52, 70, .20);
+  --ui-overlay-color: rgba(41, 52, 70, .27);
+  --ui-on-dark-soft: rgba(255, 255, 255, .08);
+  --ui-surface-translucent: rgba(255, 255, 255, .75);
+
+  /* 字体 · 已实现 */
+  --ui-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --ui-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ui-font-size-section: 16px;
+  --ui-line-height-section: 26px;
+  --ui-font-size-page-title: 14px;
+  --ui-line-height-page-title: 21px;
+  --ui-font-size-dialog: 17px;
+  --ui-line-height-dialog: 26px;
+  --ui-font-size-body: 13px;
+  --ui-line-height-body: 1.5;
+  --ui-font-size-compact: 12px;
+  --ui-line-height-table: 1.65;
+  --ui-font-size-auxiliary: 11px;
+  --ui-line-height-hint: 1.7;
+
+  /* 尺寸 · 已实现 */
+  --ui-sidebar-width: 200px;
+  --ui-sidebar-width-small: 184px;
+  --ui-topbar-height: 48px;
+  --ui-filter-width: 230px;
+  --ui-filter-width-small: 205px;
+  --ui-filter-width-wide: 260px;
+  --ui-form-max-width: 1240px;
+  --ui-form-label-width: 112px;
+  --ui-form-label-width-small: 108px;
+  --ui-form-column-gap: 36px;
+  --ui-form-column-gap-small: 26px;
+  --ui-form-field-gap: 12px;
+  --ui-form-control-width: 100%;
+  --ui-form-control-max-width: none;
+  --ui-form-row-gap: 20px;
+  --ui-form-control-height: 40px;
+  --ui-filter-control-height: 34px;
+  --ui-choice-height: 36px;
+  --ui-toolbar-button-height: 34px;
+  --ui-toolbar-height: 64px;
+  --ui-form-footer-height: 66px;
+  --ui-table-head-height: 44px;
+  --ui-table-row-css-height: 72px;
+  --ui-row-action-height: 26px;
+  --ui-status-height: 26px;
+  --ui-grade-size: 27px;
+  --ui-filter-collapsed-width: 120px;
+  --ui-filter-collapsed-height: 34px;
+
+  /* 圆角与层级 · 已实现 */
+  --ui-radius-control: 5px;
+  --ui-radius-button-toolbar: 6px;
+  --ui-radius-card-list: 10px;
+  --ui-radius-card-form: 9px;
+  --ui-radius-popover: 8px;
+  --ui-radius-dialog: 12px;
+  --ui-radius-status: 5px;
+  --ui-radius-grade: 6px;
+  --ui-shadow-list: 0 2px 8px var(--ui-shadow-soft-color);
+  --ui-shadow-form: 0 2px 5px var(--ui-shadow-soft-color);
+  --ui-shadow-popover: 0 8px 28px var(--ui-shadow-float-color);
+  --ui-shadow-dialog: 0 18px 64px var(--ui-shadow-modal-color);
+  --ui-z-table-action: 1;
+  --ui-z-table-header: 2;
+  --ui-z-table-action-header: 3;
+  --ui-z-section-nav: 5;
+  --ui-z-filter-collapsed: 6;
+  --ui-z-editor: 9;
+  --ui-z-demo-bar: 20;
+  --ui-z-toast: 90;
+  --ui-z-select-menu: 100;
+  --ui-z-dialog: 110;
+
+  /* 组件尺寸与状态 · V1.3 */
+  --ui-modal-form-width: 1040px;
+  --ui-modal-form-max-height: 1160px;
+  --ui-modal-padding: 24px;
+  --ui-modal-button-height: 36px;
+  --ui-modal-button-min-width: 76px;
+  --ui-modal-button-gap: 8px;
+  --ui-popover-gap: 6px;
+  --ui-viewport-gutter: 12px;
+  --ui-select-option-height: 34px;
+  --ui-select-search-height: 34px;
+  --ui-select-list-max-height: 218px;
+  --ui-calendar-width: 292px;
+  --ui-calendar-day-height: 32px;
+  --ui-calendar-week-height: 28px;
+  --ui-range-index-width: 28px;
+  --ui-range-separator-width: 24px;
+  --ui-range-action-width: 28px;
+  --ui-range-gap: 8px;
+  --ui-disabled-opacity: .45;
+  --ui-focus-outline-width: 2px;
+  --ui-z-dialog-popover: 210;
+  --ui-z-dialog-toast: 200;
+}
+</style>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--ui-page-bg);
+  color: var(--ui-text-secondary);
+  font: var(--ui-font-size-body) / var(--ui-line-height-body) var(--ui-font-sans);
+}
+h1, h2, h3, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: var(--ui-disabled-opacity); }
+:focus-visible { outline: var(--ui-focus-outline-width) solid var(--ui-primary); outline-offset: 2px; }
+button, a { -webkit-tap-highlight-color: transparent; }
+.icon {
+  width: 16px; height: 16px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.app { min-height: 100vh; display: grid; grid-template-columns: var(--ui-sidebar-width) minmax(0, 1fr); }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow: auto; min-width: 0;
+  padding: 0 10px 14px; background: var(--ui-sidebar-bg); color: var(--ui-text-muted);
+}
+.account {
+  min-height: 82px; display: flex; align-items: center; gap: 10px; margin: 0 2px 10px;
+  padding: 12px 8px; border-bottom: 1px solid var(--ui-on-dark-soft);
+}
+.mark {
+  display: grid; width: 35px; height: 35px; flex: none; place-items: center;
+  border-radius: 10px; background: var(--ui-primary); color: var(--ui-surface);
+}
+.mark .icon { width: 21px; height: 21px; }
+.account strong { display: block; color: var(--ui-surface); font-size: var(--ui-font-size-body); font-weight: 600; }
+.account small { display: block; font-size: var(--ui-font-size-auxiliary); margin-top: 2px; }
+.nav-item, .nav-group, .nav-leaf {
+  min-height: 38px; display: flex; align-items: center; gap: 10px; min-width: 0;
+  padding: 7px 10px; border-radius: 7px; font-size: var(--ui-font-size-compact);
+}
+.nav-item > span, .nav-group > span { flex: 1; }
+.nav-item .arrow, .nav-group .arrow { width: 13px; height: 13px; }
+.nav-item.active { background: var(--ui-on-dark-soft); color: var(--ui-surface); }
+.nav-item.active > .icon:first-child { color: var(--ui-primary); }
+.nav-group { min-height: 36px; padding-left: 24px; }
+.nav-leaf { min-height: 30px; padding-left: 38px; margin: 2px 0; }
+.nav-leaf.active { color: var(--ui-surface); background: var(--ui-focus-color); font-weight: 550; }
+.nav-leaf.active::before {
+  content: ""; width: 4px; height: 4px; margin-left: -10px; margin-right: -4px;
+  border-radius: 50%; background: var(--ui-primary);
+}
+.workspace { min-width: 0; }
+.topbar {
+  display: flex; align-items: center; gap: 10px; height: var(--ui-topbar-height); padding: 0 16px;
+  background: var(--ui-surface); border-bottom: 1px solid var(--ui-border); white-space: nowrap;
+}
+.top-tabs { display: flex; align-items: center; flex: 1; gap: 6px; overflow: auto; scrollbar-width: none; }
+.top-tab {
+  display: inline-flex; flex: none; align-items: center; gap: 6px; height: 29px; padding: 0 10px;
+  border: 1px solid transparent; border-radius: 6px; font-size: var(--ui-font-size-compact);
+}
+.top-tab.active {
+  border-color: var(--ui-border); background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 500;
+}
+.top-tool { display: inline-flex; align-items: center; height: 30px; gap: 6px; font-size: var(--ui-font-size-compact); }
+.top-tool .icon, .toolbar .icon { width: 14px; height: 14px; }
+.icon-button {
+  width: 30px; height: 30px; display: inline-grid; flex: none; place-items: center;
+  border: 1px solid var(--ui-border); border-radius: var(--ui-radius-button-toolbar);
+  background: var(--ui-surface); padding: 0;
+}
+.icon-button:hover { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
+#nav-toggle { color: var(--ui-primary-hover); }
+.app.is-collapsed { grid-template-columns: minmax(0, 1fr); }
+.app.is-collapsed .sidebar { display: none; }
+.demo-note {
+  display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 20px;
+  color: var(--ui-text-secondary); font-size: var(--ui-font-size-auxiliary);
+  border-bottom: 1px solid var(--ui-border);
+}
+.demo-note .icon { width: 13px; height: 13px; }
+.page { padding: 20px; }
+.card {
+  min-width: 0; background: var(--ui-surface); border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-card-list); box-shadow: var(--ui-shadow-list);
+}
+.page-tabs { display: flex; gap: 3px; min-height: 47px; padding: 0 16px; overflow: auto; }
+.page-tabs + .page-tabs { border-top: 1px solid var(--ui-border); }
+.page-tabs button {
+  flex: none; position: relative; padding: 0 13px; border: 0; border-radius: 0;
+  background: var(--ui-surface); font-size: var(--ui-font-size-compact); font-weight: 500;
+}
+.page-tabs button[aria-selected="true"] { color: var(--ui-primary); background: var(--ui-primary-soft); }
+.page-tabs button[aria-selected="true"]::after {
+  content: ""; position: absolute; height: 3px; inset: auto 0 0; background: var(--ui-primary);
+}
+.page-tabs button:hover { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
+.page-tabs button:focus-visible { outline-offset: -3px; }
+.filter-controls {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  align-items: end; gap: 12px; padding: 16px;
+  border-top: 1px solid var(--ui-border);
+}
+.filter-controls label {
+  display: block; margin-bottom: 6px;
+  font-size: var(--ui-font-size-auxiliary); line-height: 18px; font-weight: 500;
+}
+.field-control, .select-trigger {
+  width: var(--ui-form-control-width); height: var(--ui-form-control-height); min-width: 0;
+  border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control);
+  padding: 0 12px; color: var(--ui-text-primary); background: var(--ui-surface);
+}
+.field-control::placeholder, .select-trigger[data-value=""] .select-value { color: var(--ui-text-muted); }
+.filter-controls .field-control, .filter-controls .select-trigger {
+  height: var(--ui-filter-control-height); padding: 0 10px; font-size: var(--ui-font-size-compact);
+}
+.filter-controls .select-trigger[data-value=""] .select-value { color: var(--ui-text-primary); }
+.field-control:focus, .select-trigger:focus-visible, .select-trigger[aria-expanded="true"] {
+  border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-color); outline: none;
+}
+.filter-controls .field-control:focus, .filter-controls .select-trigger[aria-expanded="true"] {
+  box-shadow: 0 0 0 2px var(--ui-focus-color);
+}
+.select-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+.select-trigger > .icon { width: 14px; height: 14px; color: var(--ui-text-secondary); }
+.select-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.filter-actions, .toolbar { display: flex; align-items: center; gap: 6px; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: var(--ui-toolbar-button-height); padding: 0 9px;
+  border: 1px solid var(--ui-border); border-radius: var(--ui-radius-button-toolbar);
+  background: var(--ui-surface); white-space: nowrap;
+  color: var(--ui-text-secondary); font-size: var(--ui-font-size-compact); font-weight: 500;
+}
+.button:not(:disabled):hover { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
+.button.primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-surface); }
+.button.primary:not(:disabled):hover {
+  border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); color: var(--ui-surface);
+}
+.results { display: flex; flex-direction: column; margin-top: 16px; }
+.toolbar { min-height: var(--ui-toolbar-height); padding: 14px 16px; }
+.table-scroll { max-height: calc(100vh - 394px); min-height: 210px; overflow: auto; }
+.data-table {
+  width: 100%; min-width: 1690px; border-collapse: separate; border-spacing: 0;
+  font-size: var(--ui-font-size-compact); line-height: var(--ui-line-height-table);
+}
+.data-table th, .data-table td {
+  padding: 11px 14px; text-align: center; border-bottom: 1px solid var(--ui-border); overflow-wrap: anywhere;
+}
+.data-table th {
+  height: var(--ui-table-head-height); border-top: 1px solid var(--ui-border); font-weight: 550;
+  position: sticky; top: 0; z-index: var(--ui-z-table-header); background: var(--ui-page-bg); white-space: nowrap;
+}
+.data-table td { height: var(--ui-table-row-css-height); background: var(--ui-surface); }
+.data-table tr:hover td { background: var(--ui-primary-soft); }
+.data-table .align-left { text-align: left; }
+.data-table .key { color: var(--ui-text-primary); font-size: var(--ui-font-size-body); font-weight: 550; }
+.data-table .id { font: var(--ui-font-size-auxiliary) / var(--ui-line-height-table) var(--ui-font-mono); color: var(--ui-text-muted); }
+.data-table .actions {
+  position: sticky; right: 0; min-width: 124px; width: 124px;
+  z-index: var(--ui-z-table-action); box-shadow: -1px 0 0 var(--ui-border), -4px 0 10px var(--ui-shadow-soft-color);
+  white-space: nowrap;
+}
+.data-table th.actions { z-index: var(--ui-z-table-action-header); }
+.link {
+  min-height: var(--ui-row-action-height); padding: 0; border: 0; background: transparent;
+  color: var(--ui-primary); font-size: var(--ui-font-size-compact); line-height: var(--ui-row-action-height);
+}
+.link:hover { color: var(--ui-primary-hover); text-decoration: underline; }
+.actions .link + .link { margin-left: 12px; }
+.empty {
+  min-height: 180px; display: grid; place-content: center; justify-items: center; gap: 10px;
+  text-align: center; color: var(--ui-text-muted); font-size: var(--ui-font-size-compact);
+}
+.empty .icon { width: 24px; height: 24px; }
+.data-table td.table-empty { height: 180px; text-align: left; color: var(--ui-text-muted); background: var(--ui-surface); }
+.table-empty span { position: sticky; left: 16px; }
+.pager { min-height: 58px; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pager p { color: var(--ui-text-muted); font-size: var(--ui-font-size-auxiliary); }
+.pager-controls { display: flex; align-items: center; gap: 4px; }
+.pager button {
+  display: grid; place-items: center; height: 29px; min-width: 29px; padding: 0 4px;
+  border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface);
+  color: var(--ui-text-muted); font-size: var(--ui-font-size-auxiliary);
+}
+.pager button[aria-current="page"], .pager button:hover:not(:disabled) {
+  color: var(--ui-primary); background: var(--ui-primary-soft);
+}
+.pager button[aria-current="page"] { font-weight: 600; }
+.pager .icon { width: 13px; height: 13px; }
+
+dialog {
+  max-width: calc(100vw - 48px); max-height: min(var(--ui-modal-form-max-height), calc(100dvh - 48px));
+  padding: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-dialog);
+  box-shadow: var(--ui-shadow-dialog); overflow: visible; background: var(--ui-surface); color: var(--ui-text-secondary);
+}
+dialog::backdrop { background: var(--ui-overlay-color); backdrop-filter: blur(2px); }
+#cp-form-dialog { width: var(--ui-modal-form-width); }
+#history-dialog { width: 860px; }
+.dialog-inner { max-height: inherit; display: flex; flex-direction: column; border-radius: inherit; }
+.dialog-header {
+  display: flex; align-items: start; justify-content: space-between; gap: 16px;
+  flex: none; padding: 23px var(--ui-modal-padding) 18px; border-bottom: 1px solid var(--ui-border);
+}
+.dialog-title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: var(--ui-font-size-dialog); line-height: var(--ui-line-height-dialog);
+  font-weight: 600; color: var(--ui-text-primary);
+}
+.dialog-title::before { content: ""; width: 3px; height: 16px; border-radius: 2px; background: var(--ui-primary); }
+.dialog-header .icon-button { width: 28px; height: 28px; border-color: transparent; }
+.dialog-body { min-height: 0; padding: var(--ui-modal-padding); overflow: auto; overscroll-behavior: contain; }
+.dialog-footer {
+  display: flex; justify-content: flex-end; align-items: center; gap: var(--ui-modal-button-gap);
+  flex: none; padding: 16px var(--ui-modal-padding); border-top: 1px solid var(--ui-border);
+}
+.dialog-footer .button {
+  height: var(--ui-modal-button-height); min-width: var(--ui-modal-button-min-width);
+  border-radius: var(--ui-radius-control);
+}
+#submit-cp { min-width: 96px; }
+#submit-cp[aria-busy="true"] .icon { width: 14px; height: 14px; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #submit-cp[aria-busy="true"] .icon { animation: none; } }
+.form-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-form-row-gap) var(--ui-form-column-gap);
+}
+.form-field {
+  display: grid; grid-template-columns: var(--ui-form-label-width) minmax(0, 1fr);
+  align-items: start; gap: var(--ui-form-field-gap); min-width: 0;
+}
+.form-field.full { grid-column: 1 / -1; }
+.form-label { padding-top: 10px; text-align: right; font-weight: 500; line-height: 20px; }
+.required { color: var(--ui-danger); margin-right: 4px; }
+.choice-list { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+.choice {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 5px;
+  min-height: var(--ui-choice-height); min-width: 58px; padding: 0 10px; border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-control); font-size: var(--ui-font-size-compact); white-space: nowrap; cursor: pointer;
+}
+.choice:has(input:checked), .choice:hover { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
+.choice:has(input:focus-visible) { outline: var(--ui-focus-outline-width) solid var(--ui-primary); outline-offset: 2px; }
+.choice input { width: 12px; height: 12px; margin: 0; accent-color: var(--ui-primary); }
+.choice input:focus-visible { outline: none; }
+.numeric-group, .date-control { position: relative; display: flex; align-items: center; }
+.numeric-group {
+  height: var(--ui-form-control-height); border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-control); background: var(--ui-surface);
+}
+.numeric-group input {
+  width: 100%; height: 100%; min-width: 0; padding: 0 12px; border: 0; outline: 0;
+  border-radius: inherit; background: transparent; color: var(--ui-text-primary);
+}
+.numeric-group span { padding: 0 12px; border-left: 1px solid var(--ui-border); white-space: nowrap; }
+.numeric-group:focus-within { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-color); }
+.date-control .icon { position: absolute; right: 12px; pointer-events: none; }
+.date-control input { padding-right: 34px; cursor: pointer; }
+.form-hint, .field-error { font-size: var(--ui-font-size-auxiliary); line-height: var(--ui-line-height-hint); }
+.form-hint { margin-top: 6px; color: var(--ui-text-muted); }
+.field-error { margin-top: 5px; color: var(--ui-danger); }
+.field-error:empty { display: none; }
+.field-control[aria-invalid="true"], .select-trigger[aria-invalid="true"], .numeric-group:has([aria-invalid="true"]) { border-color: var(--ui-danger); }
+
+.dropdown, .calendar {
+  position: fixed; z-index: var(--ui-z-select-menu); padding: 5px; overflow: auto; overscroll-behavior: contain;
+  background: var(--ui-surface); border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-popover); box-shadow: var(--ui-shadow-popover);
+}
+dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
+.dropdown-list { max-height: var(--ui-select-list-max-height); overflow: auto; overscroll-behavior: contain; }
+.dropdown-search {
+  height: var(--ui-select-search-height); margin-bottom: 5px; font-size: var(--ui-font-size-compact);
+}
+.option {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 7px 10px; min-height: var(--ui-select-option-height); border-radius: var(--ui-radius-control);
+  font-size: var(--ui-font-size-compact); line-height: 20px; cursor: pointer;
+}
+.option:hover, .option.current { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
+.option[aria-selected="true"] { font-weight: 550; color: var(--ui-primary); background: var(--ui-primary-soft); }
+.option .icon { visibility: hidden; width: 14px; height: 14px; }
+.option[aria-selected="true"] .icon { visibility: visible; }
+.option-empty { padding: 10px; font-size: var(--ui-font-size-compact); color: var(--ui-text-muted); }
+.calendar { padding: 12px; }
+.calendar-head, .calendar-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.calendar-head { padding-bottom: 6px; }
+.calendar-head span { font-weight: 600; color: var(--ui-text-primary); }
+.calendar-head .icon-button { height: 28px; width: 28px; }
+.calendar-foot { padding-top: 6px; justify-content: flex-end; border-top: 1px solid var(--ui-border); }
+.calendar-week, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; }
+.calendar-week { min-height: var(--ui-calendar-week-height); text-align: center; color: var(--ui-text-muted); font-size: var(--ui-font-size-auxiliary); }
+.calendar-grid { padding-bottom: 6px; }
+.calendar-grid button {
+  height: var(--ui-calendar-day-height); padding: 0; border: 1px solid transparent;
+  border-radius: var(--ui-radius-control); background: var(--ui-surface); font-size: var(--ui-font-size-compact);
+}
+.calendar-grid .outside { color: var(--ui-text-muted); }
+.calendar-grid button[aria-current="date"] { border-color: var(--ui-primary); }
+.calendar-grid button[aria-selected="true"], .calendar-grid button:hover { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
+
+.history-subtitle { padding-left: 13px; margin-top: 4px; font-size: var(--ui-font-size-compact); }
+.history-id { padding-left: 8px; color: var(--ui-text-muted); font-family: var(--ui-font-mono); }
+.history-item { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card-form); overflow: hidden; }
+.history-item + .history-item { margin-top: 14px; }
+.history-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 24px; padding: 11px 14px; }
+.history-meta span { display: inline-flex; gap: 7px; align-items: center; }
+.history-meta strong, .history-meta time { color: var(--ui-text-primary); font-weight: 500; font-variant-numeric: tabular-nums; }
+.history-meta .icon { width: 14px; height: 14px; color: var(--ui-text-muted); }
+.history-table {
+  width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left;
+  font-size: var(--ui-font-size-compact); line-height: var(--ui-line-height-table);
+}
+.history-table th, .history-table td { padding: 10px 14px; border-top: 1px solid var(--ui-border); overflow-wrap: anywhere; }
+.history-table th { background: var(--ui-page-bg); font-weight: 550; }
+.history-table th:first-child { width: 25%; }
+.history-table td:last-child { color: var(--ui-text-primary); }
+.toast {
+  position: fixed; z-index: var(--ui-z-toast); inset: auto auto 24px 50%;
+  transform: translateX(-50%); max-width: 80vw; border-radius: 7px;
+  padding: 11px 18px; background: var(--ui-sidebar-bg); color: var(--ui-surface);
+  font-size: var(--ui-font-size-compact); line-height: 18px;
+}
+@media (max-width: 1150px) {
+  .app { grid-template-columns: var(--ui-sidebar-width-small) minmax(0, 1fr); }
+  .form-grid { column-gap: var(--ui-form-column-gap-small); }
+  .form-field { grid-template-columns: var(--ui-form-label-width-small) minmax(0, 1fr); column-gap: 10px; }
+  .filter-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .filter-actions { justify-content: flex-end; }
+  .top-tool, .top-tab, .toolbar .button { font-size: var(--ui-font-size-auxiliary); }
+  .toolbar .icon { width: 13px; height: 13px; }
+}
+@media (max-width: 899px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: fixed; left: 0; top: var(--ui-topbar-height); bottom: 0; height: auto; width: var(--ui-sidebar-width-small); z-index: 10; }
+  #nav-toggle { position: relative; z-index: 11; }
+  .page { padding: 16px; }
+  dialog { max-width: calc(100vw - 32px); max-height: min(var(--ui-modal-form-max-height), calc(100dvh - 32px)); }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .page { padding: 12px; }
+  .top-tool { display: none; }
+  .filter-controls { grid-template-columns: 1fr 1fr; }
+  .filter-actions { justify-content: center; }
+  dialog { --ui-modal-padding: 16px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); }
+  .form-field { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .form-label { padding-top: 0; text-align: left; }
+  .history-table th, .history-table td { padding: 8px; }
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-app" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m10 8 6 4-6 4zM7 7h.01M7 17h.01"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-loading" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-8-8"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 24 24"><path d="M14 5a4 4 0 0 0 5 5l-9 9-3 1-3-3 1-3 9-9z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10m-4-4 4 4 4-4M5 16v3h14v-3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 7 3 3M4 20l4-1L20 7l-3-3L5 16z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></symbol>
+  <symbol id="i-date" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 19a7 6 0 0 1 14 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-record" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></symbol>
+</svg>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="导航">
+    <div class="account">
+      <span class="mark"><svg class="icon" aria-hidden="true"><use href="#i-app"/></svg></span>
+      <div><strong>内容中台</strong><small>演示账号</small></div>
+    </div>
+    <div class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-tools"/></svg><span>系统管理</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg></div>
+    <div class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>海外内容中台</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg></div>
+    <div class="nav-item active"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>海外版权中台</span><svg class="icon arrow" aria-hidden="true"><use href="#i-down"/></svg></div>
+    <div class="nav-group"><span>基础配置</span><svg class="icon arrow" aria-hidden="true"><use href="#i-down"/></svg></div>
+    <div class="nav-leaf active" aria-current="page">CP配置</div>
+    <div class="nav-leaf">合作方管理</div>
+    <div class="nav-leaf">版权合作平台-账号管理</div>
+    <div class="nav-group">内容审核</div>
+    <div class="nav-group">版权管理</div>
+    <div class="nav-group">合同管理</div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-button" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="切换导航">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+      <div class="top-tabs" aria-label="工作台页签">
+        <span class="top-tab">首页</span><span class="top-tab">原始片库</span><span class="top-tab">短剧资产库</span>
+        <h1 class="top-tab active">CP配置</h1>
+      </div>
+      <span class="top-tool"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>下载中心</span>
+      <span class="top-tool"><svg class="icon" aria-hidden="true"><use href="#i-tools"/></svg>技术支持</span>
+    </header>
+    <div class="demo-note">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+      交互演示 · 模拟数据，修改仅在当前页面生效
+    </div>
+    <main class="page">
+      <section class="card" aria-label="CP配置筛选">
+        <div class="page-tabs" id="module-tabs" role="tablist" aria-label="CP配置模块">
+          <button type="button" role="tab" id="tab-cp" aria-controls="cp-panel" aria-selected="true" data-mode="cp">cp对接</button>
+          <button type="button" role="tab" id="tab-api" aria-controls="api-panel" aria-selected="false" tabindex="-1" data-mode="api">cp接口</button>
+        </div>
+        <div id="cp-panel" role="tabpanel" aria-labelledby="tab-cp">
+          <div class="page-tabs" id="category-tabs" role="tablist" aria-label="CP分类">
+            <button type="button" role="tab" id="tab-short" aria-controls="filter-form" aria-selected="true" data-category="短剧">短剧</button>
+            <button type="button" role="tab" id="tab-script" aria-controls="filter-form" aria-selected="false" tabindex="-1" data-category="剧本">剧本</button>
+            <button type="button" role="tab" id="tab-adapt" aria-controls="filter-form" aria-selected="false" tabindex="-1" data-category="改编">改编</button>
+          </div>
+          <form id="filter-form" class="filter-controls" role="search" aria-label="筛选CP配置">
+            <div><label for="filter-id">CPid</label><input class="field-control" id="filter-id" placeholder="输入CPid" inputmode="numeric"></div>
+            <div><label for="filter-name">CP名称</label><input class="field-control" id="filter-name" placeholder="输入CP名称"></div>
+            <div><label id="filter-intro-label" for="filter-intro">引入类型</label><button class="select-trigger" id="filter-intro" type="button" role="combobox" aria-expanded="false" aria-labelledby="filter-intro-label filter-intro-value" data-dropdown="intro" data-value=""><span class="select-value" id="filter-intro-value">全部</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button></div>
+            <div><label id="filter-product-label" for="filter-product">产品线类型</label><button class="select-trigger" id="filter-product" type="button" role="combobox" aria-expanded="false" aria-labelledby="filter-product-label filter-product-value" data-dropdown="product" data-value=""><span class="select-value" id="filter-product-value">全部</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button></div>
+            <div><label id="filter-ad-label" for="filter-ad">支持广告</label><button class="select-trigger" id="filter-ad" type="button" role="combobox" aria-expanded="false" aria-labelledby="filter-ad-label filter-ad-value" data-dropdown="ad" data-value=""><span class="select-value" id="filter-ad-value">全部</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button></div>
+            <div class="filter-actions">
+              <button class="button primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>搜索</button>
+              <button class="button" id="clear-filters" type="button">清除</button>
+            </div>
+          </form>
+        </div>
+        <div id="api-panel" role="tabpanel" aria-labelledby="tab-api" hidden>
+          <div class="empty">本次演示入口位于「cp对接」。</div>
+        </div>
+      </section>
+      <section class="card results" id="cp-results" aria-label="CP配置列表">
+        <div class="toolbar">
+          <button class="button primary" id="add-cp" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>添加</button>
+          <button class="button" id="export-cp" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>导出</button>
+          <button class="button" id="batch-cp" type="button"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>批量修改</button>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="CP配置表格">
+          <table class="data-table">
+            <colgroup><col style="width:62px"><col style="width:106px"><col style="width:170px"><col style="width:192px"><col style="width:176px"><col style="width:124px"><col style="width:72px"><col style="width:72px"><col style="width:82px"><col style="width:104px"><col style="width:73px"><col style="width:78px"><col style="width:146px"><col style="width:146px"><col style="width:90px"><col style="width:124px"></colgroup>
+            <thead><tr>
+              <th scope="col">序号</th><th scope="col">cpid</th><th scope="col" class="align-left">cp名称</th><th scope="col" class="align-left">合作方名称</th><th scope="col" class="align-left">我方主体</th><th scope="col">合同编号</th>
+              <th scope="col">是否自有</th><th scope="col">cp类型</th><th scope="col">引入类型</th><th scope="col">产品线类型</th><th scope="col">超V可用</th><th scope="col">支持广告</th>
+              <th scope="col">创建时间</th><th scope="col">修改时间</th><th scope="col">创建人</th><th scope="col" class="actions">操作</th>
+            </tr></thead>
+            <tbody id="cp-rows"></tbody>
+          </table>
+        </div>
+        <footer class="pager">
+          <p id="result-count" role="status"></p>
+          <div class="pager-controls" id="pager" aria-label="列表分页"></div>
+        </footer>
+      </section>
+    </main>
+  </div>
+</div>
+<dialog id="cp-form-dialog" aria-modal="true" aria-labelledby="cp-form-title">
+  <form class="dialog-inner" id="cp-form" novalidate>
+    <header class="dialog-header">
+      <h2 class="dialog-title" id="cp-form-title">添加cp配置</h2>
+      <button class="icon-button" type="button" data-close aria-label="关闭CP配置弹窗">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </header>
+    <div class="dialog-body">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label class="form-label" for="cp-name"><span class="required" aria-hidden="true">*</span>cp名称</label>
+          <div><input class="field-control" id="cp-name" name="name" maxlength="100" placeholder="最多100个字符" aria-describedby="cp-name-error" required autofocus><p class="field-error" id="cp-name-error" role="alert"></p></div>
+        </div>
+        <div class="form-field full">
+          <label class="form-label" id="partner-label" for="partner"><span class="required" aria-hidden="true">*</span>合作方名称</label>
+          <div>
+            <button class="select-trigger" id="partner" type="button" role="combobox" aria-expanded="false" aria-required="true" aria-labelledby="partner-label partner-value" aria-describedby="partner-error" data-dropdown="partner" data-value="">
+              <span class="select-value" id="partner-value">请选择合作方</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+            </button>
+            <p class="field-error" id="partner-error" role="alert"></p>
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="owner">我方主体</label><input class="field-control" id="owner" name="owner" maxlength="100" placeholder="最多100个字符">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="contract-number">合同编号</label><input class="field-control" id="contract-number" name="contract" maxlength="50" placeholder="最多50个字符">
+        </div>
+        <div class="form-field" data-edit-only hidden>
+          <span class="form-label" id="self-owned-label"><span class="required" aria-hidden="true">*</span>是否自有</span>
+          <div class="choice-list" role="radiogroup" aria-labelledby="self-owned-label" id="self-owned-options"></div>
+        </div>
+        <div class="form-field" data-edit-only hidden>
+          <span class="form-label" id="cp-type-label"><span class="required" aria-hidden="true">*</span>cp类型</span>
+          <div class="choice-list" role="radiogroup" aria-labelledby="cp-type-label" id="cp-type-options"></div>
+        </div>
+        <div class="form-field full">
+          <span class="form-label" id="intro-label"><span class="required" aria-hidden="true">*</span>引入类型</span>
+          <div class="choice-list" role="radiogroup" aria-labelledby="intro-label" id="intro-options"></div>
+        </div>
+        <div class="form-field full" id="license-field" hidden>
+          <label class="form-label" for="license-years"><span class="required" aria-hidden="true">*</span>授权期限</label>
+          <div>
+            <div class="numeric-group">
+              <input id="license-years" name="license" inputmode="decimal" aria-describedby="license-hint license-error" placeholder="请输入授权期限" disabled>
+              <span aria-hidden="true">年</span>
+            </div>
+            <p class="form-hint" id="license-hint">按年填写，支持 1 位小数，例如 1.5。</p>
+            <p class="field-error" id="license-error" role="alert"></p>
+          </div>
+        </div>
+        <div class="form-field" data-edit-only hidden>
+          <span class="form-label" id="super-label"><span class="required" aria-hidden="true">*</span>超V可用</span>
+          <div class="choice-list" role="radiogroup" aria-labelledby="super-label" id="super-options"></div>
+        </div>
+        <div class="form-field" data-edit-only hidden>
+          <span class="form-label" id="ad-label"><span class="required" aria-hidden="true">*</span>支持广告</span>
+          <div class="choice-list" role="radiogroup" aria-labelledby="ad-label" id="ad-options"></div>
+        </div>
+        <div class="form-field full" data-edit-only hidden>
+          <span class="form-label" id="product-label">产品线类型</span>
+          <div class="choice-list" role="group" aria-labelledby="product-label" id="product-options"></div>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="contract-start">合同开始时间</label>
+          <div>
+            <div class="date-control"><input class="field-control" id="contract-start" name="start" readonly placeholder="请选择日期" aria-haspopup="dialog" aria-expanded="false" aria-describedby="date-error" data-calendar><svg class="icon" aria-hidden="true"><use href="#i-date"/></svg></div>
+            <p class="field-error" id="date-error" role="alert"></p>
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="contract-end">合同结束时间</label>
+          <div class="date-control"><input class="field-control" id="contract-end" name="end" readonly placeholder="请选择日期" aria-haspopup="dialog" aria-expanded="false" aria-describedby="date-error" data-calendar><svg class="icon" aria-hidden="true"><use href="#i-date"/></svg></div>
+        </div>
+      </div>
+    </div>
+    <footer class="dialog-footer">
+      <button class="button" type="button" data-close>取消</button>
+      <button class="button primary" id="submit-cp" type="submit">提交</button>
+    </footer>
+  </form>
+</dialog>
+<dialog id="history-dialog" aria-modal="true" aria-labelledby="history-title" aria-describedby="history-context">
+  <div class="dialog-inner">
+    <header class="dialog-header">
+      <div><h2 class="dialog-title" id="history-title">操作记录</h2><p class="history-subtitle" id="history-context"></p></div>
+      <button class="icon-button" type="button" data-close aria-label="关闭操作记录弹窗" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="dialog-body" id="history-content"></div>
+    <footer class="dialog-footer"><button class="button" type="button" data-close>关闭</button></footer>
+  </div>
+</dialog>
+<div class="dropdown" id="dropdown" hidden></div>
+<div class="calendar" id="calendar" role="dialog" aria-label="选择合同日期" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const icon = name => '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+const escapeText = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+
+const operator = '演示用户';
+const timeFormat = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+});
+const introTypes = ['自制', '承制', '引入', '分销'];
+const cpTypes = ['短剧', '剧本', '改编'];
+const productTypes = ['大陆', '繁体', '海外'];
+const yesNo = ['是', '否'];
+const partners = [
+  '示例星港影视有限公司', '示例日光传媒有限公司', '示例松桥内容工作室', '示例远帆版权有限公司',
+  '示例晴岛影业有限公司', '示例月湾文化有限公司', '示例林野剧作工作室', '示例云鲸影视有限公司'
+];
+const ownCompany = '示例内容科技有限公司';
+const logFields = {
+  name: 'cp名称', partner: '合作方名称', owner: '我方主体', contract: '合同编号',
+  selfOwned: '是否自有', category: 'cp类型', intro: '引入类型', vip: '超V可用',
+  ad: '支持广告', products: '产品线类型', license: '授权期限', start: '合同开始时间', end: '合同结束时间'
+};
+const sampleRows = [
+  ['星港短剧', 0, '引入', '短剧', ['海外']],
+  ['日光海外版权', 1, '引入', '短剧', ['繁体', '海外']],
+  ['松桥原创短剧', 2, '自制', '短剧', ['海外']],
+  ['远帆承制', 3, '承制', '短剧', ['大陆', '海外']],
+  ['晴岛版权分销', 4, '分销', '短剧', ['海外']],
+  ['月湾精选', 5, '引入', '短剧', ['繁体', '海外']],
+  ['林野短剧', 6, '自制', '短剧', ['大陆']],
+  ['云鲸出品', 7, '承制', '短剧', ['海外']],
+  ['星港本土短剧', 0, '引入', '短剧', ['大陆']],
+  ['月湾创作计划', 5, '自制', '短剧', ['大陆', '繁体']],
+  ['晴岛出海', 4, '分销', '短剧', ['海外']],
+  ['林野剧本', 6, '引入', '剧本', ['海外']],
+  ['云鲸改编工作室', 7, '承制', '改编', ['海外']]
+];
+const records = sampleRows.map(([name, partnerIndex, intro, category, products], index) => {
+  const sequence = String(index + 1).padStart(2, '0');
+  const timestamp = '2026-11-18T10:' + sequence + ':00+08:00';
+  return {
+    id: String(40023001 + index), name, partner: partners[partnerIndex], owner: ownCompany,
+    contract: 'CP-2026-' + sequence, selfOwned: intro === '自制' ? '是' : '否',
+    category, intro, vip: '是', ad: index % 3 ? '是' : '否', products, license: '1',
+    start: '', end: '', created: timestamp, updated: timestamp, creator: '示例账号',
+    history: []
+  };
+});
+records[1].history = [
+  { operator: '示例用户甲', at: '2026-12-12T14:38:10+08:00', changes: [
+    { field: 'contract', before: 'CP-2026-02A', after: 'CP-2026-02' },
+    { field: 'products', before: ['海外'], after: ['繁体', '海外'] }
+  ] },
+  { operator: '示例用户乙', at: '2026-12-11T09:16:50+08:00', changes: [
+    { field: 'name', before: '日光版权', after: '日光海外版权' }
+  ] }
+];
+records[1].updated = records[1].history[0].at;
+let nextId = 40023001 + records.length;
+
+const rows = $('cp-rows');
+const cpForm = $('cp-form');
+const cpDialog = $('cp-form-dialog');
+const historyDialog = $('history-dialog');
+const license = $('license-years');
+const dropdown = $('dropdown');
+const calendar = $('calendar');
+const filterForm = $('filter-form');
+const statusToast = $('toast');
+const pageSize = 10;
+let currentCategory = '短剧';
+let page = 1;
+let appliedFilters = {};
+let editing = null;
+let returnFocus = null;
+let previousOverflow = '';
+let toastTimer;
+let menu = null;
+let cal = null;
+let submitting = false;
+
+function message(text) {
+  clearTimeout(toastTimer);
+  statusToast.textContent = text;
+  statusToast.hidden = false;
+  toastTimer = setTimeout(() => { statusToast.hidden = true; }, 2600);
+}
+
+const filterTriggers = ['filter-intro', 'filter-product', 'filter-ad'];
+function clearFilters(render = true) {
+  filterForm.reset();
+  filterTriggers.forEach(id => setSelection($(id), ''));
+  appliedFilters = {};
+  page = 1;
+  if (render) renderList();
+}
+
+function filteredRecords() {
+  const { id, name, intro, product, ad } = appliedFilters;
+  return records.filter(item =>
+    item.category === currentCategory &&
+    (!id || item.id.includes(id)) &&
+    (!name || item.name.toLowerCase().includes(name)) &&
+    (!intro || item.intro === intro) &&
+    (!product || item.products.includes(product)) &&
+    (!ad || item.ad === ad)
+  );
+}
+
+function pagerButton(label, markup, target, { disabled = false, current = false } = {}) {
+  return '<button type="button" data-page="' + target + '" aria-label="' + label + '"'
+    + (disabled ? ' disabled' : '') + (current ? ' aria-current="page"' : '') + '>' + markup + '</button>';
+}
+
+function renderList() {
+  const found = filteredRecords();
+  const totalPages = Math.max(1, Math.ceil(found.length / pageSize));
+  page = Math.min(page, totalPages);
+  const offset = (page - 1) * pageSize;
+  const cells = [
+    ['id', 'id'], ['name', 'key align-left'], ['partner', 'align-left'], ['owner', 'align-left'],
+    ['contract'], ['selfOwned'], ['category'], ['intro'], ['products'], ['vip'], ['ad'], ['created'], ['updated'], ['creator']
+  ];
+  rows.innerHTML = found.slice(offset, offset + pageSize).map((item, index) => {
+    const values = cells.map(([key, style]) => {
+      const value = key === 'created' || key === 'updated' ? timeFormat.format(new Date(item[key])) : item[key];
+      return '<td' + (style ? ' class="' + style + '"' : '') + '>' + escapeText(displayValue(key, value)) + '</td>';
+    }).join('');
+    return '<tr class="cp-row" data-cp-id="' + item.id + '"><td>' + (offset + index + 1) + '</td>' + values
+      + '<td class="actions"><button class="link" type="button" data-action="edit">编辑</button>'
+      + '<button class="link" type="button" data-action="history">操作记录</button></td></tr>';
+  }).join('') || '<tr><td class="table-empty" colspan="16"><span>没有找到匹配的记录</span></td></tr>';
+  $('result-count').textContent = '共 ' + found.length + ' 条记录 · 每页 ' + pageSize + ' 条';
+  const pageLinks = Array.from({ length: totalPages }, (_, index) =>
+    pagerButton('第 ' + (index + 1) + ' 页', index + 1, index + 1, { current: index + 1 === page })
+  ).join('');
+  $('pager').innerHTML = pagerButton('上一页', icon('left'), page - 1, { disabled: page === 1 })
+    + pageLinks + pagerButton('下一页', icon('right'), page + 1, { disabled: page === totalPages });
+}
+
+function displayValue(field, value) {
+  if (Array.isArray(value)) return value.join('、') || '—';
+  if (!value) return '—';
+  return field === 'license' ? value + ' 年' : value;
+}
+
+function selectTab(tab) {
+  const tabs = [...tab.parentElement.querySelectorAll('[role="tab"]')];
+  for (const item of tabs) {
+    const selected = item === tab;
+    item.setAttribute('aria-selected', String(selected));
+    item.tabIndex = selected ? 0 : -1;
+  }
+  if (tab.dataset.category) {
+    currentCategory = tab.dataset.category;
+    clearFilters();
+  } else {
+    const showCP = tab.dataset.mode === 'cp';
+    $('cp-panel').hidden = !showCP;
+    $('cp-results').hidden = !showCP;
+    $('api-panel').hidden = showCP;
+  }
+}
+
+for (const tablist of [$('module-tabs'), $('category-tabs')]) {
+  tablist.addEventListener('click', event => {
+    const tab = event.target.closest('[role="tab"]');
+    if (tab) selectTab(tab);
+  });
+  tablist.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+    const index = tabs.indexOf(event.target);
+    if (index === -1) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+      : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    selectTab(tabs[next]);
+    tabs[next].focus();
+  });
+}
+
+filterForm.addEventListener('submit', event => {
+  event.preventDefault();
+  appliedFilters = {
+    id: $('filter-id').value.trim(), name: $('filter-name').value.trim().toLowerCase(),
+    intro: $('filter-intro').dataset.value, product: $('filter-product').dataset.value, ad: $('filter-ad').dataset.value
+  };
+  page = 1;
+  renderList();
+});
+$('clear-filters').addEventListener('click', () => clearFilters());
+$('pager').addEventListener('click', event => {
+  const button = event.target.closest('[data-page]');
+  if (!button || button.disabled) return;
+  page = Number(button.dataset.page);
+  renderList();
+  $('pager').querySelector('[aria-current="page"]').focus();
+});
+$('export-cp').addEventListener('click', () => message('原型中仅提供CP配置和操作记录演示。'));
+$('batch-cp').addEventListener('click', () => message('可点击行内「编辑」演示修改与记录。'));
+
+const narrow = matchMedia('(max-width: 899px)');
+function setSidebar(collapsed) {
+  $('app').classList.toggle('is-collapsed', collapsed);
+  $('nav-toggle').setAttribute('aria-expanded', String(!collapsed));
+}
+setSidebar(narrow.matches);
+narrow.addEventListener('change', event => setSidebar(event.matches));
+$('nav-toggle').addEventListener('click', () => setSidebar(!$('app').classList.contains('is-collapsed')));
+
+function renderChoices(container, name, list, type = 'radio') {
+  container.innerHTML = list.map(item =>
+    '<label class="choice"><input type="' + type + '" name="' + name + '" value="' + escapeText(item) + '">'
+    + escapeText(item) + '</label>'
+  ).join('');
+}
+renderChoices($('intro-options'), 'intro', introTypes);
+renderChoices($('self-owned-options'), 'selfOwned', yesNo);
+renderChoices($('cp-type-options'), 'category', cpTypes);
+renderChoices($('super-options'), 'vip', yesNo);
+renderChoices($('ad-options'), 'ad', yesNo);
+renderChoices($('product-options'), 'products', productTypes, 'checkbox');
+
+function openDialog(dialog, trigger) {
+  closePopover();
+  returnFocus = trigger;
+  previousOverflow = document.documentElement.style.overflow;
+  document.documentElement.style.overflow = 'hidden';
+  dialog.showModal();
+  dialog.querySelector('.dialog-body').scrollTop = 0;
+}
+
+function restoreDialog(dialog, alternate) {
+  closePopover();
+  dialog.close();
+  document.documentElement.style.overflow = previousOverflow;
+  const target = returnFocus?.isConnected ? returnFocus : alternate;
+  returnFocus = null;
+  target?.focus({ preventScroll: true });
+}
+
+for (const dialog of [cpDialog, historyDialog]) {
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    if (!submitting) restoreDialog(dialog);
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target.closest('[data-close]') && !submitting) restoreDialog(dialog);
+  });
+  dialog.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.key !== 'Tab') return;
+    const focusable = focusOrder(dialog);
+    const first = focusable[0];
+    const last = focusable.at(-1);
+    if ((event.shiftKey && event.target === first) || (!event.shiftKey && event.target === last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
+}
+
+function setError(input, container, messageText) {
+  input.setAttribute('aria-invalid', String(Boolean(messageText)));
+  container.textContent = messageText;
+}
+
+function validateName() {
+  const name = $('cp-name');
+  const error = name.value.trim() ? '' : '请输入cp名称';
+  setError(name, $('cp-name-error'), error);
+  return !error;
+}
+
+function validatePartner() {
+  const partner = $('partner');
+  const error = partner.dataset.value ? '' : '请选择合作方';
+  setError(partner, $('partner-error'), error);
+  return !error;
+}
+
+function licenseValidationError() {
+  const value = license.value.trim();
+  if (!value) return '请输入授权期限';
+  if (!/^\d+(?:\.\d)?$/.test(value) || !/[1-9]/.test(value)) return '请输入大于 0 的数字，最多 1 位小数';
+  return '';
+}
+
+function validateLicense() {
+  const error = license.disabled ? '' : licenseValidationError();
+  setError(license, $('license-error'), error);
+  return !error;
+}
+
+function validateDates() {
+  const start = $('contract-start');
+  const end = $('contract-end');
+  const error = start.value && end.value && start.value > end.value ? '合同开始时间不能晚于合同结束时间' : '';
+  setError(start, $('date-error'), error);
+  end.setAttribute('aria-invalid', String(Boolean(error)));
+  return !error;
+}
+
+function updateLicenseField() {
+  const active = cpForm.elements.intro.value === '引入';
+  $('license-field').hidden = !active;
+  license.disabled = !active;
+  license.required = active;
+  if (active && !license.dataset.hasDraft) {
+    license.value = editing?.license || '1';
+    license.dataset.hasDraft = 'true';
+  }
+  if (!active) setError(license, $('license-error'), '');
+}
+
+function showForm(record, trigger) {
+  editing = record;
+  cpForm.reset();
+  $('cp-form-title').textContent = record ? '编辑cp配置' : '添加cp配置';
+  cpDialog.querySelectorAll('[data-edit-only]').forEach(field => {
+    field.hidden = !record;
+    field.querySelectorAll('input').forEach(input => { input.disabled = !record; });
+  });
+  $('cp-name').value = record?.name || '';
+  setSelection($('partner'), record?.partner || '');
+  $('owner').value = record?.owner || '';
+  $('contract-number').value = record?.contract || '';
+  $('contract-start').value = record?.start || '';
+  $('contract-end').value = record?.end || '';
+  cpForm.elements.intro.value = record?.intro || '自制';
+  cpForm.elements.selfOwned.value = record?.selfOwned || '是';
+  cpForm.elements.category.value = record?.category || currentCategory;
+  cpForm.elements.vip.value = record?.vip || '是';
+  cpForm.elements.ad.value = record?.ad || '是';
+  cpForm.querySelectorAll('[name="products"]').forEach(input => {
+    input.checked = record?.products.includes(input.value) || false;
+  });
+  delete license.dataset.hasDraft;
+  setError($('cp-name'), $('cp-name-error'), '');
+  setError($('partner'), $('partner-error'), '');
+  setError(license, $('license-error'), '');
+  setError($('contract-start'), $('date-error'), '');
+  $('contract-end').setAttribute('aria-invalid', 'false');
+  updateLicenseField();
+  openDialog(cpDialog, trigger);
+}
+
+cpForm.elements.intro.forEach(input => input.addEventListener('change', updateLicenseField));
+license.addEventListener('blur', () => {
+  if (!license.disabled) validateLicense();
+});
+license.addEventListener('input', () => {
+  if (license.getAttribute('aria-invalid') === 'true') validateLicense();
+});
+$('cp-name').addEventListener('input', () => {
+  if ($('cp-name').getAttribute('aria-invalid') === 'true') validateName();
+});
+
+function formData() {
+  const submitted = new FormData(cpForm);
+  const result = {
+    name: submitted.get('name').trim(), partner: $('partner').dataset.value,
+    owner: submitted.get('owner').trim(), contract: submitted.get('contract').trim(), intro: submitted.get('intro'),
+    start: submitted.get('start'), end: submitted.get('end')
+  };
+  if (result.intro === '引入') {
+    result.license = (submitted.get('license').trim().replace(/^0+(?=\d)/, '')).replace(/\.0$/, '');
+  }
+  if (editing) {
+    result.selfOwned = submitted.get('selfOwned');
+    result.category = submitted.get('category');
+    result.vip = submitted.get('vip');
+    result.ad = submitted.get('ad');
+    result.products = submitted.getAll('products');
+  }
+  return result;
+}
+
+cpForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (submitting) return;
+  const results = [
+    [validateName(), $('cp-name')], [validatePartner(), $('partner')],
+    [validateLicense(), license], [validateDates(), $('contract-start')]
+  ];
+  const firstInvalid = results.find(([valid]) => !valid);
+  if (firstInvalid) {
+    firstInvalid[1].focus();
+    return;
+  }
+  const result = formData();
+  const submit = $('submit-cp');
+  const closeButtons = cpDialog.querySelectorAll('[data-close]');
+  submitting = true;
+  submit.disabled = true;
+  submit.setAttribute('aria-busy', 'true');
+  submit.innerHTML = icon('loading') + '处理中…';
+  closeButtons.forEach(button => { button.disabled = true; });
+  await new Promise(resolve => setTimeout(resolve, 180));
+  const now = new Date().toISOString();
+  let didChange = true;
+  const editingId = editing?.id;
+  if (editing) {
+    const changes = Object.entries(logFields).flatMap(([field]) => {
+      if (!(field in result)) return [];
+      const before = editing[field];
+      const after = result[field];
+      return JSON.stringify(before) === JSON.stringify(after) ? [] : [{ field, before, after }];
+    });
+    didChange = Boolean(changes.length);
+    if (didChange) {
+      Object.assign(editing, result, { updated: now });
+      editing.history.unshift({ operator, at: now, changes });
+    }
+  } else {
+    records.unshift({
+      id: String(nextId++), selfOwned: '是', category: currentCategory, vip: '是', ad: '是',
+      products: [], license: '', ...result, created: now, updated: now, creator: operator, history: []
+    });
+    clearFilters(false);
+  }
+  submitting = false;
+  submit.disabled = false;
+  submit.removeAttribute('aria-busy');
+  submit.textContent = '提交';
+  closeButtons.forEach(button => { button.disabled = false; });
+  renderList();
+  const again = editingId && rows.querySelector('[data-cp-id="' + editingId + '"] [data-action="edit"]');
+  restoreDialog(cpDialog, again || $('add-cp'));
+  message(didChange ? (editingId ? '保存成功' : '添加成功') : '未修改任何字段');
+});
+
+$('add-cp').addEventListener('click', event => showForm(null, event.currentTarget));
+rows.addEventListener('click', event => {
+  const button = event.target.closest('[data-action]');
+  if (!button) return;
+  const record = records.find(item => item.id === button.closest('tr').dataset.cpId);
+  if (button.dataset.action === 'edit') showForm(record, button);
+  else showHistory(record, button);
+});
+
+function showHistory(record, trigger) {
+  $('history-context').innerHTML = escapeText(record.name) + '<span class="history-id">CPid ' + record.id + '</span>';
+  const content = $('history-content');
+  content.innerHTML = record.history.map(entry => {
+    const changes = entry.changes.map(({ field, before, after }) =>
+      '<tr><td>' + logFields[field] + '</td><td>' + escapeText(displayValue(field, before)) + '</td><td>'
+      + escapeText(displayValue(field, after)) + '</td></tr>'
+    ).join('');
+    return '<article class="history-item"><div class="history-meta"><span>' + icon('user')
+      + '操作人 <strong>' + escapeText(entry.operator) + '</strong></span><span>' + icon('clock')
+      + '操作时间 <time datetime="' + escapeText(entry.at) + '">' + timeFormat.format(new Date(entry.at))
+      + '</time></span></div><table class="history-table"><thead><tr><th scope="col">修改字段</th>'
+      + '<th scope="col">原值</th><th scope="col">新值</th></tr></thead><tbody>' + changes + '</tbody></table></article>';
+  }).join('') || '<div class="empty">' + icon('record') + '暂无操作记录</div>';
+  openDialog(historyDialog, trigger);
+}
+
+
+const dropOptions = {
+  partner: partners.map(value => [value, value]),
+  intro: [['', '全部'], ...introTypes.map(value => [value, value])],
+  product: [['', '全部'], ...productTypes.map(value => [value, value])],
+  ad: [['', '全部'], ...yesNo.map(value => [value, value])]
+};
+
+function setSelection(trigger, value) {
+  trigger.dataset.value = value;
+  const label = dropOptions[trigger.dataset.dropdown].find(option => option[0] === value)?.[1];
+  trigger.querySelector('.select-value').textContent = label || '请选择合作方';
+}
+
+function focusOrder(scope) {
+  return [...scope.querySelectorAll('button:not(:disabled), input:not(:disabled)')]
+    .filter(node => node.tabIndex >= 0 && node.getClientRects().length
+      && (node.type !== 'radio' || node.checked) && !node.closest('.calendar, .dropdown'));
+}
+
+function advanceFocus(anchor, backwards) {
+  const focusable = focusOrder(anchor.closest('dialog') || document);
+  const index = focusable.indexOf(anchor);
+  const next = (index + (backwards ? -1 : 1) + focusable.length) % focusable.length;
+  focusable[next]?.focus();
+}
+
+function mountPopover(popover, anchor, preferredWidth) {
+  (anchor.closest('dialog') || document.body).append(popover);
+  const rect = anchor.getBoundingClientRect();
+  const width = Math.min(preferredWidth || Math.max(160, rect.width), innerWidth - 24);
+  const spaceAbove = rect.top - 18;
+  const spaceBelow = innerHeight - rect.bottom - 18;
+  const available = Math.max(48, spaceAbove, spaceBelow);
+  popover.style.width = width + 'px';
+  popover.style.left = Math.max(12, Math.min(rect.left, innerWidth - width - 12)) + 'px';
+  popover.style.maxHeight = available + 'px';
+  if (popover === dropdown) {
+    $('dropdown-options').style.maxHeight = 'min(var(--ui-select-list-max-height), '
+      + Math.max(34, available - (menu.searchable ? 51 : 12)) + 'px)';
+  }
+  const height = popover.getBoundingClientRect().height;
+  const top = spaceBelow >= height || spaceBelow >= spaceAbove ? rect.bottom + 6 : rect.top - height - 6;
+  popover.style.top = Math.max(12, top) + 'px';
+  popover.dataset.anchorTop = rect.top;
+  popover.dataset.anchorLeft = rect.left;
+}
+
+function closePopover(restore = false) {
+  const anchor = menu?.anchor || cal?.anchor;
+  if (!anchor) return;
+  const popover = menu ? dropdown : calendar;
+  popover.hidden = true;
+  anchor.setAttribute('aria-expanded', 'false');
+  anchor.removeAttribute('aria-activedescendant');
+  anchor.removeAttribute('aria-controls');
+  menu = null;
+  cal = null;
+  if (restore) anchor.focus({ preventScroll: true });
+}
+
+function markActiveOption(scroll = true) {
+  const active = menu.filtered[menu.index];
+  const input = $('dropdown-search') || menu.anchor;
+  for (const choice of $('dropdown-options').querySelectorAll('.option')) {
+    const current = Number(choice.dataset.index) === menu.index;
+    choice.classList.toggle('current', current);
+    if (current) {
+      input.setAttribute('aria-activedescendant', choice.id);
+      if (scroll) choice.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  if (!active) input.removeAttribute('aria-activedescendant');
+}
+
+function renderOptions() {
+  const keyword = ($('dropdown-search')?.value || '').trim().toLowerCase();
+  menu.filtered = dropOptions[menu.anchor.dataset.dropdown].filter(([, label]) => label.toLowerCase().includes(keyword));
+  menu.index = Math.max(0, menu.filtered.findIndex(([value]) => value === menu.anchor.dataset.value));
+  $('dropdown-options').innerHTML = menu.filtered.map(([value, label], index) =>
+    '<div class="option" role="option" id="dropdown-option-' + index + '" data-index="' + index
+    + '" aria-selected="' + (value === menu.anchor.dataset.value) + '"><span>' + escapeText(label) + '</span>'
+    + icon('check') + '</div>'
+  ).join('') || '<div class="option-empty" role="status">没有匹配的选项</div>';
+  markActiveOption(false);
+}
+
+function openMenu(anchor) {
+  closePopover();
+  menu = { anchor, searchable: anchor.dataset.dropdown === 'partner', filtered: [], index: 0 };
+  const label = document.querySelector('label[for="' + anchor.id + '"]').textContent.replace('*', '');
+  dropdown.innerHTML = (menu.searchable
+    ? '<input id="dropdown-search" class="field-control dropdown-search" type="search" role="combobox"'
+      + ' aria-label="搜索合作方" aria-expanded="true" aria-controls="dropdown-options"'
+      + ' aria-autocomplete="list" placeholder="输入合作方名称搜索">'
+    : '') + '<div class="dropdown-list" id="dropdown-options" role="listbox" aria-label="' + escapeText(label) + '选项"></div>';
+  dropdown.hidden = false;
+  anchor.setAttribute('aria-expanded', 'true');
+  anchor.setAttribute('aria-controls', 'dropdown-options');
+  renderOptions();
+  mountPopover(dropdown, anchor);
+  markActiveOption();
+  $('dropdown-search')?.focus({ preventScroll: true });
+}
+
+function chooseOption(index) {
+  const option = menu.filtered[index];
+  if (!option) return;
+  const anchor = menu.anchor;
+  setSelection(anchor, option[0]);
+  closePopover(true);
+  if (anchor.id === 'partner') validatePartner();
+}
+
+dropdown.addEventListener('input', event => {
+  if (event.target.id !== 'dropdown-search') return;
+  renderOptions();
+  mountPopover(dropdown, menu.anchor);
+});
+dropdown.addEventListener('click', event => {
+  const option = event.target.closest('[data-index]');
+  if (option) chooseOption(Number(option.dataset.index));
+});
+
+const dateText = date => [String(date.getFullYear()).padStart(4, '0'), String(date.getMonth() + 1).padStart(2, '0'),
+  String(date.getDate()).padStart(2, '0')].join('-');
+const parseDate = text => new Date(text + 'T12:00:00');
+const startOfMonth = date => new Date(date.getFullYear(), date.getMonth(), 1, 12);
+const addDays = (date, offset) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12);
+
+function addMonths(date, offset) {
+  const last = new Date(date.getFullYear(), date.getMonth() + offset + 1, 0, 12);
+  return new Date(last.getFullYear(), last.getMonth(), Math.min(date.getDate(), last.getDate()), 12);
+}
+
+function renderCalendar() {
+  const first = startOfMonth(cal.date);
+  const start = addDays(first, -first.getDay());
+  const today = dateText(new Date());
+  const current = dateText(cal.date);
+  const days = Array.from({ length: 42 }, (_, offset) => {
+    const date = addDays(start, offset);
+    const text = dateText(date);
+    return '<button type="button" role="gridcell" class="' + (date.getMonth() === first.getMonth() ? '' : 'outside')
+      + '" data-date="' + text + '" aria-label="' + text + '" aria-selected="' + (text === cal.anchor.value)
+      + '"' + (text === today ? ' aria-current="date"' : '')
+      + ' tabindex="' + (text === current ? 0 : -1) + '">' + date.getDate() + '</button>';
+  }).join('');
+  calendar.innerHTML = '<div class="calendar-head"><button class="icon-button" type="button" data-month="-1" aria-label="上一月">'
+    + icon('left') + '</button><span aria-live="polite">' + first.getFullYear() + '年' + (first.getMonth() + 1) + '月</span>'
+    + '<button class="icon-button" type="button" data-month="1" aria-label="下一月">' + icon('right') + '</button></div>'
+    + '<div class="calendar-week" aria-hidden="true">' + ['日', '一', '二', '三', '四', '五', '六'].map(day => '<span>' + day + '</span>').join('')
+    + '</div><div class="calendar-grid" role="grid" aria-label="合同日期">' + days
+    + '</div><div class="calendar-foot"><button class="link" type="button" data-clear-date>清空日期</button></div>';
+  mountPopover(calendar, cal.anchor, 292);
+  calendar.querySelector('[tabindex="0"]').focus({ preventScroll: true });
+}
+
+function openCalendar(anchor) {
+  closePopover();
+  cal = { anchor, date: anchor.value ? parseDate(anchor.value) : new Date() };
+  calendar.hidden = false;
+  anchor.setAttribute('aria-expanded', 'true');
+  anchor.setAttribute('aria-controls', 'calendar');
+  renderCalendar();
+}
+
+function chooseDate(value) {
+  cal.anchor.value = value;
+  validateDates();
+  closePopover(true);
+}
+
+calendar.addEventListener('click', event => {
+  const date = event.target.closest('[data-date]');
+  const month = event.target.closest('[data-month]');
+  if (date) chooseDate(date.dataset.date);
+  else if (month) {
+    cal.date = addMonths(cal.date, Number(month.dataset.month));
+    renderCalendar();
+  } else if (event.target.closest('[data-clear-date]')) chooseDate('');
+});
+
+document.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-dropdown]');
+  const date = event.target.closest('[data-calendar]');
+  if (trigger) {
+    if (menu?.anchor === trigger) closePopover(true);
+    else openMenu(trigger);
+  } else if (date) {
+    if (cal?.anchor === date) closePopover(true);
+    else openCalendar(date);
+  }
+});
+
+document.addEventListener('pointerdown', event => {
+  const anchor = menu?.anchor || cal?.anchor;
+  const panel = menu ? dropdown : calendar;
+  if (anchor && !anchor.contains(event.target) && !panel.contains(event.target)) closePopover();
+});
+
+function menuKeys(event) {
+  const { key, target } = event;
+  if (key === 'Enter' || (key === ' ' && target.id !== 'dropdown-search')) {
+    chooseOption(menu.index);
+    return true;
+  }
+  if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)
+    || (target.id === 'dropdown-search' && ['Home', 'End'].includes(key))) return false;
+  if (menu.filtered.length) {
+    const max = menu.filtered.length - 1;
+    menu.index = key === 'Home' ? 0 : key === 'End' ? max
+      : Math.max(0, Math.min(max, menu.index + (key === 'ArrowDown' ? 1 : -1)));
+    markActiveOption();
+  }
+  return true;
+}
+
+function calendarKeys(event) {
+  const { key, target } = event;
+  if (!target.matches('[data-date]')) return false;
+  const offsets = { ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1, Home: -cal.date.getDay(), End: 6 - cal.date.getDay() };
+  if (key in offsets) cal.date = addDays(cal.date, offsets[key]);
+  else if (key === 'PageUp' || key === 'PageDown') cal.date = addMonths(cal.date, key === 'PageUp' ? -1 : 1);
+  else return false;
+  renderCalendar();
+  return true;
+}
+
+document.addEventListener('keydown', event => {
+  if (event.isComposing) return;
+  const { key, target } = event;
+  const anchor = menu?.anchor || cal?.anchor;
+  if (anchor && (target === anchor || (menu ? dropdown : calendar).contains(target))) {
+    if (key === 'Escape') closePopover(true);
+    else if (key === 'Tab') {
+      closePopover();
+      advanceFocus(anchor, event.shiftKey);
+    } else if (!(menu ? menuKeys(event) : calendarKeys(event))) return;
+    event.preventDefault();
+    event.stopPropagation();
+  } else if (target.matches('[data-dropdown]') && key === 'ArrowDown') {
+    event.preventDefault();
+    openMenu(target);
+  } else if (target.matches('[data-calendar]') && ['Enter', ' ', 'ArrowDown'].includes(key)) {
+    event.preventDefault();
+    openCalendar(target);
+  }
+}, true);
+
+window.addEventListener('resize', () => closePopover());
+document.addEventListener('scroll', () => {
+  const anchor = menu?.anchor || cal?.anchor;
+  if (!anchor) return;
+  const rect = anchor.getBoundingClientRect();
+  const popover = menu ? dropdown : calendar;
+  if (Math.abs(rect.left - Number(popover.dataset.anchorLeft)) > 0.5
+    || Math.abs(rect.top - Number(popover.dataset.anchorTop)) > 0.5) closePopover();
+}, true);
+
+renderList();
+</script>
+</body>
+</html>
