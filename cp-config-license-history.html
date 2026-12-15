@@ -1179,7 +1179,8 @@ function advanceFocus(anchor, backwards) {
 }
 
 function mountPopover(popover, anchor, preferredWidth) {
-  (anchor.closest('dialog') || document.body).append(popover);
+  const container = anchor.closest('dialog') || document.body;
+  if (popover.parentElement !== container) container.append(popover);
   const rect = anchor.getBoundingClientRect();
   const width = Math.min(preferredWidth || Math.max(160, rect.width), innerWidth - 24);
   const spaceAbove = rect.top - 18;
