@@ -241,23 +241,21 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .page-tabs button:hover { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
 .page-tabs button:focus-visible { outline-offset: -3px; }
 .list-layout {
-  --filter-width: var(--ui-filter-width);
-  display: grid; grid-template-columns: var(--filter-width) minmax(0, 1fr); gap: 16px; min-width: 0;
+  --table-scroll-reserve: 494px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0;
 }
-.list-layout.filters-collapsed { grid-template-columns: minmax(0, 1fr); }
+.list-layout.filters-collapsed { --table-scroll-reserve: 356px; }
 .filter-controls {
-  display: flex; flex-direction: column; min-height: 0;
-  max-height: max(325px, calc(100dvh - 202px)); margin: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end;
+  gap: 8px 16px; padding: 10px 16px 16px; margin: 0;
 }
 .filter-header {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none;
-  min-height: var(--ui-toolbar-height); padding: 14px 16px;
-  border-bottom: 1px solid var(--ui-border);
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .filter-header h2 { display: flex; align-items: center; gap: 6px; font-size: var(--ui-font-size-compact); font-weight: 600; }
 .filter-header .icon-button { width: 25px; height: 27px; }
-.filter-header .icon-button .icon { width: 14px; height: 14px; }
-.filter-fields { flex: 1; display: grid; align-content: start; gap: 15px; overflow: auto; min-height: 0; padding: 18px 16px 20px; }
+.filter-header .icon-button .icon { width: 14px; height: 14px; transform: rotate(180deg); }
+.filter-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; min-width: 0; }
 .filter-count {
   min-width: 16px; padding: 0 4px; border: 1px solid var(--ui-border); border-radius: 3px; text-align: center;
   font-size: 10px; line-height: 15px; color: var(--ui-primary); background: var(--ui-primary-soft);
@@ -288,12 +286,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .select-trigger > .icon { width: 14px; height: 14px; color: var(--ui-text-secondary); }
 .select-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.filter-actions {
-  display: flex; align-items: center; flex: none; gap: 8px; padding: 14px 16px;
-  border-top: 1px solid var(--ui-border); background: var(--ui-surface);
-  border-radius: 0 0 var(--ui-radius-card-list) var(--ui-radius-card-list);
-}
-.filter-actions .button { flex: 1; min-height: 36px; border-radius: var(--ui-radius-control); }
+.filter-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.filter-actions .button { min-height: var(--ui-filter-control-height); border-radius: var(--ui-radius-control); }
+.filter-actions .icon { width: 14px; height: 14px; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   min-height: var(--ui-toolbar-button-height); padding: 0 9px;
@@ -313,7 +308,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   border-radius: 7px; color: var(--ui-primary); background: var(--ui-primary-soft);
 }
 #expand-filters:hover { color: var(--ui-primary-hover); }
-.table-scroll { max-height: max(210px, calc(100dvh - 356px)); min-height: 210px; overflow: auto; }
+.table-scroll { max-height: max(210px, calc(100dvh - var(--table-scroll-reserve))); min-height: 210px; overflow: auto; }
 .data-table {
   width: 100%; min-width: 1690px; border-collapse: separate; border-spacing: 0;
   font-size: var(--ui-font-size-compact); line-height: var(--ui-line-height-table);
@@ -406,6 +401,7 @@ dialog::backdrop { background: var(--ui-overlay-color); backdrop-filter: blur(2p
   align-items: start; gap: var(--ui-form-field-gap); min-width: 0;
 }
 .form-field.full { grid-column: 1 / -1; }
+.form-field.date-start { grid-column: 1; }
 .form-label { padding-top: 10px; text-align: right; font-weight: 500; line-height: 20px; }
 .required { color: var(--ui-danger); margin-right: 4px; }
 .choice-list { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
@@ -421,19 +417,20 @@ dialog::backdrop { background: var(--ui-overlay-color); backdrop-filter: blur(2p
 .choice input:focus-visible { outline: none; }
 .numeric-group, .date-control { position: relative; display: flex; align-items: center; }
 .numeric-group {
+  width: 156px; max-width: 100%; min-width: 0;
   height: var(--ui-form-control-height); border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-control); background: var(--ui-surface);
 }
 .numeric-group input {
-  width: 100%; height: 100%; min-width: 0; padding: 0 12px; border: 0; outline: 0;
+  width: 100%; height: 100%; min-width: 0; padding: 0 6px; border: 0; outline: 0;
   border-radius: inherit; background: transparent; color: var(--ui-text-primary);
 }
-.numeric-group span { padding: 0 12px; border-left: 1px solid var(--ui-border); white-space: nowrap; }
+.numeric-group input::placeholder { color: var(--ui-text-muted); }
+.numeric-group span { flex: none; padding: 0 6px; border-left: 1px solid var(--ui-border); white-space: nowrap; }
 .numeric-group:focus-within { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-color); }
 .date-control .icon { position: absolute; right: 12px; pointer-events: none; }
 .date-control input { padding-right: 34px; cursor: pointer; }
-.form-hint, .field-error { font-size: var(--ui-font-size-auxiliary); line-height: var(--ui-line-height-hint); }
-.form-hint { margin-top: 6px; color: var(--ui-text-muted); }
+.field-error { font-size: var(--ui-font-size-auxiliary); line-height: var(--ui-line-height-hint); }
 .field-error { margin-top: 5px; color: var(--ui-danger); }
 .field-error:empty { display: none; }
 .field-control[aria-invalid="true"], .select-trigger[aria-invalid="true"], .numeric-group:has([aria-invalid="true"]) { border-color: var(--ui-danger); }
@@ -497,14 +494,10 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
   padding: 11px 18px; background: var(--ui-sidebar-bg); color: var(--ui-surface);
   font-size: var(--ui-font-size-compact); line-height: 18px;
 }
-@media (min-width: 1700px) {
-  .list-layout { --filter-width: var(--ui-filter-width-wide); }
-}
 @media (max-width: 1150px) {
   .app { grid-template-columns: var(--ui-sidebar-width-small) minmax(0, 1fr); }
   .form-grid { column-gap: var(--ui-form-column-gap-small); }
   .form-field { grid-template-columns: var(--ui-form-label-width-small) minmax(0, 1fr); column-gap: 10px; }
-  .list-layout { --filter-width: var(--ui-filter-width-small); }
   .top-tool, .top-tab, .toolbar .button { font-size: var(--ui-font-size-auxiliary); }
   .toolbar .button { gap: 4px; }
   .toolbar .icon { width: 13px; height: 13px; }
@@ -514,20 +507,20 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
   .sidebar { position: fixed; left: 0; top: var(--ui-topbar-height); bottom: 0; height: auto; width: var(--ui-sidebar-width-small); z-index: 10; }
   #nav-toggle { position: relative; z-index: 11; }
   .page { padding: 16px; }
-  .list-layout { grid-template-columns: minmax(0, 1fr); }
-  .filter-controls { max-height: 390px; }
-  .filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filter-actions .button { flex: 0 0 80px; }
-  .filter-actions { justify-content: flex-end; }
   dialog { max-width: calc(100vw - 32px); max-height: min(var(--ui-modal-form-max-height), calc(100dvh - 32px)); }
   .form-grid { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 720px) {
+  .list-layout { --table-scroll-reserve: 356px; }
+  .filter-controls { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  .filter-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 520px) {
+  .filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page { padding: 12px; }
   .topbar { gap: 5px; padding: 0 10px; }
   .top-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #expand-filters { margin-right: 3px; }
-  .filter-actions { justify-content: center; }
   dialog { --ui-modal-padding: 16px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); }
   .form-field { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
   .form-label { padding-top: 0; text-align: left; }
@@ -612,7 +605,7 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
             <header class="filter-header">
               <h2 id="filter-heading">筛选条件<span class="filter-count" id="filter-count-open" hidden></span></h2>
               <button class="icon-button" id="collapse-filters" type="button" aria-controls="filter-form" aria-expanded="true" aria-label="收起筛选条件">
-                <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>
+                <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
               </button>
             </header>
             <div class="filter-fields">
@@ -630,7 +623,7 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
           <section class="card results" id="cp-results" aria-label="CP配置列表">
             <div class="toolbar">
               <button class="button" type="button" id="expand-filters" aria-controls="filter-form" aria-expanded="true" hidden>
-                <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
+                <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
                 筛选条件<span class="filter-count" id="filter-count-collapsed" hidden></span>
               </button>
               <button class="button primary" id="add-cp" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>添加</button>
@@ -690,22 +683,22 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
         <div class="form-field">
           <label class="form-label" for="contract-number">合同编号</label><input class="field-control" id="contract-number" name="contract" maxlength="50" placeholder="最多50个字符">
         </div>
-        <div class="form-field full">
+        <div class="form-field">
           <span class="form-label" id="intro-label"><span class="required" aria-hidden="true">*</span>引入类型</span>
           <div class="choice-list" role="radiogroup" aria-labelledby="intro-label" id="intro-options"></div>
         </div>
-        <div class="form-field full" id="license-field" hidden>
+        <div class="form-field" id="license-field" hidden>
           <label class="form-label" for="license-years"><span class="required" aria-hidden="true">*</span>授权期限</label>
           <div>
             <div class="numeric-group">
-              <input id="license-years" name="license" inputmode="decimal" aria-describedby="license-hint license-error" placeholder="请输入授权期限" disabled>
+              <input id="license-years" name="license" inputmode="decimal" aria-describedby="license-hint license-error" placeholder="按年填写，如 1.5" disabled>
               <span aria-hidden="true">年</span>
             </div>
-            <p class="form-hint" id="license-hint">按年填写，支持 1 位小数，例如 1.5。</p>
+            <span id="license-hint" hidden>按年填写，最多一位小数。</span>
             <p class="field-error" id="license-error" role="alert"></p>
           </div>
         </div>
-        <div class="form-field">
+        <div class="form-field date-start">
           <label class="form-label" for="contract-start">合同开始时间</label>
           <div>
             <div class="date-control"><input class="field-control" id="contract-start" name="start" readonly placeholder="请选择日期" aria-haspopup="dialog" aria-expanded="false" aria-describedby="date-error" data-calendar><svg class="icon" aria-hidden="true"><use href="#i-date"/></svg></div>
@@ -834,7 +827,7 @@ const collapseFilters = $('collapse-filters');
 const expandFilters = $('expand-filters');
 const filterLayout = $('cp-layout');
 const narrow = matchMedia('(max-width: 899px)');
-const filterPreferenceKey = 'cp-config-filters-collapsed';
+const filterPreferenceKey = 'cp-config-top-filters-collapsed';
 
 function filterPreference() {
   try {
@@ -866,10 +859,7 @@ for (const button of [expandFilters, collapseFilters]) {
     }
   });
 }
-setFiltersCollapsed(filterPreference() === null ? narrow.matches : filterPreference() === 'true');
-narrow.addEventListener('change', event => {
-  if (filterPreference() === null) setFiltersCollapsed(event.matches);
-});
+setFiltersCollapsed(filterPreference() === 'true');
 
 const filterTriggers = ['filter-intro', 'filter-product', 'filter-ad'];
 function clearFilters(render = true) {
