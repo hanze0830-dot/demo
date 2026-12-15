@@ -177,6 +177,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .nav-item.active > .icon:first-child { color: var(--ui-primary); }
 .nav-group { min-height: 36px; padding-left: 24px; }
 .nav-leaf { min-height: 30px; padding-left: 38px; margin: 2px 0; }
+.nav-item:hover, .nav-group:hover, .nav-leaf:hover { background: var(--ui-on-dark-soft); color: var(--ui-page-bg); }
+.nav-leaf.active:hover { background: var(--ui-primary-dark-surface-hover); color: var(--ui-surface); }
 .nav-leaf.active { color: var(--ui-surface); background: var(--ui-focus-color); font-weight: 550; }
 .nav-leaf.active::before {
   content: ""; width: 4px; height: 4px; margin-left: -10px; margin-right: -4px;
@@ -187,7 +189,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
   display: flex; align-items: center; gap: 10px; height: var(--ui-topbar-height); padding: 0 16px;
   background: var(--ui-surface); border-bottom: 1px solid var(--ui-border); white-space: nowrap;
 }
-.top-tabs { display: flex; align-items: center; flex: 1; gap: 6px; overflow: auto; scrollbar-width: none; }
+.top-tabs { display: flex; align-items: center; flex: 1; min-width: 0; gap: 6px; overflow: auto; scrollbar-width: none; }
+.tab-scroll {
+  width: 24px; height: 30px; display: grid; place-items: center; flex: none; padding: 0;
+  border: 0; border-radius: var(--ui-radius-button-toolbar); background: var(--ui-surface);
+}
+.tab-scroll .icon { width: 14px; height: 14px; }
+.tab-scroll:not(:disabled):hover, .top-tool:hover { background: var(--ui-primary-soft); color: var(--ui-primary-hover); }
 .top-tab {
   display: inline-flex; flex: none; align-items: center; gap: 6px; height: 29px; padding: 0 10px;
   border: 1px solid transparent; border-radius: 6px; font-size: var(--ui-font-size-compact);
@@ -195,7 +203,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .top-tab.active {
   border-color: var(--ui-border); background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 500;
 }
-.top-tool { display: inline-flex; align-items: center; height: 30px; gap: 6px; font-size: var(--ui-font-size-compact); }
+.top-tool {
+  display: inline-flex; align-items: center; flex: none; height: 30px; padding: 0 5px; gap: 6px;
+  border-radius: var(--ui-radius-button-toolbar); font-size: var(--ui-font-size-compact);
+}
 .top-tool .icon, .toolbar .icon { width: 14px; height: 14px; }
 .icon-button {
   width: 30px; height: 30px; display: inline-grid; flex: none; place-items: center;
@@ -212,13 +223,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
   border-bottom: 1px solid var(--ui-border);
 }
 .demo-note .icon { width: 13px; height: 13px; }
+.page, #cp-panel { display: grid; gap: 10px; min-width: 0; }
 .page { padding: 20px; }
 .card {
   min-width: 0; background: var(--ui-surface); border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-card-list); box-shadow: var(--ui-shadow-list);
 }
 .page-tabs { display: flex; gap: 3px; min-height: 47px; padding: 0 16px; overflow: auto; }
-.page-tabs + .page-tabs { border-top: 1px solid var(--ui-border); }
 .page-tabs button {
   flex: none; position: relative; padding: 0 13px; border: 0; border-radius: 0;
   background: var(--ui-surface); font-size: var(--ui-font-size-compact); font-weight: 500;
@@ -229,17 +240,34 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .page-tabs button:hover { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
 .page-tabs button:focus-visible { outline-offset: -3px; }
+.list-layout {
+  --filter-width: var(--ui-filter-width);
+  display: grid; grid-template-columns: var(--filter-width) minmax(0, 1fr); gap: 16px; min-width: 0;
+}
+.list-layout.filters-collapsed { grid-template-columns: minmax(0, 1fr); }
 .filter-controls {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
-  align-items: end; gap: 12px; padding: 16px;
-  border-top: 1px solid var(--ui-border);
+  display: flex; flex-direction: column; min-height: 0;
+  max-height: max(325px, calc(100dvh - 202px)); margin: 0;
+}
+.filter-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none;
+  min-height: var(--ui-toolbar-height); padding: 14px 16px;
+  border-bottom: 1px solid var(--ui-border);
+}
+.filter-header h2 { display: flex; align-items: center; gap: 6px; font-size: var(--ui-font-size-compact); font-weight: 600; }
+.filter-header .icon-button { width: 25px; height: 27px; }
+.filter-header .icon-button .icon { width: 14px; height: 14px; }
+.filter-fields { flex: 1; display: grid; align-content: start; gap: 15px; overflow: auto; min-height: 0; padding: 18px 16px 20px; }
+.filter-count {
+  min-width: 16px; padding: 0 4px; border: 1px solid var(--ui-border); border-radius: 3px; text-align: center;
+  font-size: 10px; line-height: 15px; color: var(--ui-primary); background: var(--ui-primary-soft);
 }
 .filter-controls label {
-  display: block; margin-bottom: 6px;
+  display: block; margin-bottom: 7px;
   font-size: var(--ui-font-size-auxiliary); line-height: 18px; font-weight: 500;
 }
 .field-control, .select-trigger {
-  width: var(--ui-form-control-width); height: var(--ui-form-control-height); min-width: 0;
+  width: var(--ui-form-control-width); max-width: var(--ui-form-control-max-width); height: var(--ui-form-control-height); min-width: 0;
   border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control);
   padding: 0 12px; color: var(--ui-text-primary); background: var(--ui-surface);
 }
@@ -247,32 +275,45 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .filter-controls .field-control, .filter-controls .select-trigger {
   height: var(--ui-filter-control-height); padding: 0 10px; font-size: var(--ui-font-size-compact);
 }
+.filter-controls .field-control { line-height: 18px; }
+.filter-controls .select-trigger { line-height: 20px; }
 .filter-controls .select-trigger[data-value=""] .select-value { color: var(--ui-text-primary); }
 .field-control:focus, .select-trigger:focus-visible, .select-trigger[aria-expanded="true"] {
   border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-color); outline: none;
 }
-.filter-controls .field-control:focus, .filter-controls .select-trigger[aria-expanded="true"] {
+.filter-controls .field-control:focus, .filter-controls .select-trigger:focus-visible, .filter-controls .select-trigger[aria-expanded="true"] {
   box-shadow: 0 0 0 2px var(--ui-focus-color);
 }
 .select-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
 .select-trigger > .icon { width: 14px; height: 14px; color: var(--ui-text-secondary); }
 .select-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.filter-actions, .toolbar { display: flex; align-items: center; gap: 6px; }
+.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.filter-actions {
+  display: flex; align-items: center; flex: none; gap: 8px; padding: 14px 16px;
+  border-top: 1px solid var(--ui-border); background: var(--ui-surface);
+  border-radius: 0 0 var(--ui-radius-card-list) var(--ui-radius-card-list);
+}
+.filter-actions .button { flex: 1; min-height: 36px; border-radius: var(--ui-radius-control); }
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   min-height: var(--ui-toolbar-button-height); padding: 0 9px;
   border: 1px solid var(--ui-border); border-radius: var(--ui-radius-button-toolbar);
   background: var(--ui-surface); white-space: nowrap;
-  color: var(--ui-text-secondary); font-size: var(--ui-font-size-compact); font-weight: 500;
+  color: var(--ui-text-secondary); font-size: var(--ui-font-size-compact); font-weight: 450;
 }
 .button:not(:disabled):hover { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
 .button.primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-surface); }
 .button.primary:not(:disabled):hover {
   border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); color: var(--ui-surface);
 }
-.results { display: flex; flex-direction: column; margin-top: 16px; }
+.results { display: flex; flex-direction: column; }
 .toolbar { min-height: var(--ui-toolbar-height); padding: 14px 16px; }
-.table-scroll { max-height: calc(100vh - 394px); min-height: 210px; overflow: auto; }
+#expand-filters {
+  width: var(--ui-filter-collapsed-width); min-height: var(--ui-filter-collapsed-height); margin-right: 18px;
+  border-radius: 7px; color: var(--ui-primary); background: var(--ui-primary-soft);
+}
+#expand-filters:hover { color: var(--ui-primary-hover); }
+.table-scroll { max-height: max(210px, calc(100dvh - 356px)); min-height: 210px; overflow: auto; }
 .data-table {
   width: 100%; min-width: 1690px; border-collapse: separate; border-spacing: 0;
   font-size: var(--ui-font-size-compact); line-height: var(--ui-line-height-table);
@@ -281,7 +322,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   padding: 11px 14px; text-align: center; border-bottom: 1px solid var(--ui-border); overflow-wrap: anywhere;
 }
 .data-table th {
-  height: var(--ui-table-head-height); border-top: 1px solid var(--ui-border); font-weight: 550;
+  height: var(--ui-table-head-height); padding: 10px 14px; line-height: 20px; border-top: 1px solid var(--ui-border); font-weight: 550;
   position: sticky; top: 0; z-index: var(--ui-z-table-header); background: var(--ui-page-bg); white-space: nowrap;
 }
 .data-table td { height: var(--ui-table-row-css-height); background: var(--ui-surface); }
@@ -316,6 +357,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface);
   color: var(--ui-text-muted); font-size: var(--ui-font-size-auxiliary);
 }
+.pager button:disabled { opacity: .4; }
 .pager button[aria-current="page"], .pager button:hover:not(:disabled) {
   color: var(--ui-primary); background: var(--ui-primary-soft);
 }
@@ -369,10 +411,11 @@ dialog::backdrop { background: var(--ui-overlay-color); backdrop-filter: blur(2p
 .choice-list { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
 .choice {
   display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 5px;
-  min-height: var(--ui-choice-height); min-width: 58px; padding: 0 10px; border: 1px solid var(--ui-border);
+  min-height: var(--ui-choice-height); min-width: 58px; padding: 0 11px; border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-control); font-size: var(--ui-font-size-compact); white-space: nowrap; cursor: pointer;
 }
-.choice:has(input:checked), .choice:hover { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
+.choice:hover { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
+.choice:has(input:checked) { color: var(--ui-primary); background: var(--ui-primary-soft); }
 .choice:has(input:focus-visible) { outline: var(--ui-focus-outline-width) solid var(--ui-primary); outline-offset: 2px; }
 .choice input { width: 12px; height: 12px; margin: 0; accent-color: var(--ui-primary); }
 .choice input:focus-visible { outline: none; }
@@ -454,13 +497,16 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
   padding: 11px 18px; background: var(--ui-sidebar-bg); color: var(--ui-surface);
   font-size: var(--ui-font-size-compact); line-height: 18px;
 }
+@media (min-width: 1700px) {
+  .list-layout { --filter-width: var(--ui-filter-width-wide); }
+}
 @media (max-width: 1150px) {
   .app { grid-template-columns: var(--ui-sidebar-width-small) minmax(0, 1fr); }
   .form-grid { column-gap: var(--ui-form-column-gap-small); }
   .form-field { grid-template-columns: var(--ui-form-label-width-small) minmax(0, 1fr); column-gap: 10px; }
-  .filter-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .filter-actions { justify-content: flex-end; }
+  .list-layout { --filter-width: var(--ui-filter-width-small); }
   .top-tool, .top-tab, .toolbar .button { font-size: var(--ui-font-size-auxiliary); }
+  .toolbar .button { gap: 4px; }
   .toolbar .icon { width: 13px; height: 13px; }
 }
 @media (max-width: 899px) {
@@ -468,13 +514,19 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
   .sidebar { position: fixed; left: 0; top: var(--ui-topbar-height); bottom: 0; height: auto; width: var(--ui-sidebar-width-small); z-index: 10; }
   #nav-toggle { position: relative; z-index: 11; }
   .page { padding: 16px; }
+  .list-layout { grid-template-columns: minmax(0, 1fr); }
+  .filter-controls { max-height: 390px; }
+  .filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-actions .button { flex: 0 0 80px; }
+  .filter-actions { justify-content: flex-end; }
   dialog { max-width: calc(100vw - 32px); max-height: min(var(--ui-modal-form-max-height), calc(100dvh - 32px)); }
   .form-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
   .page { padding: 12px; }
-  .top-tool { display: none; }
-  .filter-controls { grid-template-columns: 1fr 1fr; }
+  .topbar { gap: 5px; padding: 0 10px; }
+  .top-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #expand-filters { margin-right: 3px; }
   .filter-actions { justify-content: center; }
   dialog { --ui-modal-padding: 16px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); }
   .form-field { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
@@ -527,66 +579,84 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
       <button class="icon-button" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="切换导航">
         <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
       </button>
-      <div class="top-tabs" aria-label="工作台页签">
+      <button class="tab-scroll" id="tabs-back" type="button" aria-controls="workspace-tabs" aria-label="向左滚动工作台页签" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>
+      </button>
+      <div class="top-tabs" id="workspace-tabs" aria-label="工作台页签">
         <span class="top-tab">首页</span><span class="top-tab">原始片库</span><span class="top-tab">短剧资产库</span>
         <h1 class="top-tab active">CP配置</h1>
       </div>
-      <span class="top-tool"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>下载中心</span>
-      <span class="top-tool"><svg class="icon" aria-hidden="true"><use href="#i-tools"/></svg>技术支持</span>
+      <button class="tab-scroll" id="tabs-forward" type="button" aria-controls="workspace-tabs" aria-label="向右滚动工作台页签" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
+      </button>
+      <span class="top-tool" title="下载中心"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>下载中心</span></span>
+      <span class="top-tool" title="技术支持"><svg class="icon" aria-hidden="true"><use href="#i-tools"/></svg><span>技术支持</span></span>
     </header>
     <div class="demo-note">
       <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
       交互演示 · 模拟数据，修改仅在当前页面生效
     </div>
     <main class="page">
-      <section class="card" aria-label="CP配置筛选">
-        <div class="page-tabs" id="module-tabs" role="tablist" aria-label="CP配置模块">
-          <button type="button" role="tab" id="tab-cp" aria-controls="cp-panel" aria-selected="true" data-mode="cp">cp对接</button>
-          <button type="button" role="tab" id="tab-api" aria-controls="api-panel" aria-selected="false" tabindex="-1" data-mode="api">cp接口</button>
+      <div class="card page-tabs" id="module-tabs" role="tablist" aria-label="CP配置模块">
+        <button type="button" role="tab" id="tab-cp" aria-controls="cp-panel" aria-selected="true" data-mode="cp">cp对接</button>
+        <button type="button" role="tab" id="tab-api" aria-controls="api-panel" aria-selected="false" tabindex="-1" data-mode="api">cp接口</button>
+      </div>
+      <div id="cp-panel" role="tabpanel" aria-labelledby="tab-cp">
+        <div class="card page-tabs" id="category-tabs" role="tablist" aria-label="CP分类">
+          <button type="button" role="tab" id="tab-short" aria-controls="cp-layout" aria-selected="true" data-category="短剧">短剧</button>
+          <button type="button" role="tab" id="tab-script" aria-controls="cp-layout" aria-selected="false" tabindex="-1" data-category="剧本">剧本</button>
+          <button type="button" role="tab" id="tab-adapt" aria-controls="cp-layout" aria-selected="false" tabindex="-1" data-category="改编">改编</button>
         </div>
-        <div id="cp-panel" role="tabpanel" aria-labelledby="tab-cp">
-          <div class="page-tabs" id="category-tabs" role="tablist" aria-label="CP分类">
-            <button type="button" role="tab" id="tab-short" aria-controls="filter-form" aria-selected="true" data-category="短剧">短剧</button>
-            <button type="button" role="tab" id="tab-script" aria-controls="filter-form" aria-selected="false" tabindex="-1" data-category="剧本">剧本</button>
-            <button type="button" role="tab" id="tab-adapt" aria-controls="filter-form" aria-selected="false" tabindex="-1" data-category="改编">改编</button>
-          </div>
-          <form id="filter-form" class="filter-controls" role="search" aria-label="筛选CP配置">
-            <div><label for="filter-id">CPid</label><input class="field-control" id="filter-id" placeholder="输入CPid" inputmode="numeric"></div>
-            <div><label for="filter-name">CP名称</label><input class="field-control" id="filter-name" placeholder="输入CP名称"></div>
-            <div><label id="filter-intro-label" for="filter-intro">引入类型</label><button class="select-trigger" id="filter-intro" type="button" role="combobox" aria-expanded="false" aria-labelledby="filter-intro-label filter-intro-value" data-dropdown="intro" data-value=""><span class="select-value" id="filter-intro-value">全部</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button></div>
-            <div><label id="filter-product-label" for="filter-product">产品线类型</label><button class="select-trigger" id="filter-product" type="button" role="combobox" aria-expanded="false" aria-labelledby="filter-product-label filter-product-value" data-dropdown="product" data-value=""><span class="select-value" id="filter-product-value">全部</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button></div>
-            <div><label id="filter-ad-label" for="filter-ad">支持广告</label><button class="select-trigger" id="filter-ad" type="button" role="combobox" aria-expanded="false" aria-labelledby="filter-ad-label filter-ad-value" data-dropdown="ad" data-value=""><span class="select-value" id="filter-ad-value">全部</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button></div>
+        <div class="list-layout" id="cp-layout" role="tabpanel" aria-labelledby="tab-short">
+          <form id="filter-form" class="card filter-controls" role="search" aria-labelledby="filter-heading">
+            <header class="filter-header">
+              <h2 id="filter-heading">筛选条件<span class="filter-count" id="filter-count-open" hidden></span></h2>
+              <button class="icon-button" id="collapse-filters" type="button" aria-controls="filter-form" aria-expanded="true" aria-label="收起筛选条件">
+                <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>
+              </button>
+            </header>
+            <div class="filter-fields">
+              <div><label for="filter-id">CPid</label><input class="field-control" id="filter-id" placeholder="输入CPid" inputmode="numeric"></div>
+              <div><label for="filter-name">CP名称</label><input class="field-control" id="filter-name" placeholder="输入CP名称"></div>
+              <div><label id="filter-intro-label" for="filter-intro">引入类型</label><button class="select-trigger" id="filter-intro" type="button" role="combobox" aria-expanded="false" aria-labelledby="filter-intro-label filter-intro-value" data-dropdown="intro" data-value=""><span class="select-value" id="filter-intro-value">全部</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button></div>
+              <div><label id="filter-product-label" for="filter-product">产品线类型</label><button class="select-trigger" id="filter-product" type="button" role="combobox" aria-expanded="false" aria-labelledby="filter-product-label filter-product-value" data-dropdown="product" data-value=""><span class="select-value" id="filter-product-value">全部</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button></div>
+              <div><label id="filter-ad-label" for="filter-ad">支持广告</label><button class="select-trigger" id="filter-ad" type="button" role="combobox" aria-expanded="false" aria-labelledby="filter-ad-label filter-ad-value" data-dropdown="ad" data-value=""><span class="select-value" id="filter-ad-value">全部</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button></div>
+            </div>
             <div class="filter-actions">
               <button class="button primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>搜索</button>
               <button class="button" id="clear-filters" type="button">清除</button>
             </div>
           </form>
+          <section class="card results" id="cp-results" aria-label="CP配置列表">
+            <div class="toolbar">
+              <button class="button" type="button" id="expand-filters" aria-controls="filter-form" aria-expanded="true" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
+                筛选条件<span class="filter-count" id="filter-count-collapsed" hidden></span>
+              </button>
+              <button class="button primary" id="add-cp" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>添加</button>
+              <button class="button" id="export-cp" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>导出</button>
+              <button class="button" id="batch-cp" type="button"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>批量修改</button>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="CP配置表格">
+              <table class="data-table">
+                <colgroup><col style="width:62px"><col style="width:106px"><col style="width:170px"><col style="width:192px"><col style="width:176px"><col style="width:124px"><col style="width:72px"><col style="width:72px"><col style="width:82px"><col style="width:104px"><col style="width:73px"><col style="width:78px"><col style="width:146px"><col style="width:146px"><col style="width:90px"><col style="width:124px"></colgroup>
+                <thead><tr>
+                  <th scope="col">序号</th><th scope="col">cpid</th><th scope="col" class="align-left">cp名称</th><th scope="col" class="align-left">合作方名称</th><th scope="col" class="align-left">我方主体</th><th scope="col">合同编号</th>
+                  <th scope="col">是否自有</th><th scope="col">cp类型</th><th scope="col">引入类型</th><th scope="col">产品线类型</th><th scope="col">超V可用</th><th scope="col">支持广告</th>
+                  <th scope="col">创建时间</th><th scope="col">修改时间</th><th scope="col">创建人</th><th scope="col" class="actions">操作</th>
+                </tr></thead>
+                <tbody id="cp-rows"></tbody>
+              </table>
+            </div>
+            <footer class="pager">
+              <p id="result-count" role="status"></p>
+              <div class="pager-controls" id="pager" aria-label="列表分页"></div>
+            </footer>
+          </section>
         </div>
-        <div id="api-panel" role="tabpanel" aria-labelledby="tab-api" hidden>
-          <div class="empty">本次演示入口位于「cp对接」。</div>
-        </div>
-      </section>
-      <section class="card results" id="cp-results" aria-label="CP配置列表">
-        <div class="toolbar">
-          <button class="button primary" id="add-cp" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>添加</button>
-          <button class="button" id="export-cp" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>导出</button>
-          <button class="button" id="batch-cp" type="button"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>批量修改</button>
-        </div>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="CP配置表格">
-          <table class="data-table">
-            <colgroup><col style="width:62px"><col style="width:106px"><col style="width:170px"><col style="width:192px"><col style="width:176px"><col style="width:124px"><col style="width:72px"><col style="width:72px"><col style="width:82px"><col style="width:104px"><col style="width:73px"><col style="width:78px"><col style="width:146px"><col style="width:146px"><col style="width:90px"><col style="width:124px"></colgroup>
-            <thead><tr>
-              <th scope="col">序号</th><th scope="col">cpid</th><th scope="col" class="align-left">cp名称</th><th scope="col" class="align-left">合作方名称</th><th scope="col" class="align-left">我方主体</th><th scope="col">合同编号</th>
-              <th scope="col">是否自有</th><th scope="col">cp类型</th><th scope="col">引入类型</th><th scope="col">产品线类型</th><th scope="col">超V可用</th><th scope="col">支持广告</th>
-              <th scope="col">创建时间</th><th scope="col">修改时间</th><th scope="col">创建人</th><th scope="col" class="actions">操作</th>
-            </tr></thead>
-            <tbody id="cp-rows"></tbody>
-          </table>
-        </div>
-        <footer class="pager">
-          <p id="result-count" role="status"></p>
-          <div class="pager-controls" id="pager" aria-label="列表分页"></div>
-        </footer>
+      </div>
+      <section class="card" id="api-panel" role="tabpanel" aria-labelledby="tab-api" hidden>
+        <div class="empty">本次演示入口位于「cp对接」。</div>
       </section>
     </main>
   </div>
@@ -620,14 +690,6 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
         <div class="form-field">
           <label class="form-label" for="contract-number">合同编号</label><input class="field-control" id="contract-number" name="contract" maxlength="50" placeholder="最多50个字符">
         </div>
-        <div class="form-field" data-edit-only hidden>
-          <span class="form-label" id="self-owned-label"><span class="required" aria-hidden="true">*</span>是否自有</span>
-          <div class="choice-list" role="radiogroup" aria-labelledby="self-owned-label" id="self-owned-options"></div>
-        </div>
-        <div class="form-field" data-edit-only hidden>
-          <span class="form-label" id="cp-type-label"><span class="required" aria-hidden="true">*</span>cp类型</span>
-          <div class="choice-list" role="radiogroup" aria-labelledby="cp-type-label" id="cp-type-options"></div>
-        </div>
         <div class="form-field full">
           <span class="form-label" id="intro-label"><span class="required" aria-hidden="true">*</span>引入类型</span>
           <div class="choice-list" role="radiogroup" aria-labelledby="intro-label" id="intro-options"></div>
@@ -642,18 +704,6 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
             <p class="form-hint" id="license-hint">按年填写，支持 1 位小数，例如 1.5。</p>
             <p class="field-error" id="license-error" role="alert"></p>
           </div>
-        </div>
-        <div class="form-field" data-edit-only hidden>
-          <span class="form-label" id="super-label"><span class="required" aria-hidden="true">*</span>超V可用</span>
-          <div class="choice-list" role="radiogroup" aria-labelledby="super-label" id="super-options"></div>
-        </div>
-        <div class="form-field" data-edit-only hidden>
-          <span class="form-label" id="ad-label"><span class="required" aria-hidden="true">*</span>支持广告</span>
-          <div class="choice-list" role="radiogroup" aria-labelledby="ad-label" id="ad-options"></div>
-        </div>
-        <div class="form-field full" data-edit-only hidden>
-          <span class="form-label" id="product-label">产品线类型</span>
-          <div class="choice-list" role="group" aria-labelledby="product-label" id="product-options"></div>
         </div>
         <div class="form-field">
           <label class="form-label" for="contract-start">合同开始时间</label>
@@ -702,7 +752,6 @@ const timeFormat = new Intl.DateTimeFormat('sv-SE', {
   hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
 });
 const introTypes = ['自制', '承制', '引入', '分销'];
-const cpTypes = ['短剧', '剧本', '改编'];
 const productTypes = ['大陆', '繁体', '海外'];
 const yesNo = ['是', '否'];
 const partners = [
@@ -781,6 +830,47 @@ function message(text) {
   toastTimer = setTimeout(() => { statusToast.hidden = true; }, 2600);
 }
 
+const collapseFilters = $('collapse-filters');
+const expandFilters = $('expand-filters');
+const filterLayout = $('cp-layout');
+const narrow = matchMedia('(max-width: 899px)');
+const filterPreferenceKey = 'cp-config-filters-collapsed';
+
+function filterPreference() {
+  try {
+    return localStorage.getItem(filterPreferenceKey);
+  } catch {
+    return null;
+  }
+}
+
+function setFiltersCollapsed(collapsed) {
+  filterLayout.classList.toggle('filters-collapsed', collapsed);
+  filterForm.hidden = collapsed;
+  expandFilters.hidden = !collapsed;
+  for (const button of [expandFilters, collapseFilters]) {
+    button.setAttribute('aria-expanded', String(!collapsed));
+  }
+}
+
+for (const button of [expandFilters, collapseFilters]) {
+  button.addEventListener('click', () => {
+    const collapsed = button === collapseFilters;
+    closePopover();
+    setFiltersCollapsed(collapsed);
+    (collapsed ? expandFilters : collapseFilters).focus();
+    try {
+      localStorage.setItem(filterPreferenceKey, String(collapsed));
+    } catch {
+      // The visual preference still applies for this page.
+    }
+  });
+}
+setFiltersCollapsed(filterPreference() === null ? narrow.matches : filterPreference() === 'true');
+narrow.addEventListener('change', event => {
+  if (filterPreference() === null) setFiltersCollapsed(event.matches);
+});
+
 const filterTriggers = ['filter-intro', 'filter-product', 'filter-ad'];
 function clearFilters(render = true) {
   filterForm.reset();
@@ -808,6 +898,11 @@ function pagerButton(label, markup, target, { disabled = false, current = false 
 }
 
 function renderList() {
+  const active = Object.values(appliedFilters).filter(Boolean).length;
+  for (const badge of [$('filter-count-open'), $('filter-count-collapsed')]) {
+    badge.textContent = active ? String(active) : '';
+    badge.hidden = !active;
+  }
   const found = filteredRecords();
   const totalPages = Math.max(1, Math.ceil(found.length / pageSize));
   page = Math.min(page, totalPages);
@@ -848,11 +943,11 @@ function selectTab(tab) {
   }
   if (tab.dataset.category) {
     currentCategory = tab.dataset.category;
+    filterLayout.setAttribute('aria-labelledby', tab.id);
     clearFilters();
   } else {
     const showCP = tab.dataset.mode === 'cp';
     $('cp-panel').hidden = !showCP;
-    $('cp-results').hidden = !showCP;
     $('api-panel').hidden = showCP;
   }
 }
@@ -895,7 +990,18 @@ $('pager').addEventListener('click', event => {
 $('export-cp').addEventListener('click', () => message('原型中仅提供CP配置和操作记录演示。'));
 $('batch-cp').addEventListener('click', () => message('可点击行内「编辑」演示修改与记录。'));
 
-const narrow = matchMedia('(max-width: 899px)');
+const workspaceTabs = $('workspace-tabs');
+const tabsBack = $('tabs-back');
+const tabsForward = $('tabs-forward');
+function updateTabArrows() {
+  tabsBack.disabled = workspaceTabs.scrollLeft < 1;
+  tabsForward.disabled = workspaceTabs.scrollLeft + workspaceTabs.clientWidth >= workspaceTabs.scrollWidth - 1;
+}
+tabsBack.addEventListener('click', () => workspaceTabs.scrollBy(-160, 0));
+tabsForward.addEventListener('click', () => workspaceTabs.scrollBy(160, 0));
+workspaceTabs.addEventListener('scroll', updateTabArrows, { passive: true });
+new ResizeObserver(updateTabArrows).observe(workspaceTabs);
+
 function setSidebar(collapsed) {
   $('app').classList.toggle('is-collapsed', collapsed);
   $('nav-toggle').setAttribute('aria-expanded', String(!collapsed));
@@ -904,18 +1010,10 @@ setSidebar(narrow.matches);
 narrow.addEventListener('change', event => setSidebar(event.matches));
 $('nav-toggle').addEventListener('click', () => setSidebar(!$('app').classList.contains('is-collapsed')));
 
-function renderChoices(container, name, list, type = 'radio') {
-  container.innerHTML = list.map(item =>
-    '<label class="choice"><input type="' + type + '" name="' + name + '" value="' + escapeText(item) + '">'
-    + escapeText(item) + '</label>'
-  ).join('');
-}
-renderChoices($('intro-options'), 'intro', introTypes);
-renderChoices($('self-owned-options'), 'selfOwned', yesNo);
-renderChoices($('cp-type-options'), 'category', cpTypes);
-renderChoices($('super-options'), 'vip', yesNo);
-renderChoices($('ad-options'), 'ad', yesNo);
-renderChoices($('product-options'), 'products', productTypes, 'checkbox');
+$('intro-options').innerHTML = introTypes.map(type =>
+  '<label class="choice"><input type="radio" name="intro" value="' + escapeText(type) + '">'
+  + escapeText(type) + '</label>'
+).join('');
 
 function openDialog(dialog, trigger) {
   closePopover();
@@ -1012,10 +1110,6 @@ function showForm(record, trigger) {
   editing = record;
   cpForm.reset();
   $('cp-form-title').textContent = record ? '编辑cp配置' : '添加cp配置';
-  cpDialog.querySelectorAll('[data-edit-only]').forEach(field => {
-    field.hidden = !record;
-    field.querySelectorAll('input').forEach(input => { input.disabled = !record; });
-  });
   $('cp-name').value = record?.name || '';
   setSelection($('partner'), record?.partner || '');
   $('owner').value = record?.owner || '';
@@ -1023,13 +1117,6 @@ function showForm(record, trigger) {
   $('contract-start').value = record?.start || '';
   $('contract-end').value = record?.end || '';
   cpForm.elements.intro.value = record?.intro || '自制';
-  cpForm.elements.selfOwned.value = record?.selfOwned || '是';
-  cpForm.elements.category.value = record?.category || currentCategory;
-  cpForm.elements.vip.value = record?.vip || '是';
-  cpForm.elements.ad.value = record?.ad || '是';
-  cpForm.querySelectorAll('[name="products"]').forEach(input => {
-    input.checked = record?.products.includes(input.value) || false;
-  });
   delete license.dataset.hasDraft;
   setError($('cp-name'), $('cp-name-error'), '');
   setError($('partner'), $('partner-error'), '');
@@ -1060,13 +1147,6 @@ function formData() {
   };
   if (result.intro === '引入') {
     result.license = (submitted.get('license').trim().replace(/^0+(?=\d)/, '')).replace(/\.0$/, '');
-  }
-  if (editing) {
-    result.selfOwned = submitted.get('selfOwned');
-    result.category = submitted.get('category');
-    result.vip = submitted.get('vip');
-    result.ad = submitted.get('ad');
-    result.products = submitted.getAll('products');
   }
   return result;
 }
