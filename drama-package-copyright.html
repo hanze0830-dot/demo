@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>短剧版权包维度状态明细 · V1.5 交互 Demo</title>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>短剧版权包维度状态明细 · V1.6 交互 Demo</title>
 <link rel="stylesheet" href="drama-package-copyright-assets/ui/ui-tokens.css"><link rel="stylesheet" href="drama-package-copyright-assets/demo.css"></head><body>
-<div class="demo-bar"><div><strong>短剧版权 · 包维度状态明细</strong><span class="version">需求 V1.5 · UI V1.3 · 模拟数据，未接入接口</span></div><div class="demo-links"><a href="drama-package-copyright-assets/ui/ui-spec.html" target="_blank" rel="noopener">UI 设计规范 V1.3</a><a href="https://www.tapd.cn/tapd_fe/63476182/story/detail/1163476182001028548" target="_blank" rel="noopener">查看 PRD</a></div></div>
+<div class="demo-bar"><div><strong>短剧版权 · 包维度状态明细</strong><span class="version">需求 V1.6 · UI V1.3 · 模拟数据，未接入接口</span></div><div class="demo-links"><a href="drama-package-copyright-assets/ui/ui-spec.html" target="_blank" rel="noopener">UI 设计规范 V1.3</a><a href="https://www.tapd.cn/tapd_fe/63476182/story/detail/1163476182001028548" target="_blank" rel="noopener">查看 PRD</a></div></div>
 <main class="window" id="detail-window" aria-label="短剧详情">
 <header class="window-title"><h1>短剧详情</h1><button type="button" class="icon-button" data-close aria-label="关闭详情"><i data-icon="close"></i></button></header>
 <nav class="tabs" aria-label="短剧详情页签"><button class="tab">短剧信息</button><button class="tab active" aria-current="page">版权</button><button class="tab">原始配置</button><button class="tab">附件</button><button class="tab">剧集</button><button class="tab">演员信息</button><button class="tab">父子关系</button><button class="tab">系列关系</button></nav>
 <section class="panel" id="copyright">
 <form class="filter-card" id="filter-form" aria-label="包版权筛选">
-<div class="filter-title"><span>筛选条件 <span class="filter-count" id="filter-count" hidden></span></span><i data-icon="filter"></i></div>
+<div class="filter-title"><span class="filter-heading"><i data-icon="filter"></i>筛选条件 <span class="filter-count" id="filter-count" hidden></span></span><button class="icon-button filter-collapse" id="collapse-filters" type="button" aria-label="收起筛选" aria-expanded="true" aria-controls="filter-form" title="收起筛选"><i data-icon="left"></i></button></div>
 <div class="fields">
 <label class="field"><span>包名</span><input class="control" id="filter-keyword" type="search" placeholder="包名称 / 包标识" autocomplete="off"></label>
 <label class="field"><span id="product-label">产品线</span><select id="filter-product" data-search="true" aria-labelledby="product-label"><option value="">全部</option><option>海外短剧</option><option>免费海外短剧</option></select></label>
@@ -28,7 +28,7 @@
 <p class="error" id="filter-authorized-error" role="alert" hidden></p></div>
 <p class="hint">三组时间可同时使用，按“且”匹配。每组精确到秒，可只填一端，留空则不限。</p>
 </div><div class="filter-actions"><button class="button primary" type="submit"><i data-icon="search"></i>查询</button><button class="button" type="button" id="reset-filters">重置</button></div></form>
-<div class="result-card"><div class="toolbar"><div><h2>包版权明细</h2><p id="row-count" aria-live="polite"></p></div><button class="button primary refresh" id="refresh"><i data-icon="refresh"></i>刷新版权配置</button></div>
+<div class="result-card"><div class="toolbar"><div class="toolbar-leading"><button class="button filter-expand" id="expand-filters" type="button" aria-label="展开筛选" aria-expanded="false" aria-controls="filter-form" hidden><span>展开筛选</span><span class="filter-count" id="collapsed-filter-count" hidden></span><i data-icon="right"></i></button><div><h2>包版权明细</h2><p id="row-count" aria-live="polite"></p></div></div><button class="button primary refresh" id="refresh"><i data-icon="refresh"></i>刷新版权配置</button></div>
 <div class="table-wrap" id="table-wrap" aria-busy="false"><table class="data-table" aria-label="各包版权与TT上架状态"><thead><tr><th class="package">包名</th><th class="product">产品线</th><th class="status-col display-col"><span class="header-label">包内是否展示<button class="header-help" id="display-help" type="button" aria-label="查看包内是否展示判断规则" aria-describedby="display-help-tip" aria-controls="display-help-tip" aria-expanded="false"><i data-icon="info"></i></button></span></th><th class="status-col">版权状态</th><th class="status-col">TT上架状态</th><th class="date-col">版权首次上架时间</th><th class="date-col">版权最新上架时间</th><th class="date-col">TT授权时间</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="table-note"><strong>展示规则：</strong>TT 包需版权上架且 TT上架状态为「是」；非 TT 包上架即可展示。TT 授权失效后授权时间显示「-」，非 TT 包两个 TT 字段均显示「-」。</div></div></section>
 <footer class="footer"><button class="button primary" data-close>关闭</button></footer></main>

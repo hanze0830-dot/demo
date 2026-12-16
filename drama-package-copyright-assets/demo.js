@@ -27,7 +27,7 @@ function emptyFilters(){return {keyword:'',product:'',copyright:'',playable:'',v
 function filterRows(data,f){const term=f.keyword.trim().toLowerCase();return data.filter(r=>{if(term&&!r.name.toLowerCase().includes(term)&&!r.code.toLowerCase().includes(term))return false;if(f.product&&r.product!==f.product)return false;if(f.copyright&&r.copyright!==f.copyright)return false;if(f.playable&&ttPlayableValue(r)!==f.playable)return false;if(f.visible&&visibleInPackage(r)!==(f.visible==='yes'))return false;for(const {key} of TIME_FIELDS){const {start,end}=f.ranges[key];if(start||end){const v=key==='authorized'?authorizationTime(r):r[key];if(!v||(start&&v<start)||(end&&v>end))return false}}return true})}
 let rows=cloneInitial(),state='normal',busy=false,activeFilters=emptyFilters(),toastTimer;
 const badge=(text,kind='')=>'<span class="badge '+kind+'">'+esc(text)+'</span>',dateCell=v=>'<td class="datetime">'+(v?esc(v):'<span class="dash">-</span>')+'</td>';
-function render(){const matches=filterRows(rows,activeFilters),count=['keyword','product','copyright','playable','visible'].filter(k=>activeFilters[k].trim()).length+TIME_FIELDS.filter(({key})=>activeFilters.ranges[key].start||activeFilters.ranges[key].end).length;$('filter-count').textContent=count;$('filter-count').hidden=!count;$('row-count').textContent=state==='normal'?(count?'筛选结果 '+matches.length+' / '+rows.length+' 个包':'共 '+rows.length+' 个包'):'';
+function render(){const matches=filterRows(rows,activeFilters),count=['keyword','product','copyright','playable','visible'].filter(k=>activeFilters[k].trim()).length+TIME_FIELDS.filter(({key})=>activeFilters.ranges[key].start||activeFilters.ranges[key].end).length;for(const id of ['filter-count','collapsed-filter-count']){$(id).textContent=count;$(id).hidden=!count}$('expand-filters').title='展开筛选'+(count?' · 当前 '+count+' 项条件生效':'');$('row-count').textContent=state==='normal'?(count?'筛选结果 '+matches.length+' / '+rows.length+' 个包':'共 '+rows.length+' 个包'):'';
  if(state==='empty'){$('rows').innerHTML='<tr><td colspan="8" class="state-cell">'+icon('empty')+'<p>暂无包名数据</p></td></tr>';return}
  if(state==='error'){$('rows').innerHTML='<tr><td colspan="8" class="state-cell failure">'+icon('error')+'<p>版权明细加载失败，请重试</p><button class="button" id="retry">重新加载</button></td></tr>';return}
  if(!matches.length){$('rows').innerHTML='<tr><td colspan="8" class="state-cell">'+icon('search')+'<p>暂无符合筛选条件的包</p><button class="button" id="clear-no-results">重置筛选</button></td></tr>';return}
@@ -71,3 +71,19 @@ function hideRule(){clearTimeout(helpTimer);helpPinned=false;helpTip.hidden=true
 function leaveRule(){clearTimeout(helpTimer);helpTimer=setTimeout(()=>{if(!helpPinned&&!helpButton.matches(':hover')&&!helpTip.matches(':hover')&&document.activeElement!==helpButton)hideRule()},100)}
 helpButton.addEventListener('pointerenter',showRule);helpButton.addEventListener('pointerleave',leaveRule);helpButton.addEventListener('focus',showRule);helpButton.addEventListener('blur',leaveRule);helpTip.addEventListener('pointerenter',()=>clearTimeout(helpTimer));helpTip.addEventListener('pointerleave',leaveRule);
 helpButton.addEventListener('click',()=>{if(helpPinned){hideRule()}else{helpPinned=true;showRule()}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!helpTip.hidden){e.preventDefault();e.stopPropagation();hideRule()}});document.addEventListener('click',e=>{if(!e.composedPath().includes(helpButton)&&!e.composedPath().includes(helpTip))hideRule()});document.addEventListener('scroll',e=>{if(!helpTip.hidden&&!helpTip.contains(e.target)){const r=helpButton.getBoundingClientRect();if(Math.abs(r.top-Number(helpTip.dataset.top))>.5||Math.abs(r.left-Number(helpTip.dataset.left))>.5)hideRule()}},true);window.addEventListener('resize',hideRule);
+
+// 仅记忆布局偏好，不持久化筛选输入、查询结果或模拟业务数据。
+const FILTER_LAYOUT_KEY='drama-package-copyright-filter-collapsed-v1';
+function setFiltersCollapsed(collapsed,{focus=false,persist=true}={}){
+ closeMenu();closeCalendar();hideRule();
+ $('copyright').classList.toggle('filters-collapsed',collapsed);
+ $('filter-form').hidden=collapsed;$('expand-filters').hidden=!collapsed;
+ $('collapse-filters').setAttribute('aria-expanded',String(!collapsed));
+ $('expand-filters').setAttribute('aria-expanded',String(!collapsed));
+ if(persist){try{localStorage.setItem(FILTER_LAYOUT_KEY,JSON.stringify(collapsed))}catch{}}
+ if(focus)$(collapsed?'expand-filters':'collapse-filters').focus({preventScroll:true});
+}
+$('collapse-filters').onclick=()=>setFiltersCollapsed(true,{focus:true});
+$('expand-filters').onclick=()=>setFiltersCollapsed(false,{focus:true});
+let savedFilterCollapsed=false;try{savedFilterCollapsed=localStorage.getItem(FILTER_LAYOUT_KEY)==='true'}catch{}
+setFiltersCollapsed(savedFilterCollapsed,{persist:false});
