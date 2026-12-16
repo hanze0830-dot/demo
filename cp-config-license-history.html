@@ -406,15 +406,15 @@ dialog::backdrop { background: var(--ui-overlay-color); backdrop-filter: blur(2p
 .required { color: var(--ui-danger); margin-right: 4px; }
 .choice-list { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
 .choice {
-  display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 5px;
-  min-height: var(--ui-choice-height); min-width: 58px; padding: 0 11px; border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-control); font-size: var(--ui-font-size-compact); white-space: nowrap; cursor: pointer;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  height: var(--ui-choice-height); min-width: 58px; padding: 0 11px; border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-secondary);
+  font-size: var(--ui-font-size-compact); line-height: 18px; white-space: nowrap; cursor: pointer;
 }
 .choice:hover { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
 .choice:has(input:checked) { color: var(--ui-primary); background: var(--ui-primary-soft); }
 .choice:has(input:focus-visible) { outline: var(--ui-focus-outline-width) solid var(--ui-primary); outline-offset: 2px; }
-.choice input { width: 12px; height: 12px; margin: 0; accent-color: var(--ui-primary); }
-.choice input:focus-visible { outline: none; }
+.choice input { position: absolute; inset: 16px auto auto 8px; opacity: 0; width: 1px; height: 1px; margin: 0; }
 .numeric-group, .date-control { position: relative; display: flex; align-items: center; }
 .numeric-group {
   width: var(--ui-form-control-width); min-width: 0;
