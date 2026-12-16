@@ -76,7 +76,7 @@
         </section>
         <section class="card" id="episodeCard"><div class="card-head"><div><div class="section-title">二、集维度内容分级</div><div class="section-desc">越南分级由该集 10 维最高分自动生成：0→P、1→K、2→T13、3→T16、4→T18。集数与评分为模拟数据。</div></div><span class="rating" id="configuredSummary"></span></div>
           <div class="episode-toolbar"><button class="button small" id="downloadTemplate">下载导入模板</button><button class="button primary small" id="openImport">导入模板</button><span class="muted">模板按“每集一行”填写，不要求各集使用相同值</span><span class="spacer"></span><select class="select" id="statusFilter" aria-label="配置状态"><option value="all">全部状态</option><option value="configured">已配置</option><option value="empty">未完整配置</option></select><input class="search" id="episodeSearch" placeholder="搜索集数，如 12" inputmode="numeric"></div>
-          <div class="table-wrap"><table class="episode-table"><thead><tr><th>集数</th><th>越南分级<br><small class="muted">自动计算</small></th><th>暴力</th><th>性暴力</th><th>裸露</th><th>性内容</th><th>毒品</th><th>成瘾物质</th><th>恐怖内容</th><th>粗俗语言</th><th>危险行为</th><th>主题与内容</th><th>操作</th></tr></thead><tbody id="episodeBody"></tbody></table></div>
+          <div class="table-wrap"><table class="episode-table"><thead><tr><th>集数</th><th>越南分级<br><small class="muted">自动计算</small></th><th>主题与内容</th><th>暴力</th><th>性暴力</th><th>裸露</th><th>性内容</th><th>毒品</th><th>成瘾物质</th><th>恐怖内容</th><th>粗俗语言</th><th>危险行为</th><th>操作</th></tr></thead><tbody id="episodeBody"></tbody></table></div>
           <div class="pagination"><span id="episodeTotal"></span><div class="pages" id="episodePages"><button class="page-no active">1</button></div></div>
         </section>
       </section>
@@ -106,12 +106,12 @@
   const countryLabelsV2={VN:'越南',GLOBAL:'全球（虚构示例）'};
   const episodeCountriesV2=['VN'];
   const dramaDirectCountriesV2=['GLOBAL'];
-  const dimensionsV2=['暴力','性暴力','裸露','性内容','毒品','成瘾物质','恐怖内容','粗俗语言','危险行为','主题与内容'];
+  const dimensionsV2=['主题与内容','暴力','性暴力','裸露','性内容','毒品','成瘾物质','恐怖内容','粗俗语言','危险行为'];
   const dramasV2=[
     {id:'42000032418',name:'Trùng Sinh, Tôi Chỉ Muốn Làm Giàu',chineseName:'重生，他只做创一代（越语仿真人剧）',language:'越南语',status:'入库',demoEpisodeCount:80},
     {id:'42000028078',name:'(Lồng tiếng)Tình Cấm Với Bố Bạn Thân',chineseName:'与闺蜜爸爸的禁忌之情（越语仿真人剧配音版）',language:'越南语',status:'入库',demoEpisodeCount:64}
   ].map((drama,index)=>({...drama,dramaDirect:{GLOBAL:'13+'},episodes:Array.from({length:drama.demoEpisodeCount},(_,i)=>({
-    no:i+1,scores:dimensionsV2.map((_,j)=>(i+j*2+index)%3)
+    no:i+1,scores:dimensionsV2.map((_,j)=>(i+(j===0?9:j-1)*2+index)%3)
   }))}));
   let selectedDramaV2=dramasV2[0],episodesV2=selectedDramaV2.episodes,dramaDirectV2=selectedDramaV2.dramaDirect;
   let editingEpisodeV2=null,episodeDraftV2=null,dramaDirectDraftV2=null,importRowsV2=[],importErrorsV2=[],episodePageV2=1;
