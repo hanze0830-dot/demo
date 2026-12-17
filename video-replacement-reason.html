@@ -435,17 +435,26 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 .select-wrap { position: relative; }
 .select-wrap .icon { position: absolute; right: 12px; top: 12px; pointer-events: none; }
 .current-file { color: var(--ui-text-muted); font-size: 11px; margin: 6px 0 0; overflow-wrap: anywhere; }
-#batch-form > .dialog-body { background: var(--ui-page-bg); }
-#batch-fields { display: grid; gap: 16px; min-width: 0; }
+#batch-form { --batch-card-padding: 20px; }
+#batch-form > .dialog-body {
+  padding-block: 18px; background: var(--ui-page-bg); scrollbar-gutter: stable both-edges;
+}
+#batch-form > .dialog-foot { overflow: hidden; scrollbar-gutter: stable both-edges; }
+.batch-canvas { width: 100%; max-width: var(--ui-form-max-width); min-width: 0; margin-inline: auto; }
+.batch-canvas-body, #batch-fields { display: grid; gap: var(--ui-filter-card-gap); min-width: 0; }
+#batch-form .inline-demo { margin: 0; padding-inline: var(--batch-card-padding); }
+.batch-foot-actions {
+  display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap;
+  gap: var(--ui-modal-button-gap); padding-inline: calc(var(--batch-card-padding) + 1px);
+}
 #batch-fields .upload-card {
   min-width: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card-form);
   background: var(--ui-surface); box-shadow: var(--ui-shadow-form);
 }
-#batch-fields .upload-settings { padding: 18px 24px 20px; }
+#batch-fields .upload-settings { padding: 18px var(--batch-card-padding) 20px; }
 #batch-fields .upload-settings .field-label {
   display: flex; align-items: center; min-height: var(--ui-form-control-height); padding-top: 0;
 }
-#batch-fields .upload-settings .choice-row { min-height: var(--ui-form-control-height); }
 #batch-fields .upload-card-head {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
   margin-bottom: 16px; min-width: 0;
@@ -457,26 +466,33 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 #batch-fields .upload-card-head h3::before {
   content: ""; width: 3px; height: 13px; border-radius: 2px; background: var(--ui-primary);
 }
-#batch-uploaded-count { color: var(--ui-text-secondary); font-size: 12px; }
+#batch-uploaded-count { padding-inline-start: 11px; color: var(--ui-text-secondary); font-size: 12px; }
+.batch-channel-field { display: flex; gap: 10px; align-items: center; color: var(--ui-text-secondary); }
+.batch-channel-field .choice-row { min-height: var(--ui-form-control-height); }
 #batch-fields .batch-result { overflow: hidden; border-radius: var(--ui-radius-card-list); }
 #batch-fields .batch-result .upload-card-head {
-  min-height: var(--ui-toolbar-height); margin: 0; padding: 12px 16px;
+  min-height: var(--ui-toolbar-height); margin: 0; padding: 12px var(--batch-card-padding);
 }
-#batch-fields .batch-result .batch-controls .hint { margin: 0; }
-#batch-fields .batch-panel { margin: 0 16px 12px; }
+#batch-fields .batch-result .batch-controls { gap: 10px; }
+#batch-fields .batch-result .batch-controls .hint {
+  margin: 0; color: var(--ui-text-secondary); font-size: var(--ui-font-size-compact);
+}
+#batch-fields .batch-panel { margin: 0 var(--batch-card-padding) 12px; }
 #batch-fields .batch-grid {
   max-height: min(52dvh, 520px); border: 0; border-top: 1px solid var(--ui-border); border-radius: 0;
 }
 #batch-fields .batch-grid:focus-visible { outline-offset: -2px; }
-#batch-fields .batch-table { min-width: 730px; }
+#batch-fields .batch-table { min-width: 750px; }
+#batch-fields .batch-table :is(th, td):first-child { padding-left: var(--batch-card-padding); }
+#batch-fields .batch-table :is(th, td):last-child { padding-right: var(--batch-card-padding); }
 .no-subtitle-upload #batch-fields .batch-table { min-width: 500px; }
 .no-subtitle-upload .batch-table .file-col { width: 44%; }
 .batch-table-editable { table-layout: fixed; }
-.batch-table-editable .batch-order-column { width: 48px; }
-.batch-table-editable .batch-file-column { width: 20%; }
-.batch-table-editable .batch-mask-column { width: 56px; }
-.batch-table-editable .batch-chapter-column { width: 118px; }
-.batch-table-editable .batch-coverage-column { width: 84px; }
+.batch-table-editable .batch-order-column { width: 56px; }
+.batch-table-editable .batch-file-column { width: 196px; }
+.batch-table-editable .batch-mask-column { width: 54px; }
+.batch-table-editable .batch-chapter-column { width: 112px; }
+.batch-table-editable .batch-coverage-column { width: 78px; }
 .batch-table-editable .batch-row-start {
   display: flex; align-items: center; justify-content: center; min-height: var(--ui-filter-control-height);
 }
@@ -486,9 +502,12 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 .batch-table-editable [data-mask] { margin: 0; }
 #batch-fields .batch-table th { position: sticky; top: 0; z-index: var(--ui-z-table-header); }
 #batch-fields .batch-table tbody tr:hover td { background: var(--ui-primary-soft); }
-#batch-fields .batch-empty { min-height: 180px; }
+#batch-fields .batch-empty { min-height: 156px; }
 #batch-fields .batch-source-controls {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+}
+#batch-fields .batch-source-controls:has(.batch-local:not([hidden])) {
+  grid-template-columns: minmax(0, max-content) auto; justify-content: start;
 }
 #batch-fields .batch-source-value { min-width: 0; }
 #batch-fields .batch-source-buttons { display: flex; align-items: center; gap: 8px; }
@@ -498,7 +517,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 #batch-fields .batch-local { height: var(--ui-form-control-height); padding: 0 8px; flex-wrap: nowrap; }
 #batch-fields .batch-local .button { flex: 0 0 auto; }
 #batch-fields .batch-local .upload-file {
-  flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: 1; max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 @supports (appearance: base-select) {
   #batch-fields select.control, #batch-fields select.control::picker(select) { appearance: base-select; }
@@ -523,10 +542,11 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   #batch-fields select.control option::checkmark { order: 1; margin-left: auto; color: var(--ui-primary); }
 }
 @media (max-width: 520px) {
-  #batch-fields .upload-settings { padding: 14px; }
+  #batch-form { --batch-card-padding: 14px; }
+  #batch-fields .upload-settings { padding-block: 14px; }
   #batch-fields .upload-settings .field-label { min-height: 0; }
-  #batch-fields .batch-result .upload-card-head { padding: 12px 14px; }
-  #batch-fields .batch-panel { margin-inline: 14px; }
+  #batch-fields #load-batch-files { min-width: 76px; }
+  .batch-table-editable .batch-file-column { width: 132px; }
 }
 .batch-table .center-text { color: var(--ui-text-muted); font-size: 12px; }
 .batch-table .choice { min-width: 34px; }
@@ -558,9 +578,6 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 .media-dialog::backdrop { background: transparent; backdrop-filter: none; }
 .media-dialog > .dialog-head {
   flex: 0 0 auto; min-height: var(--ui-topbar-height); padding: 0 20px;
-}
-.media-dialog #batch-fields .upload-settings > :is(.upload-card-head, .form-grid) {
-  width: 100%; max-width: var(--ui-form-max-width); margin-inline: auto;
 }
 .media-list {
   display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0;
@@ -865,13 +882,17 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   <!-- /Media workspace -->
   <form id="batch-form" class="dialog-form" novalidate hidden>
     <div class="dialog-body">
-      <div class="inline-demo"><span><strong>演示辅助</strong> · 可载入示例体验覆盖与新增。</span><div class="demo-actions"><label><input type="checkbox" data-demo-failure>模拟下次提交失败</label><button class="button" type="button" id="batch-use-sample">载入演示文件</button></div></div>
-      <div id="batch-fields"></div>
+      <div class="batch-canvas batch-canvas-body">
+        <div class="inline-demo"><span><strong>演示辅助</strong> · 可载入示例体验覆盖与新增。</span><div class="demo-actions"><label><input type="checkbox" data-demo-failure>模拟下次提交失败</label><button class="button" type="button" id="batch-use-sample">载入演示文件</button></div></div>
+        <div id="batch-fields"></div>
+      </div>
     </div>
     <footer class="dialog-foot">
-      <p id="batch-feedback" class="dialog-message" role="status" hidden></p>
-      <button class="button" type="button" id="batch-back">返回上一级</button>
-      <button class="button primary" id="batch-save" type="submit">确认提交</button>
+      <div class="batch-canvas batch-foot-actions">
+        <p id="batch-feedback" class="dialog-message" role="status" hidden></p>
+        <button class="button" type="button" id="batch-back">返回上一级</button>
+        <button class="button primary" id="batch-save" type="submit">确认提交</button>
+      </div>
     </footer>
   </form>
 </dialog>
@@ -2225,14 +2246,22 @@ ${escapeHTML(value)}</textarea>
     const settings = [
       field("batch-location", "上传位置", `${selectField("batch-location", sources)}
         <p class="error" id="batch-location-error" aria-live="polite"></p>`),
-      field("batch-channel", "上传通道", `<div class="choice-row"><label class="choice"><input type="radio" name="batch-channel" id="batch-channel" value="default" checked>默认</label></div>`, {required: true}),
-      ...(batchWithoutSubtitles ? [addressField, chapterField] : [chapterField, addressField])
+      chapterField,
+      addressField
     ].join("");
     $("#batch-fields").innerHTML = `
       <section class="upload-card upload-settings" aria-labelledby="batch-upload-heading">
         <header class="upload-card-head">
-          <h3 id="batch-upload-heading">${batchWithoutSubtitles ? "上传视频" : "上传短视频"}</h3>
-          <p id="batch-uploaded-count">${escapeHTML(dramaName)}已经上传${uploadedCount}章节</p>
+          <div>
+            <h3 id="batch-upload-heading">${batchWithoutSubtitles ? "上传视频" : "上传短视频"}</h3>
+            <p id="batch-uploaded-count">${escapeHTML(dramaName)} · 已上传 ${uploadedCount} 集</p>
+          </div>
+          <div class="batch-channel-field">
+            <span id="batch-channel-label"><span class="required" aria-hidden="true">*</span>上传通道</span>
+            <div class="choice-row" role="radiogroup" aria-labelledby="batch-channel-label" aria-required="true">
+              <label class="choice"><input type="radio" name="batch-channel" id="batch-channel" value="default" checked>默认</label>
+            </div>
+          </div>
         </header>
         <div class="form-grid">${settings}</div>
       </section>
@@ -2266,7 +2295,6 @@ ${escapeHTML(value)}</textarea>
           <div class="batch-empty" id="batch-empty">暂无待上传文件</div>
         </div>
       </section>`;
-    $("#batch-channel").setAttribute("aria-required", "true");
     $("#batch-location").setAttribute("aria-describedby", "batch-location-error");
     $("#batch-address").setAttribute("aria-describedby", "batch-address-error");
     $("#batch-reason-editor").innerHTML = reasonEditor("batch-reason", {name: "批量替换原因", required: true});
@@ -2331,7 +2359,9 @@ ${escapeHTML(value)}</textarea>
     const address = $("#batch-address");
     const local = source.value === "local";
     address.hidden = local;
-    $('label[for="batch-address"], label[for="batch-file-choose"]').htmlFor = local ? "batch-file-choose" : "batch-address";
+    const label = $('label[for="batch-address"], label[for="batch-file-choose"]');
+    label.htmlFor = local ? "batch-file-choose" : "batch-address";
+    label.textContent = local ? "视频文件" : "视频地址";
     address.placeholder = source.value === "translation" ? "请输入译配中台任务ID" : batchAddressHint();
     showUploadStatus("");
     $("#batch-local").hidden = !local;
