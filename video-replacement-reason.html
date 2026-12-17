@@ -324,7 +324,7 @@ textarea.control { min-height: 64px; height: 72px; padding: 10px 12px; line-heig
 textarea.control.batch-reason { height: 64px; }
 .reason-phrases {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  margin-bottom: 6px;
+  margin-top: 4px;
 }
 .reason-phrases .button {
   min-height: 30px; padding: 0 8px; color: var(--ui-primary-hover);
@@ -334,6 +334,7 @@ textarea.control.batch-reason { height: 64px; }
 .error { margin: 5px 0 0; color: var(--ui-danger); font-size: var(--ui-font-size-auxiliary); line-height: var(--ui-line-height-hint); }
 .error:empty { display: none; }
 .reason-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.reason-meta .hint { margin: 0; }
 .count { margin-left: auto; color: var(--ui-text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .choice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .choice {
@@ -463,7 +464,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   max-height: min(52dvh, 520px); border: 0; border-top: 1px solid var(--ui-border); border-radius: 0;
 }
 #batch-fields .batch-grid:focus-visible { outline-offset: -2px; }
-#batch-fields .batch-table { min-width: 670px; }
+#batch-fields .batch-table { min-width: 730px; }
 .no-subtitle-upload #batch-fields .batch-table { min-width: 500px; }
 .no-subtitle-upload .batch-table .file-col { width: 44%; }
 #batch-fields .batch-table th { position: sticky; top: 0; z-index: var(--ui-z-table-header); }
@@ -510,6 +511,18 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 .batch-table .center-text { color: var(--ui-text-muted); font-size: 12px; }
 .batch-table .choice { min-width: 34px; }
 .batch-table .chapter { min-width: 62px; font-variant-numeric: tabular-nums; }
+.batch-table .chapter:has(.batch-chapter) { width: 118px; min-width: 118px; }
+.batch-chapter {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 5px;
+}
+.batch-chapter .control { height: var(--ui-filter-control-height); padding: 0 6px; text-align: center; }
+.batch-table [data-batch-coverage] { min-width: 72px; }
+.batch-coverage {
+  display: inline-flex; align-items: center; gap: 4px; min-height: var(--ui-status-height);
+  padding: 0 6px; border-radius: var(--ui-radius-status); white-space: nowrap;
+  color: var(--ui-danger); background: var(--ui-danger-bg); font-size: var(--ui-font-size-compact);
+}
+.batch-coverage .icon { width: 13px; height: 13px; }
 .batch-table .file-col { width: 22%; }
 .batch-table .reason-col { width: 52%; }
 .media-list .episode-table { min-width: 1020px; }
@@ -731,6 +744,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></symbol>
 </svg>
 <div class="app">
   <aside class="side" aria-label="内容中台导航">
@@ -884,18 +898,20 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     return `<input class="control" id="${id}" type="${type}" value="${escapeHTML(value)}"${readonly ? " readonly" : ""}${placeholder ? ` placeholder="${escapeHTML(placeholder)}"` : ""}>`;
   }
 
-  function reasonEditor(id, {value = "", name = "", required = false, dense = false} = {}) {
+  function reasonEditor(id, {value = "", name = "", hint = "", required = false, dense = false} = {}) {
     const buttons = phrases.map(phrase =>
       `<button class="button" type="button" data-phrase-target="${id}">${phrase}</button>`
     ).join("");
-    const placeholder = required ? "点击上方短语或手动输入" : "点击上方短语或手动输入（选填）";
+    const placeholder = required ? "手动输入或点击下方短语" : "手动输入或点击下方短语（选填）";
     return `<div${dense ? ' class="row-reason"' : ""}>
-      <div class="reason-phrases" role="group" aria-label="${escapeHTML(name || "替换原因")}快捷短语">${buttons}</div>
-      <textarea class="control reason-input" rows="2" id="${id}"${required ? ' aria-required="true"' : ""}${name ? ` aria-label="${escapeHTML(name)}"` : ""} aria-describedby="${id}-error ${id}-count" placeholder="${placeholder}">${escapeHTML(value)}</textarea>
+      <textarea class="control reason-input" rows="2" id="${id}"${required ? ' aria-required="true"' : ""}${name ? ` aria-label="${escapeHTML(name)}"` : ""} aria-describedby="${id}-error ${id}-count${hint ? ` ${id}-hint` : ""}" placeholder="${placeholder}">
+${escapeHTML(value)}</textarea>
       <div class="reason-meta">
-        <p class="error" id="${id}-error" aria-live="polite"></p>
+        <div>${hint ? `<p class="hint" id="${id}-hint">${escapeHTML(hint)}</p>` : ""}
+          <p class="error" id="${id}-error" aria-live="polite"></p></div>
         <span class="count" id="${id}-count">${[...value.trim()].length} / ${MAX_REASON}</span>
       </div>
+      <div class="reason-phrases" role="group" aria-label="${escapeHTML(name || "替换原因")}快捷短语">${buttons}</div>
     </div>`;
   }
 
@@ -1047,12 +1063,14 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   }));
 
   const replacements = [];
+  let nextDemoEpisodeId = 622840 + episodes.length + 1;
   let activeTab = 0;
   let singleEpisode = null;
   let singleVideo = null;
   let batchRows = [];
   let batchWithoutSubtitles = false;
   let batchArchive = null;
+  let batchLoadedAddress = "";
   let batchUploadTimer;
   let rowSequence = 1;
 
@@ -2031,7 +2049,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
       const episode = episodes.find(row => row.number === number);
       const prior = rowsByAsset[1].find(row => row.number === number);
       const row = {
-        key: `clean-${number}`, id: episode?.id || 622840 + number, cpId: episode?.cpId || String(5300 + number),
+        key: `clean-${number}`, id: episode?.id ?? prior?.id ?? nextDemoEpisodeId++, cpId: episode?.cpId || String(5300 + number),
         number, name: episode?.name || `第${number}集`, free: episode?.free || false,
         filename: filename || file?.name, localFile: file instanceof File ? file : null, size: "12.8 MB",
         duration: episode?.duration || "02:04", videoType: "无字幕视频", updated: time, created: prior?.created || time
@@ -2077,14 +2095,13 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
         <button type="button" class="link-button danger" id="single-remove" hidden>移除</button>
       </div>${singleEpisode.filename ? `<p class="current-file">当前视频 ${escapeHTML(singleEpisode.filename)}</p>` : ""}
       <p class="error" id="single-file-choose-error" aria-live="polite"></p>`, {wide: true}),
-      field("single-reason", "替换原因", reasonEditor("single-reason"), {wide: true}),
+      field("single-reason", "替换原因", reasonEditor("single-reason", {hint: "替换已有视频时记录"}), {wide: true}),
       field("single-remark", "集备注", `<textarea class="control" id="single-remark" aria-describedby="single-remark-error" placeholder="输入集备注，最多100字">${escapeHTML(singleEpisode.remark)}</textarea><p class="error" id="single-remark-error" aria-live="polite"></p>`, {wide: true})
     ].join("");
     $("#single-name").setAttribute("aria-required", "true");
     $("#single-name").setAttribute("aria-describedby", "single-name-error");
     $("#single-name").setAttribute("data-initial-focus", "");
     $("#single-channel").setAttribute("aria-required", "true");
-    $("#single-reason").closest(".field").hidden = true;
     $("#single-file").addEventListener("change", event => {
       const [file] = event.target.files;
       if (file && isVideo(file)) selectSingleVideo(file);
@@ -2104,13 +2121,6 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     $("#single-file-selected").textContent = file?.name || "未选择新视频";
     $("#single-remove").hidden = !file;
     errorFor($("#single-file-choose"), "");
-    const reason = $("#single-reason");
-    const isReplacement = Boolean(file && singleEpisode.filename);
-    reason.closest(".field").hidden = !isReplacement;
-    if (!isReplacement) {
-      reason.value = "";
-      validateReason(reason);
-    }
   }
 
   function timeText() {
@@ -2237,7 +2247,10 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     $("#batch-location").setAttribute("aria-describedby", "batch-location-error");
     $("#batch-address").setAttribute("aria-describedby", "batch-address-error");
     $("#batch-reason-editor").innerHTML = reasonEditor("batch-reason", {name: "批量替换原因", required: true});
-    $("#batch-location").addEventListener("change", updateBatchLocation);
+    $("#batch-location").addEventListener("change", () => {
+      updateBatchLocation();
+      invalidateBatchRows("上传位置已更改，请重新上传。");
+    });
     $("#localZipFile").addEventListener("change", event => {
       const [selected] = event.target.files;
       event.target.value = "";
@@ -2248,6 +2261,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
         return;
       }
       batchArchive = selected;
+      invalidateBatchRows("已选择新的 ZIP 文件，请重新上传。");
       $("#batch-local-summary").textContent = selected.name;
       errorFor(choose, "");
     });
@@ -2271,6 +2285,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     $("[data-demo-failure]", batchDialog).checked = false;
     batchRows = [];
     batchArchive = null;
+    batchLoadedAddress = "";
     rowSequence = 1;
     showBatchFields();
     renderBatchTable();
@@ -2329,15 +2344,23 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     return true;
   }
 
-  function getStartChapter() {
+  function parseBatchChapter(value) {
+    const text = value.trim();
+    const chapter = Number(text);
+    return /^\d+$/.test(text) && Number.isSafeInteger(chapter) && chapter > 0 ? chapter : null;
+  }
+
+  function getStartChapter(count = 1) {
     const input = $("#batch-start");
-    if (!/^[1-9]\d*$/.test(input.value.trim()) || !Number.isSafeInteger(Number(input.value))) {
-      errorFor(input, "请输入大于 0 的整数");
+    const chapter = parseBatchChapter(input.value);
+    let message = "";
+    if (chapter === null) message = "请输入大于 0 的整数";
+    else if (!Number.isSafeInteger(chapter + (count - 1))) message = "章节号超出可输入范围";
+    if (!errorFor(input, message)) {
       input.focus();
       return null;
     }
-    errorFor(input, "");
-    return Number(input.value);
+    return chapter;
   }
 
   function prepareRows(files, numbers) {
@@ -2345,12 +2368,22 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
       id: rowSequence++,
       file,
       chapter: numbers[index],
+      chapterText: String(numbers[index]),
+      chapterError: "",
       masked: false,
-      reason: ""
+      reason: "",
+      reasonChapter: null
     }));
     if (!$("#batch-reason-panel").hidden) toggleBatchPanel(false);
     renderBatchTable();
     $("#batch-feedback").hidden = true;
+  }
+
+  function invalidateBatchRows(message) {
+    if (batchWithoutSubtitles || !batchRows.length) return;
+    batchLoadedAddress = "";
+    prepareRows([], []);
+    showUploadStatus(message);
   }
 
   function loadBatchSource() {
@@ -2373,8 +2406,9 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
       address.focus();
       return;
     }
-    const start = getStartChapter();
+    const start = batchWithoutSubtitles ? getStartChapter(3) : 1;
     if (start === null) return;
+    const uploadedAddress = source.value === "local" ? "" : address.value.trim();
     errorFor(address, "");
     errorFor($("#batch-file-choose"), "");
     const numbers = [start, start + 1, start + 2];
@@ -2385,6 +2419,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
       const restoreFocus = document.activeElement === $("#batch-upload-abort");
       batchUploadTimer = undefined;
       setBatchUploading(false);
+      batchLoadedAddress = uploadedAddress;
       prepareRows(files, numbers);
       showUploadStatus(`演示已生成 ${files.length} 条上传清单。`);
       if (restoreFocus) $("#load-batch-files").focus({preventScroll: true});
@@ -2395,7 +2430,8 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     const numbers = [1, 2, 5];
     $("#batch-location").value = "local";
     updateBatchLocation();
-    $("#batch-start").value = "1";
+    if (batchWithoutSubtitles) $("#batch-start").value = "1";
+    batchLoadedAddress = "";
     batchArchive = {name: "剧集演示文件.zip"};
     $("#batch-local-summary").textContent = batchArchive.name;
     const files = numbers.map(number => ({name: `ep${String(number).padStart(2, "0")}-v2.mp4`}));
@@ -2403,9 +2439,9 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   }
 
   function willReplaceBatchVideo(row) {
-    if (row.masked) return false;
+    if (row.masked || row.chapterError) return false;
     const items = batchWithoutSubtitles ? rowsByAsset[1] : episodes;
-    return Boolean(items.find(episode => row.chapter === episode.number)?.filename);
+    return Boolean(items.find(episode => episode.number === row.chapter)?.filename);
   }
 
   function canSetReason(row) {
@@ -2414,23 +2450,91 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 
   function renderBatchTable() {
     $("#batch-list").innerHTML = batchRows.map((row, index) => {
-      const replacing = willReplaceBatchVideo(row);
-      const reasonID = `row-reason-${row.id}`;
-      const reasonCell = batchWithoutSubtitles ? "" : `<td class="left reason-cell">${replacing
-        ? reasonEditor(reasonID, {value: row.reason, name: `第${row.chapter}集替换原因`, dense: true})
-        : `<span class="center-text">${row.masked ? "已屏蔽" : "新增章节视频，无需填写"}</span>`}</td>`;
-      return `<tr>
+      const chapterID = `batch-chapter-${row.id}`;
+      const chapter = batchWithoutSubtitles ? `第${row.chapter}集` : `<div class="batch-chapter">
+        <span aria-hidden="true">第</span>
+        <input class="control" id="${chapterID}" data-batch-chapter="${row.id}"
+          type="text" inputmode="numeric" aria-label="第${index + 1}行的章节号"
+          aria-describedby="${chapterID}-error" value="${escapeHTML(row.chapterText)}">
+        <span aria-hidden="true">集</span>
+      </div><p class="error" id="${chapterID}-error" aria-live="polite"></p>`;
+      return `<tr id="batch-row-${row.id}">
         <td>${index + 1}</td>
         <td class="left filename">${escapeHTML(row.file.name)}</td>
-        <td><input type="checkbox" data-mask="${row.id}" aria-label="屏蔽第${row.chapter}集" ${row.masked ? "checked" : ""}></td>
-        <td class="chapter">第${row.chapter}集</td>
-        <td>${replacing ? statusLabel("是") : statusLabel(row.masked ? "已屏蔽" : "否", true)}</td>
-        ${reasonCell}
+        <td><input type="checkbox" data-mask="${row.id}" aria-label="屏蔽第${index + 1}行" ${row.masked ? "checked" : ""}></td>
+        <td class="chapter">${chapter}</td>
+        <td data-batch-coverage></td>
+        ${batchWithoutSubtitles ? "" : '<td class="left reason-cell"></td>'}
       </tr>`;
     }).join("");
     $("#batch-empty").hidden = batchRows.length > 0;
-    for (const input of $$("#batch-list .reason-input")) validateReason(input);
+    updateBatchRows();
+  }
+
+  function updateBatchRows() {
+    const occurrences = new Map();
+    for (const row of batchRows) {
+      if (!row.masked && row.chapter !== null) occurrences.set(row.chapter, (occurrences.get(row.chapter) || 0) + 1);
+    }
+
+    for (const row of batchRows) {
+      row.chapterError = "";
+      if (!row.masked) {
+        if (row.chapter === null) row.chapterError = "请输入正整数";
+        else if (occurrences.get(row.chapter) > 1) row.chapterError = "章节重复";
+      }
+
+      const tableRow = document.getElementById(`batch-row-${row.id}`);
+      const input = $("[data-batch-chapter]", tableRow);
+      if (input) {
+        input.disabled = row.masked;
+        errorFor(input, row.chapterError);
+      }
+
+      let status = "new";
+      if (row.masked) status = "masked";
+      else if (row.chapterError) status = "invalid";
+      else if (willReplaceBatchVideo(row)) status = "replace";
+      const chapter = status === "replace" ? String(row.chapter) : "";
+      if (tableRow.dataset.status === status && tableRow.dataset.reasonEpisode === chapter) continue;
+      tableRow.dataset.status = status;
+      tableRow.dataset.reasonEpisode = chapter;
+
+      const coverage = $("[data-batch-coverage]", tableRow);
+      if (batchWithoutSubtitles) {
+        coverage.innerHTML = status === "replace" ? statusLabel("是") : statusLabel(row.masked ? "已屏蔽" : "否", true);
+        continue;
+      }
+
+      const statuses = {
+        replace: `<span class="batch-coverage">${svg("alert")}覆盖</span>`,
+        new: statusLabel("新增", true),
+        masked: statusLabel("已屏蔽", true),
+        invalid: statusLabel("待确认", true)
+      };
+      coverage.innerHTML = statuses[status];
+      const reasonCell = $(".reason-cell", tableRow);
+      if (status === "replace") {
+        reasonCell.innerHTML = reasonEditor(`row-reason-${row.id}`, {
+          value: row.reason, name: `第${row.chapter}集替换原因`, dense: true
+        });
+        validateReason($(".reason-input", reasonCell));
+      } else {
+        const hints = {new: "新增视频，无需填写", masked: "已屏蔽", invalid: "请确认章节后填写"};
+        reasonCell.innerHTML = `<span class="center-text">${hints[status]}</span>`;
+      }
+    }
     updateBatchScope();
+  }
+
+  function setBatchChapter(row, value) {
+    row.chapterText = value;
+    row.chapter = parseBatchChapter(value);
+    if (row.chapter === null || row.chapter === row.reasonChapter) return false;
+    const cleared = Boolean(row.reason.trim());
+    row.reason = "";
+    row.reasonChapter = null;
+    return cleared;
   }
 
   function updateBatchScope() {
@@ -2458,7 +2562,10 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     const input = $("#batch-reason");
     if (!validateReason(input, true)) return input.focus();
     const replacing = batchRows.filter(canSetReason);
-    for (const row of replacing) row.reason = input.value.trim();
+    for (const row of replacing) {
+      row.reason = input.value.trim();
+      row.reasonChapter = row.chapter;
+    }
     toggleBatchPanel(false);
     renderBatchTable();
     showBatchFeedback(`已填写 ${replacing.length} 条替换原因，可逐条修改。`, true);
@@ -2472,18 +2579,13 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   }
 
   function reorderBatch() {
-    const start = getStartChapter();
-    if (start === null || !batchRows.length) return;
+    const included = batchRows.filter(row => !row.masked);
+    if (!included.length) return;
+    const start = getStartChapter(included.length);
+    if (start === null) return;
     let cleared = 0;
-    let index = 0;
-    for (const row of batchRows) {
-      if (row.masked) continue;
-      const chapter = start + index++;
-      if (row.chapter !== chapter && row.reason.trim()) {
-        row.reason = "";
-        cleared++;
-      }
-      row.chapter = chapter;
+    for (const [offset, row] of included.entries()) {
+      if (setBatchChapter(row, String(start + offset))) cleared++;
     }
     renderBatchTable();
     if (cleared) showBatchFeedback(`重排后有 ${cleared} 条原因已清空。如需记录原因，请重新填写。`);
@@ -2491,13 +2593,32 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   }
 
   batchForm.addEventListener("input", event => {
-    if (event.target.id === "batch-reason") updateBatchScope();
-    if (event.target.id === "batch-address" && event.target.value.trim()) errorFor(event.target, "");
-    if (event.target.id.startsWith("row-reason-")) {
-      const id = Number(event.target.id.replace("row-reason-", ""));
-      batchRows.find(row => row.id === id).reason = event.target.value;
+    const input = event.target;
+    if (input.id === "batch-reason") updateBatchScope();
+    if (input.id === "batch-address") {
+      if (input.value.trim()) errorFor(input, "");
+      if (batchLoadedAddress && input.value.trim() !== batchLoadedAddress) {
+        invalidateBatchRows("视频地址已更改，请重新上传。");
+      }
+    }
+    if (input.matches("[data-batch-chapter]")) {
+      const row = batchRows.find(item => item.id === Number(input.dataset.batchChapter));
+      const cleared = setBatchChapter(row, input.value);
+      $("#batch-feedback").hidden = true;
+      updateBatchRows();
+      if (cleared) showBatchFeedback("该行的目标章节已更改，原替换原因已清空。");
+    }
+    if (input.id.startsWith("row-reason-")) {
+      const id = Number(input.id.replace("row-reason-", ""));
+      const row = batchRows.find(item => item.id === id);
+      row.reason = input.value;
+      row.reasonChapter = row.chapter;
       updateBatchScope();
     }
+  });
+
+  batchForm.addEventListener("keydown", event => {
+    if (event.key === "Enter" && event.target.matches("[data-batch-chapter]")) event.preventDefault();
   });
 
   batchForm.addEventListener("change", event => {
@@ -2505,9 +2626,12 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     const id = Number(event.target.dataset.mask);
     const row = batchRows.find(item => item.id === id);
     row.masked = event.target.checked;
-    if (row.masked) row.reason = "";
-    renderBatchTable();
-    $(`[data-mask="${id}"]`).focus({preventScroll: true});
+    if (row.masked) {
+      row.reason = "";
+      row.reasonChapter = null;
+    }
+    $("#batch-feedback").hidden = true;
+    updateBatchRows();
   });
 
   batchForm.addEventListener("submit", event => {
@@ -2519,21 +2643,23 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
       $("#batch-location").focus();
       return;
     }
+    const invalid = included.find(row => row.chapterError);
+    if (invalid) {
+      showBatchFeedback("请修正上传清单中的章节后再提交。");
+      (document.getElementById(`batch-chapter-${invalid.id}`) || $("#batch-reorder")).focus();
+      return;
+    }
     if (!$("#batch-reason-panel").hidden && $("#batch-reason").value.trim()) {
       showBatchFeedback("请先应用或取消当前的批量填写。");
       $("#batch-reason").focus();
       return;
     }
-    const chapters = included.map(row => row.chapter);
-    if (new Set(chapters).size !== chapters.length) {
-      showBatchFeedback("存在重复章节，请重排后再提交。");
-      $("#batch-reorder").focus();
-      return;
-    }
     const firstError = $$("#batch-list .reason-input").filter(input => !validateReason(input))[0];
     if (firstError) return firstError.focus();
     const replacementCount = included.filter(willReplaceBatchVideo).length;
-    const saved = included.map(row => ({chapter: row.chapter, filename: row.file.name, reason: row.reason.trim()}));
+    const saved = included.map(row => ({
+      chapter: row.chapter, filename: row.file.name, reason: canSetReason(row) ? row.reason.trim() : ""
+    }));
     const submittedMessage = batchWithoutSubtitles ? `已提交 ${saved.length} 集无字幕视频` :
       `已提交 ${saved.length} 集视频，其中替换 ${replacementCount} 集`;
     submitDemo(batchDialog, $("#batch-save"), () => {
@@ -2549,7 +2675,8 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
       for (const row of saved) {
         let episode = episodes.find(item => item.number === row.chapter);
         if (!episode) {
-          episode = {number: row.chapter, id: 622840 + row.chapter, cpId: "", name: `第${row.chapter}集`, free: false, remark: "", created: timeText()};
+          const clean = rowsByAsset[1].find(item => item.number === row.chapter);
+          episode = {number: row.chapter, id: clean?.id ?? nextDemoEpisodeId++, cpId: "", name: `第${row.chapter}集`, free: false, remark: "", created: timeText()};
           episodes.push(episode);
         }
         if (episode.filename) replacements.push({kind: "batch", chapter: row.chapter, oldFile: episode.filename, newFile: row.filename, reason: row.reason, created: timeText()});
