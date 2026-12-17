@@ -442,6 +442,10 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   background: var(--ui-surface); box-shadow: var(--ui-shadow-form);
 }
 #batch-fields .upload-settings { padding: 18px 24px 20px; }
+#batch-fields .upload-settings .field-label {
+  display: flex; align-items: center; min-height: var(--ui-form-control-height); padding-top: 0;
+}
+#batch-fields .upload-settings .choice-row { min-height: var(--ui-form-control-height); }
 #batch-fields .upload-card-head {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
   margin-bottom: 16px; min-width: 0;
@@ -467,18 +471,35 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 #batch-fields .batch-table { min-width: 730px; }
 .no-subtitle-upload #batch-fields .batch-table { min-width: 500px; }
 .no-subtitle-upload .batch-table .file-col { width: 44%; }
+.batch-table-editable { table-layout: fixed; }
+.batch-table-editable .batch-order-column { width: 48px; }
+.batch-table-editable .batch-file-column { width: 20%; }
+.batch-table-editable .batch-mask-column { width: 56px; }
+.batch-table-editable .batch-chapter-column { width: 118px; }
+.batch-table-editable .batch-coverage-column { width: 84px; }
+.batch-table-editable .batch-row-start {
+  display: flex; align-items: center; justify-content: center; min-height: var(--ui-filter-control-height);
+}
+.batch-table-editable .filename .batch-row-start {
+  display: block; padding-top: calc((var(--ui-filter-control-height) - 1lh) / 2);
+}
+.batch-table-editable [data-mask] { margin: 0; }
 #batch-fields .batch-table th { position: sticky; top: 0; z-index: var(--ui-z-table-header); }
 #batch-fields .batch-table tbody tr:hover td { background: var(--ui-primary-soft); }
 #batch-fields .batch-empty { min-height: 180px; }
-#batch-fields .batch-source-controls { align-items: flex-start; }
-#batch-fields .batch-source-value { flex: 1; min-width: 0; }
-#batch-fields .batch-source-buttons { display: flex; align-items: center; gap: 6px; }
-#batch-fields .batch-source-buttons .button { min-height: var(--ui-form-control-height); }
+#batch-fields .batch-source-controls {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+}
+#batch-fields .batch-source-value { min-width: 0; }
+#batch-fields .batch-source-buttons { display: flex; align-items: center; gap: 8px; }
+#batch-fields .batch-source-buttons :is(.button, .icon-button) { height: var(--ui-form-control-height); }
 #load-batch-files { min-width: 96px; }
-#batch-upload-abort { flex: 0 0 auto; }
-#batch-fields .batch-local { min-height: var(--ui-form-control-height); padding: 0 8px; }
+#batch-upload-abort { width: var(--ui-form-control-height); border: 1px solid var(--ui-border); }
+#batch-fields .batch-local { height: var(--ui-form-control-height); padding: 0 8px; flex-wrap: nowrap; }
 #batch-fields .batch-local .button { flex: 0 0 auto; }
-#batch-fields .batch-local .upload-file { flex: 1; }
+#batch-fields .batch-local .upload-file {
+  flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 @supports (appearance: base-select) {
   #batch-fields select.control, #batch-fields select.control::picker(select) { appearance: base-select; }
   #batch-fields select.control { display: flex; align-items: center; }
@@ -503,28 +524,24 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 }
 @media (max-width: 520px) {
   #batch-fields .upload-settings { padding: 14px; }
+  #batch-fields .upload-settings .field-label { min-height: 0; }
   #batch-fields .batch-result .upload-card-head { padding: 12px 14px; }
   #batch-fields .batch-panel { margin-inline: 14px; }
-  #batch-fields .batch-source-controls { flex-wrap: wrap; }
-  #batch-fields .batch-source-value { flex-basis: 100%; }
 }
 .batch-table .center-text { color: var(--ui-text-muted); font-size: 12px; }
 .batch-table .choice { min-width: 34px; }
 .batch-table .chapter { min-width: 62px; font-variant-numeric: tabular-nums; }
-.batch-table .chapter:has(.batch-chapter) { width: 118px; min-width: 118px; }
 .batch-chapter {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 5px;
+  display: grid; width: 100%; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: 5px;
 }
 .batch-chapter .control { height: var(--ui-filter-control-height); padding: 0 6px; text-align: center; }
-.batch-table [data-batch-coverage] { min-width: 72px; }
 .batch-coverage {
   display: inline-flex; align-items: center; gap: 4px; min-height: var(--ui-status-height);
   padding: 0 6px; border-radius: var(--ui-radius-status); white-space: nowrap;
   color: var(--ui-danger); background: var(--ui-danger-bg); font-size: var(--ui-font-size-compact);
 }
 .batch-coverage .icon { width: 13px; height: 13px; }
-.batch-table .file-col { width: 22%; }
-.batch-table .reason-col { width: 52%; }
 .media-list .episode-table { min-width: 1020px; }
 .media-list .episode-table td:nth-child(8) { max-width: 160px; }
 .media-list .episode-table td, .media-list .episode-table th { padding-inline: 9px; }
@@ -542,7 +559,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 .media-dialog > .dialog-head {
   flex: 0 0 auto; min-height: var(--ui-topbar-height); padding: 0 20px;
 }
-.media-dialog #batch-fields .upload-settings > .form-grid {
+.media-dialog #batch-fields .upload-settings > :is(.upload-card-head, .form-grid) {
   width: 100%; max-width: var(--ui-form-max-width); margin-inline: auto;
 }
 .media-list {
@@ -937,8 +954,8 @@ ${escapeHTML(value)}</textarea>
     const insertionPoint = positionedReasons.has(input) ? input.selectionStart : input.value.length;
     const before = input.value.slice(0, insertionPoint);
     const after = input.value.slice(insertionPoint);
-    const prefix = before && !before.endsWith("\n") ? "\n" : "";
-    const suffix = after && !after.startsWith("\n") ? "\n" : "";
+    const prefix = before && !/[\s-]/.test(before.at(-1)) ? "-" : "";
+    const suffix = /^[^\s-]/.test(after) ? "-" : "";
     const addition = `${prefix}${button.textContent}${suffix}`;
     input.focus();
     if ([...`${before}${addition}${after}`.trim()].length > MAX_REASON) {
@@ -2186,11 +2203,7 @@ ${escapeHTML(value)}</textarea>
     const nextChapter = Math.max(0, ...chapterRows.map(episode => episode.number)) + 1;
     const dramaName = $(".media-item", batchDialog).textContent.trim();
     const sources = batchWithoutSubtitles ? batchSources.filter(([value]) => value !== "translation") : batchSources;
-    const settings = [
-      field("batch-location", "上传位置", `${selectField("batch-location", sources)}
-        <p class="error" id="batch-location-error" aria-live="polite"></p>`),
-      field("batch-channel", "上传通道", `<div class="choice-row"><label class="choice"><input type="radio" name="batch-channel" id="batch-channel" value="default" checked>默认</label></div>`, {required: true}),
-      field("batch-address", "视频地址", `<div class="inline-controls batch-source-controls">
+    const addressField = field("batch-address", "视频地址", `<div class="inline-controls batch-source-controls">
         <div class="batch-source-value">
           ${textInput("batch-address", "", {placeholder: batchAddressHint()})}
           <div class="upload-box batch-local" id="batch-local" hidden>
@@ -2204,11 +2217,16 @@ ${escapeHTML(value)}</textarea>
           <button class="icon-button" type="button" id="batch-upload-abort" aria-label="中止上传" title="中止上传" hidden>${svg("close")}</button>
         </div>
       </div><p class="error" id="batch-address-error" aria-live="polite"></p>
-      <p class="error" id="batch-file-choose-error" aria-live="polite"></p><p class="hint" id="batch-upload-status" role="status" hidden></p>`, {wide: true}),
-      field("batch-start", "起始排序章节", `<div class="inline-controls">
+      <p class="error" id="batch-file-choose-error" aria-live="polite"></p><p class="hint" id="batch-upload-status" role="status" hidden></p>`, {wide: true});
+    const chapterField = field("batch-start", "起始排序章节", `<div class="inline-controls">
         <input class="control" id="batch-start" inputmode="numeric" aria-describedby="batch-start-error" value="${nextChapter}">
         <button class="button" type="button" id="batch-reorder">重排</button>
-      </div><p class="error" id="batch-start-error" aria-live="polite"></p>`)
+      </div><p class="error" id="batch-start-error" aria-live="polite"></p>`);
+    const settings = [
+      field("batch-location", "上传位置", `${selectField("batch-location", sources)}
+        <p class="error" id="batch-location-error" aria-live="polite"></p>`),
+      field("batch-channel", "上传通道", `<div class="choice-row"><label class="choice"><input type="radio" name="batch-channel" id="batch-channel" value="default" checked>默认</label></div>`, {required: true}),
+      ...(batchWithoutSubtitles ? [addressField, chapterField] : [chapterField, addressField])
     ].join("");
     $("#batch-fields").innerHTML = `
       <section class="upload-card upload-settings" aria-labelledby="batch-upload-heading">
@@ -2236,8 +2254,13 @@ ${escapeHTML(value)}</textarea>
           </div>
         </section>
         <div class="table-scroll batch-grid" tabindex="0" aria-label="上传文件清单">
-          <table class="batch-table">
-            <thead><tr><th scope="col">序号</th><th scope="col" class="left file-col">文件名</th><th scope="col">屏蔽</th><th scope="col">章节</th><th scope="col">覆盖</th>${batchWithoutSubtitles ? "" : '<th scope="col" class="left reason-col">替换原因</th>'}</tr></thead>
+          <table class="batch-table${batchWithoutSubtitles ? "" : " batch-table-editable"}">
+            ${batchWithoutSubtitles ? "" : `<colgroup>
+              <col class="batch-order-column"><col class="batch-file-column">
+              <col class="batch-mask-column"><col class="batch-chapter-column">
+              <col class="batch-coverage-column"><col>
+            </colgroup>`}
+            <thead><tr><th scope="col">序号</th><th scope="col" class="left file-col">文件名</th><th scope="col">屏蔽</th><th scope="col">章节</th><th scope="col">覆盖</th>${batchWithoutSubtitles ? "" : '<th scope="col" class="left">替换原因</th>'}</tr></thead>
             <tbody id="batch-list"></tbody>
           </table>
           <div class="batch-empty" id="batch-empty">暂无待上传文件</div>
@@ -2260,9 +2283,8 @@ ${escapeHTML(value)}</textarea>
         errorFor(choose, batchArchive ? "请选择 ZIP 文件，已选 ZIP 文件仍保留" : "请选择 ZIP 文件");
         return;
       }
-      batchArchive = selected;
+      setBatchArchive(selected);
       invalidateBatchRows("已选择新的 ZIP 文件，请重新上传。");
-      $("#batch-local-summary").textContent = selected.name;
       errorFor(choose, "");
     });
     $("#load-batch-files").addEventListener("click", loadBatchSource);
@@ -2426,14 +2448,20 @@ ${escapeHTML(value)}</textarea>
     }, 900);
   }
 
+  function setBatchArchive(archive) {
+    batchArchive = archive;
+    const summary = $("#batch-local-summary");
+    summary.textContent = archive.name;
+    summary.title = archive.name;
+  }
+
   function loadSampleFiles() {
     const numbers = [1, 2, 5];
     $("#batch-location").value = "local";
     updateBatchLocation();
     if (batchWithoutSubtitles) $("#batch-start").value = "1";
     batchLoadedAddress = "";
-    batchArchive = {name: "剧集演示文件.zip"};
-    $("#batch-local-summary").textContent = batchArchive.name;
+    setBatchArchive({name: "剧集演示文件.zip"});
     const files = numbers.map(number => ({name: `ep${String(number).padStart(2, "0")}-v2.mp4`}));
     prepareRows(files, numbers);
   }
@@ -2449,21 +2477,28 @@ ${escapeHTML(value)}</textarea>
   }
 
   function renderBatchTable() {
+    const rowStart = content => batchWithoutSubtitles ? content : `<div class="batch-row-start">${content}</div>`;
     $("#batch-list").innerHTML = batchRows.map((row, index) => {
       const chapterID = `batch-chapter-${row.id}`;
-      const chapter = batchWithoutSubtitles ? `第${row.chapter}集` : `<div class="batch-chapter">
-        <span aria-hidden="true">第</span>
-        <input class="control" id="${chapterID}" data-batch-chapter="${row.id}"
-          type="text" inputmode="numeric" aria-label="第${index + 1}行的章节号"
-          aria-describedby="${chapterID}-error" value="${escapeHTML(row.chapterText)}">
-        <span aria-hidden="true">集</span>
-      </div><p class="error" id="${chapterID}-error" aria-live="polite"></p>`;
+      const chapter = batchWithoutSubtitles ? `第${row.chapter}集` : `
+        <div class="batch-row-start">
+          <div class="batch-chapter">
+            <span aria-hidden="true">第</span>
+            <input class="control" id="${chapterID}" data-batch-chapter="${row.id}"
+              type="text" inputmode="numeric" aria-label="第${index + 1}行的章节号"
+              aria-describedby="${chapterID}-error" value="${escapeHTML(row.chapterText)}">
+            <span aria-hidden="true">集</span>
+          </div>
+        </div>
+        <p class="error" id="${chapterID}-error" aria-live="polite"></p>`;
+      const mask = `<input type="checkbox" data-mask="${row.id}" aria-label="屏蔽第${index + 1}行" ${row.masked ? "checked" : ""}>`;
       return `<tr id="batch-row-${row.id}">
-        <td>${index + 1}</td>
-        <td class="left filename">${escapeHTML(row.file.name)}</td>
-        <td><input type="checkbox" data-mask="${row.id}" aria-label="屏蔽第${index + 1}行" ${row.masked ? "checked" : ""}></td>
+        <td>${rowStart(index + 1)}</td>
+        <td class="left filename">${rowStart(escapeHTML(row.file.name))}</td>
+        <td>${rowStart(mask)}</td>
         <td class="chapter">${chapter}</td>
-        <td data-batch-coverage></td>
+        ${batchWithoutSubtitles ? '<td data-batch-coverage></td>' :
+          '<td><div class="batch-row-start" data-batch-coverage></div></td>'}
         ${batchWithoutSubtitles ? "" : '<td class="left reason-cell"></td>'}
       </tr>`;
     }).join("");
