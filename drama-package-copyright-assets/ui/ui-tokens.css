@@ -1,5 +1,5 @@
-/* 内容中台 UI tokens · V1.3 · 2026-12-10
-   沿用统一语义色与列宽；V1.3 补齐搜索、日期、组合输入、弹窗及反馈参数。
+/* 内容中台 UI tokens · V1.4 · 2026-12-17
+   沿用 V1.3 色板与组件；V1.4 将顶部筛选设为默认布局。
    不含未落地的警告/失败/加载建议。 */
 :root {
 
@@ -48,9 +48,7 @@
   --ui-sidebar-width: 200px;
   --ui-sidebar-width-small: 184px;
   --ui-topbar-height: 48px;
-  --ui-filter-width: 230px;
-  --ui-filter-width-small: 205px;
-  --ui-filter-width-wide: 260px;
+  --ui-filter-width: 100%;
   --ui-form-max-width: 1240px;
   --ui-form-label-width: 112px;
   --ui-form-label-width-small: 108px;
@@ -71,8 +69,6 @@
   --ui-row-action-height: 26px;
   --ui-status-height: 26px;
   --ui-grade-size: 27px;
-  --ui-filter-collapsed-width: 120px;
-  --ui-filter-collapsed-height: 34px;
 
   /* 圆角与层级 · 已实现 */
   --ui-radius-control: 5px;
@@ -97,6 +93,23 @@
   --ui-z-toast: 90;
   --ui-z-select-menu: 100;
   --ui-z-dialog: 110;
+
+  /* 顶部筛选 · V1.4 */
+  --ui-filter-header-height: 50px;
+  --ui-filter-card-gap: 14px;
+  --ui-filter-header-padding-x: 20px;
+  --ui-filter-content-padding: 16px 20px 20px;
+  --ui-filter-grid-columns: 6;
+  --ui-filter-grid-columns-medium: 5;
+  --ui-filter-grid-columns-small: 4;
+  --ui-filter-row-gap: 12px;
+  --ui-filter-column-gap: 16px;
+  --ui-filter-field-gap: 6px;
+  --ui-filter-tools-gap: 18px;
+  --ui-filter-toggle-height: 28px;
+  --ui-filter-action-span: 2;
+  --ui-filter-content-max-height: max(124px, calc(100vh - 430px));
+  --ui-list-result-min-height: 280px;
 
   /* 组件尺寸与状态 · V1.3 */
   --ui-modal-form-width: 1040px;
