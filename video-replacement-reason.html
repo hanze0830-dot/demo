@@ -436,11 +436,12 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 .select-wrap .icon { position: absolute; right: 12px; top: 12px; pointer-events: none; }
 .current-file { color: var(--ui-text-muted); font-size: 11px; margin: 6px 0 0; overflow-wrap: anywhere; }
 #batch-form { --batch-card-padding: 20px; }
-#batch-form > .dialog-body {
-  padding-block: 18px; background: var(--ui-page-bg); scrollbar-gutter: stable both-edges;
+#batch-form > :is(.dialog-body, .dialog-foot) {
+  padding-inline: var(--media-workspace-padding); scrollbar-gutter: stable;
 }
-#batch-form > .dialog-foot { overflow: hidden; scrollbar-gutter: stable both-edges; }
-.batch-canvas { width: 100%; max-width: var(--ui-form-max-width); min-width: 0; margin-inline: auto; }
+#batch-form > .dialog-body { padding-block: var(--media-workspace-padding); background: var(--ui-page-bg); }
+#batch-form > .dialog-foot { overflow: hidden; }
+.batch-canvas { width: 100%; min-width: 0; }
 .batch-canvas-body, #batch-fields { display: grid; gap: var(--ui-filter-card-gap); min-width: 0; }
 #batch-form .inline-demo { margin: 0; padding-inline: var(--batch-card-padding); }
 .batch-foot-actions {
@@ -466,8 +467,22 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 #batch-fields .upload-card-head h3::before {
   content: ""; width: 3px; height: 13px; border-radius: 2px; background: var(--ui-primary);
 }
-#batch-uploaded-count { padding-inline-start: 11px; color: var(--ui-text-secondary); font-size: 12px; }
-.batch-channel-field { display: flex; gap: 10px; align-items: center; color: var(--ui-text-secondary); }
+.batch-settings-layout {
+  display: grid; grid-template-columns: minmax(0, var(--ui-form-max-width)) minmax(212px, 280px);
+  justify-content: space-between; gap: var(--batch-card-padding);
+}
+.batch-upload-info {
+  display: flex; justify-content: center; flex-direction: column; gap: 12px; min-width: 0;
+  padding: 12px 16px; background: var(--ui-page-bg); border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-button-toolbar);
+}
+#batch-uploaded-count {
+  color: var(--ui-text-secondary); font-size: var(--ui-font-size-compact); overflow-wrap: anywhere;
+}
+.batch-channel-field {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 8px; color: var(--ui-text-secondary);
+}
 .batch-channel-field .choice-row { min-height: var(--ui-form-control-height); }
 #batch-fields .batch-result { overflow: hidden; border-radius: var(--ui-radius-card-list); }
 #batch-fields .batch-result .upload-card-head {
@@ -541,6 +556,13 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   }
   #batch-fields select.control option::checkmark { order: 1; margin-left: auto; color: var(--ui-primary); }
 }
+@media (max-width: 1150px) {
+  .batch-settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .batch-upload-info {
+    flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  }
+  .batch-channel-field { justify-content: flex-start; }
+}
 @media (max-width: 520px) {
   #batch-form { --batch-card-padding: 14px; }
   #batch-fields .upload-settings { padding-block: 14px; }
@@ -571,6 +593,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 <style id="media-workspace-styles">
 /* Media workspace */
 .media-dialog {
+  --media-workspace-padding: 20px;
   inset: var(--ui-topbar-height) 0 0 var(--app-nav-width);
   width: auto; height: auto; max-width: none; max-height: none;
   margin: 0; border: 0; border-radius: 0; box-shadow: none;
@@ -587,7 +610,8 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 .media-list .tab { min-width: 94px; }
 .media-grid {
   display: flex; flex-direction: column; gap: var(--ui-filter-card-gap);
-  padding: 20px; min-height: 0; flex: 1 1 auto; overflow: auto;
+  padding: var(--media-workspace-padding); min-height: 0; flex: 1 1 auto;
+  overflow: auto; scrollbar-gutter: stable;
 }
 .media-filter, .media-results { width: var(--ui-filter-width); display: flex; flex-direction: column; }
 .media-filter { flex: 0 0 auto; }
@@ -713,7 +737,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   .media-filter-content { grid-template-columns: repeat(var(--ui-filter-grid-columns-small), minmax(0, 1fr)); }
 }
 @media (max-width: 899px) {
-  .media-grid { padding: 16px; }
+  .media-dialog { --media-workspace-padding: 16px; }
   .media-filter-content { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .media-action-dialog.compact { width: min(550px, calc(100vw - 32px)); }
 }
@@ -721,7 +745,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   .media-filter-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {
-  .media-grid { padding: 12px; }
+  .media-dialog { --media-workspace-padding: 12px; }
   .media-dialog > .dialog-head { padding-inline: 16px; }
   .media-list > .tabs { padding: 0 6px; }
   .media-list .tab { min-width: auto; }
@@ -2252,18 +2276,20 @@ ${escapeHTML(value)}</textarea>
     $("#batch-fields").innerHTML = `
       <section class="upload-card upload-settings" aria-labelledby="batch-upload-heading">
         <header class="upload-card-head">
-          <div>
-            <h3 id="batch-upload-heading">${batchWithoutSubtitles ? "上传视频" : "上传短视频"}</h3>
+          <h3 id="batch-upload-heading">${batchWithoutSubtitles ? "上传视频" : "上传短视频"}</h3>
+        </header>
+        <div class="batch-settings-layout">
+          <div class="form-grid">${settings}</div>
+          <div class="batch-upload-info">
             <p id="batch-uploaded-count">${escapeHTML(dramaName)} · 已上传 ${uploadedCount} 集</p>
-          </div>
-          <div class="batch-channel-field">
-            <span id="batch-channel-label"><span class="required" aria-hidden="true">*</span>上传通道</span>
-            <div class="choice-row" role="radiogroup" aria-labelledby="batch-channel-label" aria-required="true">
-              <label class="choice"><input type="radio" name="batch-channel" id="batch-channel" value="default" checked>默认</label>
+            <div class="batch-channel-field">
+              <span id="batch-channel-label"><span class="required" aria-hidden="true">*</span>上传通道</span>
+              <div class="choice-row" role="radiogroup" aria-labelledby="batch-channel-label" aria-required="true">
+                <label class="choice"><input type="radio" name="batch-channel" id="batch-channel" value="default" checked>默认</label>
+              </div>
             </div>
           </div>
-        </header>
-        <div class="form-grid">${settings}</div>
+        </div>
       </section>
       <section class="upload-card batch-result" aria-labelledby="batch-list-heading">
         <header class="upload-card-head">
