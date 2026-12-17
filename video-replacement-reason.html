@@ -308,14 +308,14 @@ dialog::backdrop { background: var(--ui-overlay-color); backdrop-filter: blur(2p
 .control[aria-invalid=true] { border-color: var(--ui-danger); }
 textarea.control { min-height: 64px; height: 72px; padding: 10px 12px; line-height: 1.8; resize: vertical; }
 textarea.control.batch-reason { height: 64px; }
-.reason-caption {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
-  padding: 0 0 6px; font-size: var(--ui-font-size-auxiliary);
+.reason-phrases {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-bottom: 6px;
 }
-.reason-caption .button {
-  min-height: 28px; padding: 0 8px; color: var(--ui-primary); font-weight: 500;
+.reason-phrases .button {
+  min-height: 30px; padding: 0 8px; color: var(--ui-primary-hover);
+  font-weight: 500; font-size: var(--ui-font-size-compact);
 }
-.reason-caption .button[aria-expanded=true] { background: var(--ui-primary-soft); }
 .hint { font-size: var(--ui-font-size-auxiliary); line-height: var(--ui-line-height-hint); color: var(--ui-text-muted); margin: 6px 0 0; }
 .error { margin: 5px 0 0; color: var(--ui-danger); font-size: var(--ui-font-size-auxiliary); line-height: var(--ui-line-height-hint); }
 .error:empty { display: none; }
@@ -366,20 +366,6 @@ textarea.control.batch-reason { height: 64px; }
 .spinner { width: 14px; height: 14px; border: 1.7px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
-.phrase-popover {
-  position: fixed; z-index: var(--ui-z-dialog-popover); width: 246px; padding: 5px;
-  border: 1px solid var(--ui-border); border-radius: var(--ui-radius-popover); background: var(--ui-surface);
-  box-shadow: var(--ui-shadow-popover); overflow: auto; overscroll-behavior: contain;
-}
-.phrase-search { height: var(--ui-select-search-height); font-size: 12px; padding: 0 10px; margin: 0 0 5px; }
-.phrase-list { max-height: var(--ui-select-list-max-height); overflow: auto; padding: 0; margin: 0; list-style-type: none; }
-.phrase-option {
-  min-height: var(--ui-select-option-height); padding: 7px 10px; border-radius: var(--ui-radius-control);
-  font-size: 12px; color: var(--ui-text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: space-between;
-}
-.phrase-option .icon { width: 14px; height: 14px; color: var(--ui-primary); }
-.phrase-option:hover, .phrase-option.is-active { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
-.phrase-empty { text-align: center; font-size: 12px; color: var(--ui-text-muted); padding: 10px 4px; }
 .toast {
   z-index: var(--ui-z-toast); position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
   border-radius: 7px; padding: 11px 18px; background: var(--ui-sidebar-bg);
@@ -439,8 +425,8 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 .batch-table .center-text { color: var(--ui-text-muted); font-size: 12px; }
 .batch-table .choice { min-width: 34px; }
 .batch-table .chapter { min-width: 62px; font-variant-numeric: tabular-nums; }
-.batch-table .file-col { width: 24%; }
-.batch-table .reason-col { width: 44%; }
+.batch-table .file-col { width: 22%; }
+.batch-table .reason-col { width: 52%; }
 @media (max-width: 899px) { .media-dialog { width: calc(100vw - 32px); } }
 @media (max-width: 520px) { .media-dialog { width: calc(100vw - 24px); } }
 .video-filter {
@@ -470,8 +456,6 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-  <symbol id="i-phrase" viewBox="0 0 24 24"><path d="M9.5 7H7a2 2 0 0 0-2 2v3h5V8a1 1 0 0 0-1-1zM10 12v1a3 3 0 0 1-3 3m11.5-9H16a2 2 0 0 0-2 2v3h5V8a1 1 0 0 0-1-1zM19 12v1a3 3 0 0 1-3 3"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 </svg>
 <div class="app">
   <aside class="side" aria-label="内容中台导航">
@@ -582,7 +566,8 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   const $ = (selector, container = document) => container.querySelector(selector);
   const $$ = (selector, container = document) => [...container.querySelectorAll(selector)];
   const MAX_REASON = 200;
-  const phrases = ["画面修正", "音频修正", "内容合规调整"];
+  const phrases = ["画面内容调整", "时长变动", "字幕时间轴变动", "字幕文件变动", "剧集整体修改"];
+  const positionedReasons = new WeakSet();
 
   function svg(name) {
     return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -604,14 +589,16 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   }
 
   function reasonEditor(id, {value = "", name = "", required = false, dense = false} = {}) {
+    const buttons = phrases.map(phrase =>
+      `<button class="button" type="button" data-phrase-target="${id}">${phrase}</button>`
+    ).join("");
+    const placeholder = required ? "点击上方短语或手动输入" : "点击上方短语或手动输入（选填）";
     return `<div${dense ? ' class="row-reason"' : ""}>
-      <div class="reason-caption">
-        <button class="button" type="button" data-phrase-target="${id}" aria-haspopup="listbox" aria-expanded="false"${name ? ` aria-label="${escapeHTML(name)}快捷短语"` : ""}>${svg("phrase")}快捷短语${svg("down")}</button>
-      </div>
-      <textarea class="control reason-input" rows="2" id="${id}"${required ? ' aria-required="true"' : ""}${name ? ` aria-label="${escapeHTML(name)}"` : ""} aria-describedby="${id}-error ${id}-count" placeholder="选择快捷短语或手动输入">${escapeHTML(value)}</textarea>
+      <div class="reason-phrases" role="group" aria-label="${escapeHTML(name || "替换原因")}快捷短语">${buttons}</div>
+      <textarea class="control reason-input" rows="2" id="${id}"${required ? ' aria-required="true"' : ""}${name ? ` aria-label="${escapeHTML(name)}"` : ""} aria-describedby="${id}-error ${id}-count" placeholder="${placeholder}">${escapeHTML(value)}</textarea>
       <div class="reason-meta">
         <p class="error" id="${id}-error" aria-live="polite"></p>
-        <span class="count" id="${id}-count">${[...value].length} / ${MAX_REASON}</span>
+        <span class="count" id="${id}-count">${[...value.trim()].length} / ${MAX_REASON}</span>
       </div>
     </div>`;
   }
@@ -624,106 +611,23 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     return !message;
   }
 
-  function validateReason(input, required, force = true) {
+  function validateReason(input, requireText = false) {
     const value = input.value.trim();
     const count = [...value].length;
     document.getElementById(`${input.id}-count`).textContent = `${count} / ${MAX_REASON}`;
     if (count > MAX_REASON) return errorFor(input, `替换原因最多 ${MAX_REASON} 字`);
-    if (force && required && !value) return errorFor(input, "请填写替换原因");
+    if (requireText && !value) return errorFor(input, "请输入要批量填写的替换原因");
     return errorFor(input, "");
   }
 
-  let phraseState = null;
-  const popover = document.createElement("div");
-  popover.className = "phrase-popover";
-  popover.hidden = true;
-  popover.innerHTML = `<input class="control phrase-search" type="search" role="combobox" aria-label="搜索快捷短语" aria-controls="phrase-options" aria-expanded="true" aria-autocomplete="list" autocomplete="off" placeholder="搜索快捷短语">
-    <ul class="phrase-list" id="phrase-options" role="listbox" aria-label="快捷短语"></ul>
-    <p class="phrase-empty" hidden></p>`;
-  const phraseSearch = $(".phrase-search", popover);
-  const phraseList = $(".phrase-list", popover);
-  const phraseEmpty = $(".phrase-empty", popover);
-
-  function closePhrases(restoreFocus = false) {
-    if (!phraseState) return false;
-    const {trigger} = phraseState;
-    trigger.setAttribute("aria-expanded", "false");
-    trigger.removeAttribute("aria-controls");
-    phraseState = null;
-    popover.hidden = true;
-    if (restoreFocus) trigger.focus();
-    return true;
-  }
-
-  function positionPhrases() {
-    if (!phraseState) return;
-    const {trigger} = phraseState;
-    const bounds = trigger.getBoundingClientRect();
-    const gap = 6;
-    const gutter = 12;
-    const width = Math.min(246, innerWidth - gutter * 2);
-    popover.style.width = `${width}px`;
-    popover.style.left = `${Math.max(gutter, Math.min(bounds.left, innerWidth - width - gutter))}px`;
-    const below = innerHeight - bounds.bottom - gap - gutter;
-    const above = bounds.top - gap - gutter;
-    const placeBelow = below >= Math.min(260, popover.scrollHeight) || below >= above;
-    popover.style.maxHeight = `${Math.max(80, placeBelow ? below : above)}px`;
-    popover.style.top = `${placeBelow ? bounds.bottom + gap : Math.max(gutter, bounds.top - gap - popover.offsetHeight)}px`;
-  }
-
-  function renderPhrases() {
-    const query = phraseSearch.value.trim().toLowerCase();
-    phraseState.matches = phrases.filter(phrase => phrase.toLowerCase().includes(query));
-    phraseState.active = phraseState.matches.length ? 0 : -1;
-    phraseList.innerHTML = phraseState.matches.map((phrase, index) => `<li class="phrase-option" role="option" id="phrase-${index}" data-phrase-index="${index}">${escapeHTML(phrase)}${svg("plus")}</li>`).join("");
-    phraseEmpty.hidden = phraseState.matches.length > 0;
-    phraseEmpty.textContent = phrases.length ? "没有匹配的选项" : "暂无可选项";
-    markActivePhrase();
-    positionPhrases();
-  }
-
-  function markActivePhrase() {
-    if (phraseState.active < 0) {
-      phraseSearch.removeAttribute("aria-activedescendant");
-      return;
-    }
-    const options = $$(".phrase-option", phraseList);
-    for (const [index, option] of options.entries()) {
-      const active = index === phraseState.active;
-      option.classList.toggle("is-active", active);
-      option.setAttribute("aria-selected", String(active));
-    }
-    const active = options[phraseState.active];
-    phraseSearch.setAttribute("aria-activedescendant", active.id);
-    phraseList.scrollTop = Math.max(0, active.offsetTop - phraseList.offsetTop - phraseList.clientHeight + active.offsetHeight);
-  }
-
-  function openPhrases(trigger) {
-    if (phraseState?.trigger === trigger) return closePhrases(true);
-    closePhrases();
-    const input = document.getElementById(trigger.dataset.phraseTarget);
-    const dialog = trigger.closest("dialog");
-    phraseState = {trigger, input, matches: [], active: -1};
-    dialog.append(popover);
-    trigger.setAttribute("aria-expanded", "true");
-    trigger.setAttribute("aria-controls", "phrase-options");
-    phraseSearch.value = "";
-    popover.hidden = false;
-    renderPhrases();
-    phraseSearch.focus({preventScroll: true});
-  }
-
-  function insertPhrase(index) {
-    const {input, matches} = phraseState;
-    const phrase = matches[index];
-    if (!phrase) return;
-    const insertionPoint = input.selectionStart;
+  function insertPhrase(button) {
+    const input = document.getElementById(button.dataset.phraseTarget);
+    const insertionPoint = positionedReasons.has(input) ? input.selectionStart : input.value.length;
     const before = input.value.slice(0, insertionPoint);
     const after = input.value.slice(insertionPoint);
     const prefix = before && !before.endsWith("\n") ? "\n" : "";
     const suffix = after && !after.startsWith("\n") ? "\n" : "";
-    const addition = `${prefix}${phrase}${suffix}`;
-    closePhrases();
+    const addition = `${prefix}${button.textContent}${suffix}`;
     input.focus();
     if ([...`${before}${addition}${after}`.trim()].length > MAX_REASON) {
       errorFor(input, `加入该短语后将超过 ${MAX_REASON} 字，请先缩减内容`);
@@ -732,47 +636,6 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     input.setRangeText(addition, insertionPoint, insertionPoint, "end");
     input.dispatchEvent(new Event("input", {bubbles: true}));
   }
-
-  popover.addEventListener("input", event => {
-    if (event.target === phraseSearch && !event.isComposing) renderPhrases();
-  });
-  phraseSearch.addEventListener("compositionend", renderPhrases);
-  phraseSearch.addEventListener("keydown", event => {
-    if (event.isComposing) return;
-    const length = phraseState.matches.length;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      closePhrases(true);
-    } else if (event.key === "Tab") {
-      const {trigger} = phraseState;
-      trigger.focus();
-      closePhrases();
-    } else if (event.key === "Enter") {
-      event.preventDefault();
-      if (phraseState.active >= 0) insertPhrase(phraseState.active);
-    } else if (length && ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-      event.preventDefault();
-      if (event.key === "Home") phraseState.active = 0;
-      if (event.key === "End") phraseState.active = length - 1;
-      if (event.key === "ArrowDown") phraseState.active = (phraseState.active + 1) % length;
-      if (event.key === "ArrowUp") phraseState.active = (phraseState.active - 1 + length) % length;
-      markActivePhrase();
-    }
-  });
-  phraseList.addEventListener("click", event => {
-    const option = event.target.closest("[data-phrase-index]");
-    if (option) insertPhrase(Number(option.dataset.phraseIndex));
-  });
-  document.addEventListener("click", event => {
-    const phrase = event.target.closest("[data-phrase-target]");
-    if (phrase) openPhrases(phrase);
-    else if (phraseState && !popover.contains(event.target)) closePhrases();
-  });
-  document.addEventListener("scroll", event => {
-    if (phraseState && !popover.contains(event.target)) closePhrases();
-  }, true);
-  window.addEventListener("resize", () => closePhrases());
 
   const singleDialog = $("#single-dialog");
   const batchDialog = $("#media-dialog");
@@ -789,19 +652,25 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 
   for (const dialog of [singleDialog, batchDialog]) {
     dialog.addEventListener("click", event => {
+      const phrase = event.target.closest("[data-phrase-target]");
+      if (phrase) insertPhrase(phrase);
       if (event.target.closest("[data-close]") && !dialog.dataset.loading) dialog.close();
     });
     dialog.addEventListener("cancel", event => {
-      if (closePhrases(true) || dialog.dataset.loading) event.preventDefault();
+      if (dialog.dataset.loading) event.preventDefault();
     });
     dialog.addEventListener("close", () => {
-      closePhrases();
       const target = dialog.opener?.isConnected ? dialog.opener : document.getElementById(dialog.opener?.id);
       target?.focus({preventScroll: true});
     });
+    dialog.addEventListener("focusin", event => {
+      if (event.target.matches(".reason-input")) positionedReasons.add(event.target);
+    });
     dialog.addEventListener("input", event => {
-      if (event.target.matches(".reason-input")) {
-        validateReason(event.target, event.target.hasAttribute("aria-required"), event.target.hasAttribute("aria-invalid"));
+      const input = event.target;
+      if (input.matches(".reason-input")) {
+        positionedReasons.add(input);
+        validateReason(input, input.id === "batch-reason" && input.hasAttribute("aria-invalid"));
       }
     });
     dialog.addEventListener("keydown", event => {
@@ -830,7 +699,6 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   }
 
   async function submitDemo(dialog, button, update, successMessage, {keepOpen = false} = {}) {
-    closePhrases();
     dialog.dataset.loading = "1";
     const simulation = $("[data-demo-failure]", dialog);
     const feedback = $(".dialog-message", button.closest("form"));
@@ -955,7 +823,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
         <button type="button" class="link-button danger" id="single-remove" hidden>移除</button>
       </div>${singleEpisode.filename ? `<p class="current-file">当前视频 ${escapeHTML(singleEpisode.filename)}</p>` : ""}
       <p class="error" id="single-file-choose-error" aria-live="polite"></p>`, {wide: true}),
-      field("single-reason", "替换原因", reasonEditor("single-reason", {required: true}), {wide: true, required: true}),
+      field("single-reason", "替换原因", reasonEditor("single-reason"), {wide: true}),
       field("single-remark", "集备注", `<textarea class="control" id="single-remark" aria-describedby="single-remark-error" placeholder="输入集备注，最多100字">${escapeHTML(singleEpisode.remark)}</textarea><p class="error" id="single-remark-error" aria-live="polite"></p>`, {wide: true})
     ].join("");
     $("#single-name").setAttribute("aria-required", "true");
@@ -987,7 +855,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     reason.closest(".field").hidden = !isReplacement;
     if (!isReplacement) {
       reason.value = "";
-      validateReason(reason, false, false);
+      validateReason(reason);
     }
   }
 
@@ -1010,7 +878,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     const replaced = Boolean(singleVideo && singleEpisode.filename);
     const validName = errorFor(name, name.value.trim() ? "" : "请填写章节名称");
     const validRemark = errorFor(remark, [...remark.value.trim()].length > 100 ? "集备注最多 100 字" : "");
-    const validReason = !replaced || validateReason(reason, true);
+    const validReason = !replaced || validateReason(reason);
     if (!validName || !validReason || !validRemark) {
       (!validName ? name : !validReason ? reason : remark).focus();
       return;
@@ -1112,7 +980,6 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   }
 
   function leaveBatch() {
-    closePhrases();
     batchForm.hidden = true;
     $("#media-list-view").hidden = false;
     $("#open-batch").focus();
@@ -1209,12 +1076,12 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
         <td class="chapter">第${row.chapter}集</td>
         <td>${replacing ? statusLabel("是") : statusLabel(row.masked ? "已屏蔽" : "否", true)}</td>
         <td class="left reason-cell">${replacing
-          ? reasonEditor(reasonID, {value: row.reason, name: `第${row.chapter}集替换原因`, required: true, dense: true})
+          ? reasonEditor(reasonID, {value: row.reason, name: `第${row.chapter}集替换原因`, dense: true})
           : `<span class="center-text">${row.masked ? "已屏蔽" : "新增章节视频，无需填写"}</span>`}</td>
       </tr>`;
     }).join("");
     $("#batch-empty").hidden = batchRows.length > 0;
-    for (const input of $$("#batch-list .reason-input")) validateReason(input, true, false);
+    for (const input of $$("#batch-list .reason-input")) validateReason(input);
     updateBatchScope();
   }
 
@@ -1228,12 +1095,11 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   }
 
   function toggleBatchPanel(open) {
-    closePhrases();
     $("#batch-reason-panel").hidden = !open;
     $("#toggle-batch-reason").setAttribute("aria-expanded", String(open));
     const input = $("#batch-reason");
     input.value = "";
-    validateReason(input, false, false);
+    validateReason(input);
     if (open) input.focus();
     else if (!$("#toggle-batch-reason").disabled) $("#toggle-batch-reason").focus();
   }
@@ -1270,7 +1136,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
       row.chapter = chapter;
     }
     renderBatchTable();
-    if (cleared) showBatchFeedback(`重排后有 ${cleared} 条原因已清空，请重新填写。`);
+    if (cleared) showBatchFeedback(`重排后有 ${cleared} 条原因已清空。如需记录原因，请重新填写。`);
     else showBatchFeedback("已重排，请确认章节与覆盖状态。", true);
   }
 
@@ -1288,7 +1154,6 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     const row = batchRows.find(item => item.id === id);
     row.masked = event.target.checked;
     if (row.masked) row.reason = "";
-    closePhrases();
     renderBatchTable();
     $(`[data-mask="${id}"]`).focus({preventScroll: true});
   });
@@ -1302,7 +1167,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
       $("#batch-location").focus();
       return;
     }
-    if (!$("#batch-reason-panel").hidden) {
+    if (!$("#batch-reason-panel").hidden && $("#batch-reason").value.trim()) {
       showBatchFeedback("请先应用或取消当前的批量填写。");
       $("#batch-reason").focus();
       return;
@@ -1313,7 +1178,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
       $("#batch-reorder").focus();
       return;
     }
-    const firstError = $$("#batch-list .reason-input").filter(input => !validateReason(input, true))[0];
+    const firstError = $$("#batch-list .reason-input").filter(input => !validateReason(input))[0];
     if (firstError) return firstError.focus();
     const replacementCount = included.filter(canSetReason).length;
     const saved = included.map(row => ({chapter: row.chapter, filename: row.file.name, reason: row.reason.trim()}));
