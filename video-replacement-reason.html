@@ -337,7 +337,6 @@ textarea.control.batch-reason { height: 64px; }
 .upload-box .button { min-height: 34px; }
 .upload-file { overflow-wrap: anywhere; min-width: 0; color: var(--ui-text-primary); font-size: 12px; }
 .upload-file span { color: var(--ui-text-muted); }
-.batch-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding-bottom: 8px; }
 .batch-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .batch-controls .button { min-height: 34px; }
 .batch-grid { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-status); }
@@ -421,7 +420,79 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 .select-wrap { position: relative; }
 .select-wrap .icon { position: absolute; right: 12px; top: 12px; pointer-events: none; }
 .current-file { color: var(--ui-text-muted); font-size: 11px; margin: 6px 0 0; overflow-wrap: anywhere; }
+#batch-form > .dialog-body { background: var(--ui-page-bg); }
+#batch-fields { display: grid; gap: 16px; min-width: 0; }
+#batch-fields .upload-card {
+  min-width: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card-form);
+  background: var(--ui-surface); box-shadow: var(--ui-shadow-form);
+}
+#batch-fields .upload-settings { padding: 18px 24px 20px; }
+#batch-fields .upload-card-head {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
+  margin-bottom: 16px; min-width: 0;
+}
+#batch-fields .upload-card-head h3 {
+  display: flex; align-items: center; gap: 8px; color: var(--ui-text-primary);
+  font-size: var(--ui-font-size-section); line-height: var(--ui-line-height-section); font-weight: 600;
+}
+#batch-fields .upload-card-head h3::before {
+  content: ""; width: 3px; height: 13px; border-radius: 2px; background: var(--ui-primary);
+}
+#batch-uploaded-count { color: var(--ui-text-secondary); font-size: 12px; }
+#batch-fields .batch-result { overflow: hidden; border-radius: var(--ui-radius-card-list); }
+#batch-fields .batch-result .upload-card-head {
+  min-height: var(--ui-toolbar-height); margin: 0; padding: 12px 16px;
+}
+#batch-fields .batch-result .batch-controls .hint { margin: 0; }
+#batch-fields .batch-panel { margin: 0 16px 12px; }
+#batch-fields .batch-grid {
+  max-height: min(52dvh, 520px); border: 0; border-top: 1px solid var(--ui-border); border-radius: 0;
+}
+#batch-fields .batch-grid:focus-visible { outline-offset: -2px; }
 #batch-fields .batch-table { min-width: 670px; }
+.no-subtitle-upload #batch-fields .batch-table { min-width: 500px; }
+.no-subtitle-upload .batch-table .file-col { width: 44%; }
+#batch-fields .batch-table th { position: sticky; top: 0; z-index: var(--ui-z-table-header); }
+#batch-fields .batch-table tbody tr:hover td { background: var(--ui-primary-soft); }
+#batch-fields .batch-empty { min-height: 180px; }
+#batch-fields .batch-source-controls { align-items: flex-start; }
+#batch-fields .batch-source-value { flex: 1; min-width: 0; }
+#batch-fields .batch-source-buttons { display: flex; align-items: center; gap: 6px; }
+#batch-fields .batch-source-buttons .button { min-height: var(--ui-form-control-height); }
+#load-batch-files { min-width: 96px; }
+#batch-upload-abort { flex: 0 0 auto; }
+#batch-fields .batch-local { min-height: var(--ui-form-control-height); padding: 0 8px; }
+#batch-fields .batch-local .button { flex: 0 0 auto; }
+#batch-fields .batch-local .upload-file { flex: 1; }
+@supports (appearance: base-select) {
+  #batch-fields select.control, #batch-fields select.control::picker(select) { appearance: base-select; }
+  #batch-fields select.control { display: flex; align-items: center; }
+  #batch-fields select.control::picker-icon { display: none; }
+  #batch-fields select.control::picker(select) {
+    margin-top: var(--ui-popover-gap); max-height: var(--ui-select-list-max-height); padding: 5px;
+    border: 1px solid var(--ui-border); border-radius: var(--ui-radius-popover);
+    background: var(--ui-surface); box-shadow: var(--ui-shadow-popover);
+  }
+  #batch-fields select.control option {
+    display: flex; align-items: center; gap: 6px; min-height: var(--ui-select-option-height);
+    padding: 7px 10px; border-radius: var(--ui-radius-control); font-size: 12px;
+    color: var(--ui-text-secondary); background: var(--ui-surface);
+  }
+  #batch-fields select.control option:hover, #batch-fields select.control option:focus-visible {
+    color: var(--ui-primary-hover); background: var(--ui-primary-soft);
+  }
+  #batch-fields select.control option:checked {
+    color: var(--ui-primary); background: var(--ui-primary-soft); font-weight: 550;
+  }
+  #batch-fields select.control option::checkmark { order: 1; margin-left: auto; color: var(--ui-primary); }
+}
+@media (max-width: 520px) {
+  #batch-fields .upload-settings { padding: 14px; }
+  #batch-fields .batch-result .upload-card-head { padding: 12px 14px; }
+  #batch-fields .batch-panel { margin-inline: 14px; }
+  #batch-fields .batch-source-controls { flex-wrap: wrap; }
+  #batch-fields .batch-source-value { flex-basis: 100%; }
+}
 .batch-table .center-text { color: var(--ui-text-muted); font-size: 12px; }
 .batch-table .choice { min-width: 34px; }
 .batch-table .chapter { min-width: 62px; font-variant-numeric: tabular-nums; }
@@ -447,9 +518,171 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 @media (max-width: 899px) { .media-dialog:has(#batch-form:not([hidden])) { width: calc(100vw - 32px); } }
 @media (max-width: 520px) { .media-dialog:has(#batch-form:not([hidden])) { width: calc(100vw - 24px); } }
 </style>
+<style id="media-workspace-styles">
+/* Media workspace */
+.media-dialog:not(:has(#batch-form:not([hidden]))) {
+  width: min(1500px, calc(100vw - 48px));
+  height: min(874px, calc(100dvh - 48px));
+}
+.media-dialog > .dialog-head { flex: 0 0 auto; }
+.media-list {
+  display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0;
+  overflow: auto; background: var(--ui-page-bg);
+}
+.media-list > .tabs { flex: 0 0 auto; background: var(--ui-surface); padding: 0 20px; }
+.media-list .tab { min-width: 94px; }
+.media-grid {
+  display: grid; grid-template-columns: var(--ui-filter-width) minmax(0, 1fr);
+  gap: 16px; padding: 20px; min-height: 0; flex: 1 1 auto;
+}
+.media-filter, .media-results { min-height: 0; display: flex; flex-direction: column; }
+.media-filter-head {
+  min-height: var(--ui-toolbar-height); display: flex; align-items: center; padding: 12px 16px;
+  border-bottom: 1px solid var(--ui-border); font-weight: 600; font-size: var(--ui-font-size-compact);
+}
+.media-filter-fields {
+  display: grid; align-content: start; gap: 15px; flex: 1 1 auto; min-height: 0;
+  overflow: auto; padding: 18px 16px 20px;
+}
+.media-filter-fields label {
+  display: grid; gap: 7px; align-content: start; min-width: 0;
+  font-size: var(--ui-font-size-auxiliary); line-height: 18px; font-weight: 500;
+}
+.media-filter-fields .control {
+  height: var(--ui-filter-control-height); padding-inline: 10px;
+  font-size: var(--ui-font-size-compact);
+}
+.media-filter-fields select.control { padding-right: 32px; }
+.media-filter-fields .select-wrap .icon { top: 9px; right: 10px; }
+.media-filter-fields .control:focus { box-shadow: 0 0 0 2px var(--ui-focus-color); }
+.media-filter-foot { display: flex; gap: 8px; padding: 14px 16px; border-top: 1px solid var(--ui-border); }
+.media-results .toolbar { flex: 0 0 auto; justify-content: flex-start; }
+.media-results .toolbar-actions { row-gap: 8px; }
+.media-results .table-scroll { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
+.media-results .table-scroll:focus-visible { outline-offset: -2px; }
+.media-results .episode-table { table-layout: fixed; min-width: var(--media-table-width, 1000px); }
+.media-results .episode-table td { height: var(--ui-table-row-css-height); padding: 11px 12px; }
+.media-results .episode-table th {
+  position: sticky; top: 0; z-index: var(--ui-z-table-header); padding: 10px 12px;
+}
+.media-results .episode-table td:last-child { z-index: var(--ui-z-table-action); }
+.media-results .episode-table th:last-child { z-index: var(--ui-z-table-action-header); }
+.media-results .episode-table .row-actions {
+  justify-content: flex-start; column-gap: 12px; row-gap: 2px; flex-wrap: wrap;
+}
+.media-results .episode-table td:first-child input[type=checkbox] { vertical-align: middle; }
+.media-results .episode-table td:last-child { padding-block: 8px; }
+.media-results .episode-table tr .media-empty { position: static; padding: 0; width: 100%; box-shadow: none; }
+.media-results .media-empty .batch-empty { min-height: 180px; }
+.media-results .media-empty tr:hover td { background: var(--ui-surface); }
+.media-pagination {
+  flex: 0 0 auto; justify-content: flex-end; flex-wrap: wrap; gap: 6px;
+  border-top: 1px solid var(--ui-border);
+}
+.media-pagination .control { height: 29px; min-width: 70px; font-size: 11px; }
+.media-pagination p { margin-right: auto; }
+.media-pagination .button { width: 29px; min-height: 29px; padding: 0; }
+.media-pagination .page-index { font-size: 11px; }
+.media-pagination .icon { width: 14px; height: 14px; }
+.media-page-jump { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.media-page-jump .control { min-width: 0; width: 45px; height: 29px; padding: 0 6px; }
+.media-action-dialog.compact { width: min(550px, calc(100vw - 48px)); }
+.media-action-dialog .dialog-body > p + p { margin-top: 8px; }
+.media-action-dialog .dialog-body .table-scroll { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); }
+.media-action-dialog .dialog-body table { min-width: 560px; }
+.media-action-dialog .dialog-body .feedback { background: var(--ui-page-bg); }
+.media-action-dialog .dialog-body .feedback.failure { background: var(--ui-danger-bg); }
+.media-preview { display: grid; gap: 10px; }
+.media-preview video, .media-preview audio { display: block; width: 100%; max-height: 380px; }
+.media-preview .preview-placeholder {
+  display: grid; min-height: 150px; place-items: center;
+  background: var(--ui-page-bg); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control);
+}
+.media-range { padding: 12px 16px 4px; }
+.media-range-fields { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; font-size: var(--ui-font-size-compact); }
+.media-range-fields .control { width: min(32%, 156px); height: var(--ui-filter-control-height); }
+.media-results .episode-table .media-cell-input { height: 34px; padding: 0 8px; font-size: var(--ui-font-size-compact); }
+.media-results .toolbar-actions { width: 100%; }
+.media-results [data-media-tool="refresh"] { margin-left: auto; }
+.media-column-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.media-column-choices .choice { justify-content: flex-start; }
+.media-priority { display: grid; gap: 6px; margin-bottom: 16px; }
+.media-priority .inline-controls { max-width: 480px; }
+.media-priority h3 { font-size: var(--ui-font-size-section); color: var(--ui-text-primary); }
+ .clean-track-group { display: grid; gap: 10px; }
+.clean-track-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto auto; gap: 8px; align-items: center; }
+.clean-track-row > .error { grid-column: 1 / -1; }
+.clean-track-file { display: flex; width: 100%; min-width: 0; align-items: center; gap: 6px; }
+.clean-track-filename { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clean-track-file .button { margin-left: auto; }
+@media (max-width: 520px) {
+  .clean-track-row { grid-template-columns: minmax(0,1fr) auto auto; gap: 5px; }
+  .clean-track-row .select-wrap { grid-column: 1 / -1; }
+}
+.media-draft-summary { font-size: var(--ui-font-size-auxiliary); color: var(--ui-text-muted); }
+
+@media (max-width: 1150px) {
+  .media-grid { grid-template-columns: var(--ui-filter-width-small) minmax(0, 1fr); }
+  .media-results .toolbar-actions .button { font-size: 11px; }
+}
+@media (min-width: 1700px) { .media-grid { grid-template-columns: var(--ui-filter-width-wide) minmax(0, 1fr); } }
+@media (max-width: 899px) {
+  .media-dialog:not(:has(#batch-form:not([hidden]))) { width: calc(100vw - 32px); height: calc(100dvh - 32px); }
+  .media-grid { grid-template-columns: minmax(0, 1fr); min-height: auto; padding: 16px; gap: 12px; }
+  .media-results .table-scroll { max-height: 440px; }
+  .media-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .media-filter-head { min-height: 42px; }
+  .media-action-dialog.compact { width: min(550px, calc(100vw - 32px)); }
+}
+@media (max-width: 520px) {
+  .media-dialog:not(:has(#batch-form:not([hidden]))) { width: calc(100vw - 24px); height: calc(100dvh - 24px); }
+  .media-grid { padding: 12px; }
+  .media-list > .tabs { padding: 0 6px; }
+  .media-list .tab { min-width: auto; }
+  .media-filter-fields { gap: 10px; }
+  .media-range-fields .control { width: 35%; }
+  .media-pagination { justify-content: flex-start; }
+  .media-pagination p { flex: 1 0 100%; }
+  .media-action-dialog.compact { width: min(550px, calc(100vw - 24px)); }
+}
+@supports (appearance: base-select) {
+  :is(#media-dialog, #media-action-dialog) select.control,
+  :is(#media-dialog, #media-action-dialog) select.control::picker(select) { appearance: base-select; }
+  :is(#media-dialog, #media-action-dialog) select.control {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .media-pagination select.control { min-width: 91px; padding: 0 8px; }
+  :is(#media-dialog, #media-action-dialog) .select-wrap select.control::picker-icon { display: none; }
+  :is(#media-dialog, #media-action-dialog) select.control:open {
+    border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-color);
+  }
+  :is(#media-dialog, #media-action-dialog) select.control::picker(select) {
+    margin-block: var(--ui-popover-gap); max-height: var(--ui-select-list-max-height);
+    overflow: auto; padding: 5px; background: var(--ui-surface); border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-popover); box-shadow: var(--ui-shadow-popover);
+  }
+  :is(#media-dialog, #media-action-dialog) select.control option {
+    display: flex; gap: 6px; min-height: var(--ui-select-option-height); padding: 7px 10px;
+    border-radius: var(--ui-radius-control); font: 12px/20px var(--ui-font-sans);
+  }
+  :is(#media-dialog, #media-action-dialog) select.control option::checkmark { order: 2; margin-left: auto; }
+  :is(#media-dialog, #media-action-dialog) select.control option:checked {
+    background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 550;
+  }
+  :is(#media-dialog, #media-action-dialog) select.control option:is(:hover, :focus-visible) {
+    background: var(--ui-primary-soft); color: var(--ui-primary-hover);
+  }
+}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.8 9a6.8 6.8 0 0 1 11.6-3L20 9M4 15l2.6 3a6.8 6.8 0 0 0 11.6-3"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14m6-14v14"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
@@ -488,7 +721,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
         <div class="table-scroll">
           <table class="episode-table">
             <thead><tr><th class="left" scope="col">短剧名称</th><th scope="col">短剧 ID</th><th scope="col">总集数</th><th scope="col">操作</th></tr></thead>
-            <tbody><tr><td class="left episode-name">星河归来</td><td class="mono">4200100231</td><td>6</td><td><button class="link-button" id="open-media" type="button">音视频和字幕</button></td></tr></tbody>
+            <tbody><tr><td class="left episode-name">星河归来</td><td class="mono">4200100231</td><td>12</td><td><button class="link-button" id="open-media" type="button">音视频和字幕</button></td></tr></tbody>
           </table>
         </div>
         <div class="page-foot"><span>共 1 条</span><span class="page-index" aria-current="page">1</span></div>
@@ -518,44 +751,50 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     <h2 id="media-title">视频和字幕 <span class="media-item">星河归来</span></h2>
     <button class="icon-button" aria-label="关闭视频和字幕" data-close type="button"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
+  <!-- Media workspace -->
   <section class="media-list" id="media-list-view" aria-label="音视频和字幕">
-    <div class="tabs" id="media-tabs" aria-label="文件类型"></div>
-    <form class="video-filter" id="video-filter">
-      <label>章节ID<input class="control" id="filter-chapter-id" inputmode="numeric" placeholder="输入章节ID"></label>
-      <label>章节名称<input class="control" id="filter-chapter-name" placeholder="输入章节名称"></label>
-      <label>是否免费章节<span class="select-wrap"><select class="control" id="filter-chapter-free"><option value="">全部</option><option value="yes">是</option><option value="no">否</option></select><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></span></label>
-      <div class="toolbar-actions"><button type="submit" class="button">搜索</button><button type="reset" class="button">重置</button></div>
-    </form>
-    <div class="toolbar" id="video-toolbar">
-      <div class="toolbar-actions">
-        <button class="button" type="button" disabled>批量免费</button>
-        <button class="button" type="button" disabled>批量收费</button>
-        <button class="button" type="button" disabled>批量删除章节</button>
-        <button class="button" type="button" disabled>保存</button>
-        <button class="button" type="button" disabled>重新转码</button>
-        <button class="button primary" id="open-batch" type="button"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>上传短视频</button>
-        <button class="button" type="button" data-view-progress="batch">查看提交进度</button>
-        <button class="button" type="button" data-view-progress="single">查看单集替换进度</button>
-      </div>
-      
+    <div class="tabs" id="media-tabs" role="tablist" aria-label="文件类型"></div>
+    <div class="media-grid" id="media-workspace" role="tabpanel">
+      <form class="card media-filter" id="video-filter">
+        <div class="media-filter-head">筛选条件</div>
+        <div class="media-filter-fields" id="media-filter-fields"></div>
+        <div class="media-filter-foot">
+          <button type="submit" class="button primary">搜索</button>
+          <button type="reset" class="button">重置</button>
+        </div>
+      </form>
+      <section class="card media-results" aria-label="查询结果">
+        <div class="media-range" id="media-range" hidden></div>
+        <div class="toolbar" id="video-toolbar"><div class="toolbar-actions" id="media-toolbar-actions"></div></div>
+        <p id="progress-panel" class="feedback media-progress" role="status" hidden></p>
+        <div class="table-scroll" id="episode-wrapper" role="region" aria-label="音视频和字幕结果表格" tabindex="0">
+          <table class="episode-table" id="media-table"><thead id="media-table-head"></thead><tbody id="episode-list"></tbody></table>
+        </div>
+        <div class="page-foot media-pagination" id="video-pagination"></div>
+      </section>
     </div>
-    <p id="progress-panel" class="feedback media-progress" role="status" hidden></p>
-    <div class="table-scroll" id="episode-wrapper">
-      <table class="episode-table"><thead><tr><th scope="col">序号</th><th scope="col">cp章节Id</th><th scope="col">章节ID</th><th class="left" scope="col">章节名称</th><th scope="col">是否免费</th><th scope="col">大小</th><th scope="col">时长</th><th scope="col">集备注</th><th scope="col">创建时间</th><th scope="col">更新时间</th><th scope="col">操作</th></tr></thead><tbody id="episode-list"></tbody></table>
-    </div>
-    <p id="other-tab-view" class="batch-empty" hidden>暂无演示数据</p>
-    <div class="page-foot" id="video-pagination"><span id="episode-total"></span><span class="page-index" aria-current="page">1</span></div>
   </section>
+  <!-- /Media workspace -->
   <form id="batch-form" class="dialog-form" novalidate hidden>
     <div class="dialog-body">
-      <div class="inline-demo"><span><strong>演示辅助</strong> · 第 1 集和第 2 集已有视频，第 5 集为空。</span><div class="demo-actions"><label><input type="checkbox" data-demo-failure>模拟下次提交失败</label><button class="button" type="button" id="batch-use-sample">载入演示文件</button></div></div>
-      <div id="batch-fields" class="form-grid"></div>
+      <div class="inline-demo"><span><strong>演示辅助</strong> · 可载入示例体验覆盖与新增。</span><div class="demo-actions"><label><input type="checkbox" data-demo-failure>模拟下次提交失败</label><button class="button" type="button" id="batch-use-sample">载入演示文件</button></div></div>
+      <div id="batch-fields"></div>
     </div>
     <footer class="dialog-foot">
       <p id="batch-feedback" class="dialog-message" role="status" hidden></p>
       <button class="button" type="button" id="batch-back">返回上一级</button>
       <button class="button primary" id="batch-save" type="submit">确认提交</button>
     </footer>
+  </form>
+</dialog>
+<dialog id="media-action-dialog" class="media-action-dialog" aria-modal="true" aria-labelledby="media-action-title">
+  <header class="dialog-head">
+    <h2 id="media-action-title"></h2>
+    <button class="icon-button" aria-label="关闭" data-close type="button"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </header>
+  <form class="dialog-form" id="media-action-form" novalidate>
+    <div class="dialog-body" id="media-action-body"></div>
+    <footer class="dialog-foot" id="media-action-foot"></footer>
   </form>
 </dialog>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -639,6 +878,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 
   const singleDialog = $("#single-dialog");
   const batchDialog = $("#media-dialog");
+  const mediaActionDialog = $("#media-action-dialog");
   const singleForm = $("#single-form");
   const batchForm = $("#batch-form");
 
@@ -650,7 +890,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     (dialog.querySelector("[data-initial-focus]") || dialog.querySelector("button")).focus({preventScroll: true});
   }
 
-  for (const dialog of [singleDialog, batchDialog]) {
+  for (const dialog of [singleDialog, batchDialog, mediaActionDialog]) {
     dialog.addEventListener("click", event => {
       const phrase = event.target.closest("[data-phrase-target]");
       if (phrase) insertPhrase(phrase);
@@ -660,7 +900,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
       if (dialog.dataset.loading) event.preventDefault();
     });
     dialog.addEventListener("close", () => {
-      const target = dialog.opener?.isConnected ? dialog.opener : document.getElementById(dialog.opener?.id);
+      const target = dialog.opener?.isConnected ? dialog.opener : document.getElementById(dialog.opener?.id) || $('#media-tabs [aria-selected="true"]');
       target?.focus({preventScroll: true});
     });
     dialog.addEventListener("focusin", event => {
@@ -730,22 +970,24 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     showToast(successMessage);
   }
 
-  const episodes = [1, 2, 3, 4, 5, 6].map(number => ({
+  const episodes = Array.from({length: 12}, (_, index) => index + 1).map(number => ({
     number,
     id: 622840 + number,
     name: `第${number}集`,
-    filename: number > 4 ? "" : `ep${String(number).padStart(2, "0")}.mp4`,
-    duration: number > 4 ? "" : ["02:16", "02:04", "02:18", "02:23"][number - 1],
+    filename: number === 5 ? "" : `ep${String(number).padStart(2, "0")}.mp4`,
+    duration: number === 5 ? "" : ["02:16", "02:04", "02:18", "02:23"][(number - 1) % 4],
     free: number < 4,
     remark: ""
   }));
-  const videoTabs = ["默认视频", "无字幕视频", "字幕管理", "音频管理"];
+
   const replacements = [];
   let activeTab = 0;
   let singleEpisode = null;
   let singleVideo = null;
   let batchRows = [];
-  let localFiles = [];
+  let batchWithoutSubtitles = false;
+  let batchArchive = null;
+  let batchUploadTimer;
   let rowSequence = 1;
 
   function selectField(id, options) {
@@ -757,39 +999,875 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     return `<span class="status${neutral ? " neutral" : ""}">${label}</span>`;
   }
 
-  function renderEpisodeTable() {
-    const id = $("#filter-chapter-id").value.trim();
-    const name = $("#filter-chapter-name").value.trim();
-    const free = $("#filter-chapter-free").value;
-    const visible = episodes.filter(episode => (!id || String(episode.id).includes(id)) &&
-      (!name || episode.name.includes(name)) && (!free || episode.free === (free === "yes")));
-    $("#episode-list").innerHTML = visible.map(episode => `<tr>
-      <td>${episode.number}</td><td class="mono">${5200 + episode.number}</td><td class="mono">${episode.id}</td>
-      <td class="left episode-name">${escapeHTML(episode.name)}</td><td>${episode.free ? "是" : "否"}</td>
-      <td>${episode.filename ? "12.8 MB" : "—"}</td><td>${episode.duration || "—"}</td>
-      <td>${escapeHTML(episode.remark || "—")}</td><td>2026-12-15 10:00</td><td>${episode.updated || "2026-12-15 10:00"}</td>
-      <td><div class="row-actions">
-        <button type="button" class="link-button" data-video-preview="${episode.number}" ${episode.filename ? "" : "disabled"}>查看</button>
-        <button type="button" class="link-button" id="edit-${episode.number}" data-edit="${episode.number}" aria-label="${escapeHTML(episode.name)}编辑">编辑</button>
-        <button type="button" class="link-button" disabled>${episode.free ? "收费" : "免费"}</button>
-        <button type="button" class="link-button danger" disabled>删除本章节</button>
-      </div></td></tr>`).join("") || '<tr><td colspan="11"><div class="batch-empty">没有找到匹配的记录</div></td></tr>';
-    $("#episode-total").textContent = `共 ${visible.length} 条`;
+  // Media workspace controller
+  const mediaState = Array.from({length: 4}, () =>
+    ({page: 1, size: 10, filters: {}, selected: new Set(), drafts: new Map(), hiddenColumns: new Set()})
+  );
+  let mediaAction = null;
+
+  function mediaColumn(label, key, width, className = "") {
+    return {label, key, width, className};
   }
 
-  function setTab(index) {
+  function tool(label, action, {primary = false, selection = false, icon = ""} = {}) {
+    return {label, action, primary, selection, icon};
+  }
+
+  function mediaFilter(key, label, options) {
+    return {key, label, options};
+  }
+
+  function drawMediaFilters() {
+    const tab = mediaTabs[activeTab];
+    const {filters} = mediaState[activeTab];
+    $("#media-filter-fields").innerHTML = tab.filters.map(filter => {
+      const id = `media-filter-${filter.key}`;
+      const value = filters[filter.key] || "";
+      const input = filter.options
+        ? `<span class="select-wrap"><select class="control" id="${id}" name="${filter.key}">
+          <option value="">全部</option>${filter.options.map(([valueKey, label]) =>
+            `<option value="${valueKey}"${value === valueKey ? " selected" : ""}>${label}</option>`).join("")}</select>${svg("down")}</span>`
+        : `<input class="control" id="${id}" name="${filter.key}" value="${escapeHTML(value)}" placeholder="请输入${filter.label}">`;
+      return `<label for="${id}">${filter.label}${input}</label>`;
+    }).join("");
+  }
+
+  function drawMediaToolbar() {
+    const {selected} = mediaState[activeTab];
+    $("#media-toolbar-actions").innerHTML = mediaTabs[activeTab].tools.map(action =>
+      `<button type="button" class="button${action.primary ? " primary" : ""}"
+        id="${action.action === "upload-video" ? "open-batch" : `media-tool-${action.action}`}"
+        data-media-tool="${action.action}"${action.selection && !selected.size ? " disabled" : ""}>${action.icon ? svg(action.icon) : ""}${action.label}</button>`
+    ).join("");
+  }
+
+  function matchingMediaRows() {
+    const {filters} = mediaState[activeTab];
+    return mediaTabs[activeTab].rows().filter(row => Object.entries(filters).every(([key, value]) => {
+      if (!value) return true;
+      const field = String(row[key] ?? "");
+      return key === "id" || key === "name" || key === "number" ? field.toLowerCase().includes(value.toLowerCase()) : field === value;
+    }));
+  }
+
+  function drawMediaTable(rows, offset) {
+    const tab = mediaTabs[activeTab];
+    const {selected, hiddenColumns} = mediaState[activeTab];
+    const columns = tab.columns.filter(column => !hiddenColumns.has(column.key));
+    const visibleSelected = rows.filter(row => selected.has(row.key)).length;
+    const allSelected = Boolean(rows.length && visibleSelected === rows.length);
+    const width = columns.reduce((total, column) => total + column.width, 0);
+    const table = $("#media-table");
+    table.style.setProperty("--media-table-width", `${width}px`);
+    if (table.firstElementChild.tagName === "COLGROUP") table.firstElementChild.remove();
+    table.insertAdjacentHTML("afterbegin", `<colgroup>${columns.map(column => `<col style="width:${column.width}px">`).join("")}</colgroup>`);
+    $("#media-table-head").innerHTML = `<tr>${columns.map((column, index) => `<th scope="col"${column.className ? ` class="${column.className}"` : ""}>
+      ${index === 0 && column.key === "select"
+        ? `<input type="checkbox" id="media-select-all" aria-label="选中当前页全部"${allSelected ? " checked" : ""}${rows.length ? "" : " disabled"}>`
+        : column.label}</th>`).join("")}</tr>`;
+    $("#episode-list").innerHTML = rows.map((row, index) => `<tr>
+      ${columns.map(column => `<td${column.className ? ` class="${column.className}"` : ""}>${mediaCell(column.key, row, offset + index + 1, selected.has(row.key))}</td>`).join("")}
+    </tr>`).join("") || `<tr><td class="media-empty" colspan="${columns.length}"><div class="batch-empty">没有找到匹配的记录</div></td></tr>`;
+    const selectAll = $("#media-select-all");
+    if (selectAll) selectAll.indeterminate = Boolean(visibleSelected && !allSelected);
+  }
+
+  function drawMediaPagination(count, totalPages) {
+    const {page, size} = mediaState[activeTab];
+    const action = (p, label, {disabled = false, body = label} = {}) =>
+      `<button type="button" class="button${p === page && Number(label) ? " page-index" : ""}" data-media-page="${p}"
+       aria-label="${label}"${p === page && Number(label) ? ' aria-current="page"' : ""}${disabled ? " disabled" : ""}>${body}</button>`;
+    const low = Math.max(1, Math.min(page - 2, totalPages - 4));
+    const pages = Array.from({length: Math.min(5, totalPages)}, (_, i) => low + i);
+    $("#video-pagination").innerHTML = `<p>共 ${count} 条</p>
+      <label><span class="sr-only">每页条数</span><select class="control" id="media-page-size">${[10, 20, 50, 100].map(value =>
+        `<option value="${value}"${size === value ? " selected" : ""}>${value} 条/页</option>`).join("")}</select></label>
+      ${action(page - 1, "上一页", {disabled: page === 1, body: svg("left")})}
+      ${pages.map(current => action(current, String(current))).join("")}
+      ${action(page + 1, "下一页", {disabled: page >= totalPages, body: svg("right")})}
+      <label class="media-page-jump">前往<input class="control" id="media-page-jump" inputmode="numeric" aria-label="前往页码" value="${page}">页</label>`;
+  }
+
+  function renderEpisodeTable() {
+    const rows = matchingMediaRows();
+    const state = mediaState[activeTab];
+    const pages = Math.max(1, Math.ceil(rows.length / state.size));
+    state.page = Math.min(state.page, pages);
+    const offset = (state.page - 1) * state.size;
+    drawMediaToolbar();
+    drawMediaTable(rows.slice(offset, offset + state.size), offset);
+    drawMediaPagination(rows.length, pages);
+  }
+
+  function setTab(index, focus = false) {
     activeTab = index;
-    for (const [tabIndex, button] of $$("[data-tab]").entries()) {
+    for (const [tabIndex, button] of $$("#media-tabs [data-tab]").entries()) {
       const selected = tabIndex === activeTab;
       button.classList.toggle("active", selected);
-      button.setAttribute("aria-pressed", String(selected));
+      button.setAttribute("aria-selected", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+      if (selected && focus) button.focus();
     }
-    for (const selector of ["#video-filter", "#video-toolbar", "#episode-wrapper", "#video-pagination"]) {
-      $(selector).hidden = activeTab !== 0;
-    }
+    $("#media-workspace").setAttribute("aria-labelledby", `media-tab-${index}`);
     $("#progress-panel").hidden = true;
-    $("#other-tab-view").hidden = activeTab === 0;
+    drawMediaFilters();
+    drawMediaRange();
+    renderEpisodeTable();
+    $("#episode-wrapper").scrollTo({left: 0, top: 0});
   }
+
+  function showMediaInfo(message) {
+    const panel = $("#progress-panel");
+    panel.textContent = message;
+    panel.hidden = false;
+  }
+
+  function showMediaAction(opener, {title, body, label, onSubmit, compact = true}) {
+    $("#toast").hidden = true;
+    mediaAction = onSubmit || null;
+    mediaActionDialog.classList.toggle("compact", compact);
+    $("#media-action-title").textContent = title;
+    $("#media-action-body").onclick = null;
+    $("#media-action-body").onchange = null;
+    $("#media-action-body").innerHTML = body;
+    $("#media-action-foot").innerHTML = mediaAction
+      ? `<button class="button" type="button" data-close>取消</button><button class="button primary" type="submit">${label || "确定"}</button>`
+      : '<button class="button" type="button" data-close>关闭</button>';
+    displayDialog(mediaActionDialog, opener);
+  }
+
+  function confirmMediaAction(opener, title, message, onSubmit, label) {
+    showMediaAction(opener, {title, label, body: `<p>${escapeHTML(message)}</p>`, onSubmit});
+  }
+
+  function commitMediaAction(event) {
+    event.preventDefault();
+    if (mediaAction && mediaAction(new FormData(event.target)) !== false) mediaActionDialog.close("saved");
+  }
+
+  function handleMediaSelection(event) {
+    const input = event.target;
+    const selected = mediaState[activeTab].selected;
+    if (input.id === "media-select-all") {
+      for (const checkbox of $$("#episode-list [data-media-select]")) {
+        checkbox.checked = input.checked;
+        if (checkbox.checked) selected.add(checkbox.dataset.mediaSelect);
+        else selected.delete(checkbox.dataset.mediaSelect);
+      }
+    } else if (input.matches("[data-media-select]")) {
+      if (input.checked) selected.add(input.dataset.mediaSelect);
+      else selected.delete(input.dataset.mediaSelect);
+    } else return;
+    const pickAll = $("#media-select-all");
+    if (pickAll) {
+      const boxes = $$("#episode-list [data-media-select]");
+      const checked = boxes.filter(box => box.checked).length;
+      pickAll.checked = Boolean(boxes.length && checked === boxes.length);
+      pickAll.indeterminate = Boolean(checked && checked < boxes.length);
+    }
+    drawMediaToolbar();
+  }
+
+  function goMediaPage(value) {
+    const state = mediaState[activeTab];
+    if (!/^[1-9]\d*$/.test(String(value)) || !Number.isSafeInteger(Number(value))) return;
+    state.page = Number(value);
+    renderEpisodeTable();
+    $("#episode-wrapper").scrollTop = 0;
+  }
+
+  function installMediaWorkspace() {
+    $("#media-tabs").innerHTML = mediaTabs.map((tab, index) =>
+      `<button type="button" class="tab" id="media-tab-${index}" data-tab="${index}" role="tab" aria-controls="media-workspace" aria-selected="false" tabindex="-1">${tab.label}</button>`
+    ).join("");
+    $("#media-tabs").addEventListener("click", event => {
+      const tab = event.target.closest("[data-tab]");
+      if (tab) setTab(Number(tab.dataset.tab));
+    });
+    $("#media-tabs").addEventListener("keydown", event => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const last = mediaTabs.length - 1;
+      if (event.key === "Home") return setTab(0, true);
+      if (event.key === "End") return setTab(last, true);
+      const offset = event.key === "ArrowLeft" ? -1 : 1;
+      setTab((activeTab + offset + mediaTabs.length) % mediaTabs.length, true);
+    });
+    $("#video-filter").addEventListener("submit", event => {
+      event.preventDefault();
+      const state = mediaState[activeTab];
+      state.filters = Object.fromEntries([...new FormData(event.target)].map(([key, value]) => [key, value.trim()]));
+      state.selected.clear();
+      state.page = 1;
+      renderEpisodeTable();
+    });
+    $("#video-filter").addEventListener("reset", event => {
+      event.preventDefault();
+      const state = mediaState[activeTab];
+      state.filters = {};
+      state.selected.clear();
+      state.page = 1;
+      drawMediaFilters();
+      renderEpisodeTable();
+    });
+    $("#media-table").addEventListener("change", handleMediaSelection);
+    $("#media-table").addEventListener("input", handleDraftEdit);
+    $("#media-range").addEventListener("input", event => {
+      const key = event.target.dataset.rangeKey;
+      if (!key) return;
+      mediaRange[activeTab][key] = event.target.value.trim();
+      $("#media-range-error").textContent = "";
+      $("#media-range-start").removeAttribute("aria-invalid");
+      $("#media-range-end").removeAttribute("aria-invalid");
+    });
+    $("#episode-list").addEventListener("click", event => {
+      const trigger = event.target.closest("[data-media-row]");
+      if (trigger) handleMediaRowAction(trigger);
+    });
+    $("#video-toolbar").addEventListener("click", event => {
+      const trigger = event.target.closest("[data-media-tool]");
+      if (trigger) handleMediaToolbarAction(trigger);
+    });
+    $("#video-pagination").addEventListener("click", event => {
+      const trigger = event.target.closest("[data-media-page]");
+      if (trigger) goMediaPage(trigger.dataset.mediaPage);
+    });
+    $("#video-pagination").addEventListener("change", event => {
+      if (event.target.id === "media-page-size") {
+        mediaState[activeTab].size = Number(event.target.value);
+        goMediaPage(1);
+      } else if (event.target.id === "media-page-jump") goMediaPage(event.target.value.trim());
+    });
+    $("#video-pagination").addEventListener("keydown", event => {
+      if (event.key !== "Enter" || event.target.id !== "media-page-jump") return;
+      goMediaPage(event.target.value.trim());
+    });
+    $("#media-action-form").addEventListener("submit", commitMediaAction);
+  }
+
+  function openMedia(opener, name) {
+    $("#toast").hidden = true;
+    $(".media-item", batchDialog).textContent = name || "星河归来";
+    batchForm.hidden = true;
+    $("#media-list-view").hidden = false;
+    setTab(0);
+    displayDialog(batchDialog, opener);
+  }
+
+  function bindMediaEntry() {
+    document.addEventListener("click", event => {
+      const opener = event.target.closest("[data-open-media], #open-media");
+      if (opener) openMedia(opener, opener.dataset.showName);
+    });
+    const opener = $("[data-open-media], #open-media");
+    if (!opener) return;
+    openMedia(opener, opener.dataset.showName);
+    if (location.hash === "#single") $("#edit-1")?.click();
+    if (location.hash === "#batch") $("#open-batch")?.click();
+  }
+  // /Media workspace controller
+
+  // Media fields and actions
+  const mediaYesNo = [["true", "免费"], ["false", "收费"]];
+  const mediaLanguages = ["西班牙语", "阿拉伯语", "日语", "印尼语", "他加禄语", "意大利语", "英语", "土耳其语", "泰语", "法语", "韩语", "中文简体", "中文繁体", "德语", "葡萄牙语", "波兰语", "越南语"];
+  const commonFilters = [
+    mediaFilter("id", "章节ID"), mediaFilter("name", "章节名称"), mediaFilter("free", "是否免费章节", mediaYesNo)
+  ];
+  const videoColumns = [
+    mediaColumn("", "select", 40), mediaColumn("序号", "index", 48), mediaColumn("cp章节Id", "cpId", 96),
+    mediaColumn("章节ID", "id", 86, "mono"), mediaColumn("章节名称", "name", 110, "left"),
+    mediaColumn("是否免费", "free", 74), mediaColumn("大小", "size", 70), mediaColumn("时长", "duration", 60),
+    mediaColumn("集备注", "remark", 90, "left"), mediaColumn("创建时间", "created", 126), mediaColumn("更新时间", "updated", 126)
+  ];
+  const videoActions = mediaColumn("操作", "actions", 246, "left");
+  const videoCommonTools = [tool("保存", "save-edit"), tool("重新转码", "transcode")];
+  const videoCommonProgress = [tool("查看提交进度", "progress-batch"), tool("查看单集替换进度", "progress-single")];
+  const tableTools = [tool("刷新", "refresh", {icon: "refresh"}), tool("列设置", "columns", {icon: "columns"})];
+  const videoFilterTools = [tool("批量免费", "bulk-free"), tool("批量收费", "bulk-paid")];
+  const rowsByAsset = [null, [
+    {key: "clean-1", number: 1, cpId: "5301", id: 622841, name: "第1集", free: true, filename: "素材_01.mp4", size: "14.2 MB", duration: "02:16", remark: "", videoType: "无字幕视频"},
+    {key: "clean-2", number: 2, cpId: "5302", id: 622842, name: "第2集", free: true, filename: "素材_02.mp4", size: "15.4 MB", duration: "02:04", remark: "", videoType: "无字幕视频"},
+    {key: "clean-3", number: 3, cpId: "5303", id: 622843, name: "第3集", free: false, filename: "素材_03.mp4", size: "12.6 MB", duration: "02:18", remark: "", videoType: "无字幕视频"}
+  ], [
+    {key: "subtitle-1", id: 82101, language: "英语", count: 12, operator: "演示用户", filename: "subtitles-en.zip"},
+    {key: "subtitle-2", id: 82102, language: "西班牙语", count: 12, operator: "演示用户", filename: "subtitles-es.zip"},
+    {key: "subtitle-3", id: 82103, language: "中文简体", count: 10, operator: "演示用户", filename: "subtitles-zh.zip"}
+  ], [
+    {key: "audio-1", id: 93101, language: "英语", count: 12, operator: "演示用户", filename: "audio-en.zip"},
+    {key: "audio-2", id: 93102, language: "日语", count: 8, operator: "演示用户", filename: "audio-ja.zip"}
+  ]];
+  const assetColumns = (type, idLabel) => [
+    mediaColumn("序号", "index", 58), mediaColumn(idLabel, "id", 102, "mono"),
+    mediaColumn("语言", "language", 112, "left"), mediaColumn(`${type}集数`, "count", 86),
+    mediaColumn("创建时间", "created", 144), mediaColumn("更新时间", "updated", 144),
+    mediaColumn("操作人", "operator", 104), mediaColumn("操作", "actions", 166, "left")
+  ];
+  const mediaTabs = [
+    {
+      label: "默认视频", filters: commonFilters, columns: [...videoColumns, videoActions],
+      tools: [...videoFilterTools, tool("批量删除章节", "bulk-delete"), ...videoCommonTools,
+        tool("上传短视频", "upload-video", {primary: true, icon: "upload"}), ...videoCommonProgress, ...tableTools],
+      rows: () => episodes.map(episode => ({...episode, key: String(episode.number)}))
+    },
+    {
+      label: "无字幕视频", filters: commonFilters, columns: [...videoColumns, mediaColumn("视频类型", "videoType", 108), videoActions],
+      tools: [...videoFilterTools, tool("批量删除无字幕视频", "bulk-delete"), ...videoCommonTools,
+        tool("上传视频", "upload-clean", {primary: true, icon: "upload"}), tool("拉取视频", "pull-clean"), ...videoCommonProgress, ...tableTools],
+      rows: () => rowsByAsset[1]
+    },
+    {
+      label: "字幕管理", filters: [mediaFilter("id", "字幕ID")], columns: assetColumns("字幕", "字幕id"),
+      tools: [tool("添加", "add-asset", {primary: true, icon: "add"}), ...tableTools], rows: () => rowsByAsset[2]
+    },
+    {
+      label: "音频管理", filters: [mediaFilter("id", "音频ID")], columns: assetColumns("音频", "音频ID"),
+      tools: [tool("添加", "add-asset", {primary: true, icon: "add"}), ...tableTools], rows: () => rowsByAsset[3]
+    }
+  ];
+  const mediaRange = [{start: "", end: ""}, {start: "", end: ""}];
+  let uploadPriority = 0;
+  const batchCompleted = [episodes.filter(episode => episode.filename).slice(0, 3).map(episode => episode.name), []];
+
+  function mediaRowButton(row, operation, label, {id = "", danger = false, disabled = false} = {}) {
+    return `<button type="button" class="link-button${danger ? " danger" : ""}"
+      id="${id || `media-row-${row.key}-${operation}`}" data-media-row="${operation}" data-key="${row.key}"${disabled ? " disabled" : ""}>${label}</button>`;
+  }
+
+  function mediaCell(key, row, index, checked) {
+    if (key === "select") return `<input type="checkbox" aria-label="选中${escapeHTML(row.name)}" data-media-select="${row.key}"${checked ? " checked" : ""}>`;
+    if (key === "index") return index;
+    if (key === "actions") {
+      const buttons = activeTab >= 2 ? mediaAssetActions(row) : [
+        mediaRowButton(row, "view", "查看", {disabled: !row.filename}),
+        mediaRowButton(row, "edit", "编辑", {id: activeTab === 0 ? `edit-${row.number}` : ""}),
+        mediaRowButton(row, "toggle-free", row.free ? "收费" : "免费"),
+        mediaRowButton(row, "delete", activeTab === 0 ? "删除本章节" : "删除无字幕视频", {danger: true})
+      ];
+      return `<div class="row-actions">${buttons.join("")}</div>`;
+    }
+    if (activeTab < 2 && ["cpId", "name"].includes(key)) {
+      const draft = mediaState[activeTab].drafts.get(row.key);
+      const label = key === "cpId" ? "cp章节Id" : "章节名称";
+      const value = draft?.[key] ?? row[key] ?? (key === "cpId" ? String(5200 + row.number) : "");
+      return `<input class="control media-cell-input" data-media-cell="${key}" data-key="${row.key}" title="${escapeHTML(value)}"
+        aria-label="${escapeHTML(`${row.name}${label}`)}" value="${escapeHTML(value)}">`;
+    }
+    if (key === "free") return row.free ? "免费" : "收费";
+    if (key === "size") return row.filename ? escapeHTML(row.size || "12.8 MB") : "—";
+    if (key === "created" || key === "updated") return escapeHTML(row[key] || "2026-12-15 10:00");
+    return escapeHTML(row[key] ?? "") || "—";
+  }
+
+  function mediaAssetActions(row) {
+    return [
+      mediaRowButton(row, "view", "查看"),
+      mediaRowButton(row, "asset-edit", "编辑"),
+      mediaRowButton(row, "delete", "删除", {danger: true})
+    ];
+  }
+
+  function getMediaRow(key) {
+    return activeTab === 0 ? episodes.find(episode => String(episode.number) === key) :
+      rowsByAsset[activeTab].find(row => row.key === key);
+  }
+
+  function mediaKeys(rows) {
+    return new Set(rows.map(row => row.key));
+  }
+
+  function performMediaDelete(rows) {
+    const keys = mediaKeys(rows);
+    if (activeTab === 0) {
+      for (let i = episodes.length - 1; i >= 0; i--) {
+        if (keys.has(String(episodes[i].number))) episodes.splice(i, 1);
+      }
+    } else if (activeTab === 1) {
+      for (const row of rowsByAsset[1]) {
+        if (keys.has(row.key)) Object.assign(row, {filename: "", duration: "", size: "", videoType: "", localFile: null, updated: timeText()});
+      }
+    } else {
+      rowsByAsset[activeTab] = rowsByAsset[activeTab].filter(row => !keys.has(row.key));
+    }
+    const {selected, drafts} = mediaState[activeTab];
+    for (const key of keys) {
+      selected.delete(key);
+      drafts.delete(key);
+    }
+    renderEpisodeTable();
+    showMediaInfo(`已删除 ${rows.length} 条演示记录。`);
+  }
+
+  function handleDraftEdit(event) {
+    const input = event.target;
+    if (!input.matches("[data-media-cell]")) return;
+    const {key, mediaCell} = input.dataset;
+    const {drafts} = mediaState[activeTab];
+    const current = drafts.get(key) || {};
+    current[mediaCell] = input.value;
+    drafts.set(key, current);
+  }
+
+  function saveMediaDrafts() {
+    const {drafts} = mediaState[activeTab];
+    for (const [key, draft] of drafts) {
+      const row = getMediaRow(key);
+      if (row && draft.name !== undefined && !draft.name.trim()) {
+        const input = $(`[data-media-cell="name"][data-key="${key}"]`);
+        input?.setAttribute("aria-invalid", "true");
+        input?.focus();
+        showMediaInfo(`${row.name}的章节名称不能为空，请修改后再保存。`);
+        return;
+      }
+    }
+    for (const [key, draft] of drafts) {
+      const row = getMediaRow(key);
+      if (row) Object.assign(row, Object.fromEntries(Object.entries(draft).map(([field, value]) => [field, value.trim()])), {updated: timeText()});
+    }
+    const count = drafts.size;
+    drafts.clear();
+    renderEpisodeTable();
+    showMediaInfo(count ? `已保存 ${count} 条演示修改。` : "没有待保存的修改。");
+  }
+
+  function drawMediaRange() {
+    const range = $("#media-range");
+    range.hidden = activeTab >= 2;
+    if (range.hidden) return;
+    const values = mediaRange[activeTab];
+    range.innerHTML = `<div class="media-range-fields">
+      <input class="control" id="media-range-start" data-range-key="start" inputmode="numeric" aria-label="起始章节ID" aria-describedby="media-range-error" placeholder="起始章节ID" value="${escapeHTML(values.start)}">
+      <span>至</span>
+      <input class="control" id="media-range-end" data-range-key="end" aria-label="终止章节ID" aria-describedby="media-range-error" placeholder="终止章节ID" value="${escapeHTML(values.end)}">
+      <span>章</span></div>
+      <p class="hint">注意：此处的章节ID为我方的章节ID，当起始章节ID为0时表示从起始章节开始，当终止章节ID为-1时表示最后一章</p>
+      <p class="error" id="media-range-error" role="status"></p>`;
+  }
+
+  function readMediaRange() {
+    const entry = mediaRange[activeTab];
+    if (!entry.start && !entry.end) return null;
+    const start = entry.start || "0";
+    const end = entry.end || "-1";
+    const error = $("#media-range-error");
+    const first = Number(start);
+    const last = Number(end);
+    const valid = /^(0|[1-9]\d*)$/.test(start) && /^(-1|[1-9]\d*)$/.test(end) &&
+      Number.isSafeInteger(first) && Number.isSafeInteger(last) && (last === -1 || first <= last);
+    for (const input of [$("#media-range-start"), $("#media-range-end")]) {
+      if (valid) input.removeAttribute("aria-invalid");
+      else input.setAttribute("aria-invalid", "true");
+    }
+    if (!valid) {
+      error.textContent = "请填写有效的章节ID范围。";
+      $("#media-range-start").focus();
+      return false;
+    }
+    error.textContent = "";
+    return [first, last];
+  }
+
+  function eligibleMediaRows() {
+    const {selected} = mediaState[activeTab];
+    const range = readMediaRange();
+    if (range === false) return null;
+    const rows = mediaTabs[activeTab].rows();
+    if (range) {
+      const [min, max] = range;
+      return rows.filter(row => (min === 0 || row.id >= min) && (max === -1 || row.id <= max));
+    }
+    return rows.filter(row => selected.has(row.key));
+  }
+
+  function openMediaProgress(kind, opener) {
+    const single = kind === "single";
+    const fields = single ? ["替换集数", "状态", "提交时间"] : ["进度", "bookId", "上传结果"];
+    const completed = batchCompleted[activeTab];
+    const rows = single
+      ? replacements.filter(record => record.kind === "single" && Boolean(record.noSubtitle) === (activeTab === 1))
+        .slice().reverse().map(record => [`第${record.chapter}集`, "已完成", record.created])
+      : completed.length ? [[`已完成${completed.length}/总个数${completed.length}`, "4200100231", completed.map(name => `${name} 已完成`).join(" · ")]] : [];
+    const table = `<div class="table-scroll"><table><thead><tr>${fields.map(label => `<th scope="col">${label}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(row => `<tr>${row.map(value => `<td>${escapeHTML(value)}</td>`).join("")}</tr>`).join("") ||
+      `<tr><td colspan="${fields.length}"><div class="batch-empty">${single ? "近一周暂无单集替换任务" : "暂无提交记录"}</div></td></tr>`}</tbody></table></div>`;
+    const priority = single ? "" : `<section class="media-priority">
+      <h3>优先级管理</h3><div class="inline-controls">
+      <input class="control" id="media-priority" inputmode="numeric" placeholder="输入优先级" aria-label="输入优先级" aria-describedby="media-priority-error">
+      <button class="button" id="media-priority-save" type="button">设置</button></div>
+      <p class="hint">数字越大越优先</p><p id="media-priority-current">当前优先级 ${uploadPriority}</p>
+      <p class="error" id="media-priority-error" role="status"></p></section>`;
+    showMediaAction(opener, {title: single ? "查看单集替换进度" : "查看提交进度", body: priority + table, compact: false});
+    $("#media-action-foot").innerHTML = '<button class="button primary" type="button" data-close>知道了</button>';
+    const save = $("#media-priority-save");
+    if (save) save.addEventListener("click", () => {
+      const input = $("#media-priority");
+      const value = input.value.trim();
+      if (!/^-?\d+$/.test(value) || !Number.isSafeInteger(Number(value))) {
+        errorFor(input, "请输入有效的优先级");
+        input.focus();
+        return;
+      }
+      errorFor(input, "");
+      uploadPriority = Number(value);
+      $("#media-priority-current").textContent = `当前优先级 ${uploadPriority}`;
+    });
+  }
+
+  function openMediaColumns(opener) {
+    const state = mediaState[activeTab];
+    const configurable = mediaTabs[activeTab].columns.filter(column => !["select", "actions"].includes(column.key));
+    const body = `<div class="media-column-choices">${configurable.map(column =>
+      `<label class="choice"><input type="checkbox" name="visible-column" value="${column.key}"${state.hiddenColumns.has(column.key) ? "" : " checked"}>${column.label}</label>`
+    ).join("")}</div><p class="error" id="media-column-error" role="status"></p>`;
+    showMediaAction(opener, {title: "列设置", label: "应用设置", body, onSubmit: form => {
+      const visible = new Set(form.getAll("visible-column"));
+      if (!visible.size) {
+        $("#media-column-error").textContent = "请保留至少一列。";
+        return false;
+      }
+      state.hiddenColumns = new Set(configurable.filter(column => !visible.has(column.key)).map(column => column.key));
+      renderEpisodeTable();
+      return true;
+    }});
+  }
+
+  function openMediaView(row, opener) {
+    const label = activeTab === 2 ? "字幕" : activeTab === 3 ? "音频" : "视频";
+    const shown = row.filename || "暂无文件";
+    showMediaAction(opener, {title: `查看${label}`, compact: false, body: `<div class="media-preview">
+      ${row.localFile instanceof File && activeTab < 2 ? '<video id="media-file-preview" controls></video>' : '<div class="preview-placeholder">演示文件</div>'}
+      <div class="form-grid">${field("media-view-file", "文件名", textInput("media-view-file", shown, {readonly: true}), {wide: true})}
+      ${row.name ? field("media-view-chapter", "章节名称", textInput("media-view-chapter", row.name, {readonly: true})) : ""}
+      ${row.language ? field("media-view-language", "语言", textInput("media-view-language", row.language, {readonly: true})) : ""}
+      ${row.duration ? field("media-view-duration", "时长", textInput("media-view-duration", row.duration, {readonly: true})) : ""}</div></div>`});
+    const video = $("#media-file-preview");
+    if (video) {
+      const url = URL.createObjectURL(row.localFile);
+      video.src = url;
+      mediaActionDialog.addEventListener("close", () => URL.revokeObjectURL(url), {once: true});
+    }
+  }
+
+  function handleMediaRowAction(button) {
+    const {mediaRow: action, key} = button.dataset;
+    const row = getMediaRow(key);
+    if (!row) return;
+    if (action === "view") return openMediaView(row, button);
+    if (action === "edit") {
+      if (activeTab === 0) return openSingle(row.number, button);
+      return openCleanEdit(row, button);
+    }
+    if (action === "asset-edit") return openAssetUpload(button, row);
+    if (action === "toggle-free") {
+      const label = row.free ? "收费" : "免费";
+      return confirmMediaAction(button, `设置${label}`, `将「${row.name}」设置为${label}？`, () => {
+        row.free = !row.free;
+        row.updated = timeText();
+        renderEpisodeTable();
+        showMediaInfo(`该章节已设置为${label}。`);
+      });
+    }
+    if (action === "delete") {
+      const title = activeTab === 0 ? "删除本章节" : activeTab === 1 ? "删除无字幕视频" : "删除";
+      return confirmMediaAction(button, title, `确定${title === "删除" ? "删除这条记录" : title}？`, () => performMediaDelete([{...row, key}]), "删除");
+    }
+  }
+
+  function handleMediaToolbarAction(button) {
+    const action = button.dataset.mediaTool;
+    if (action === "upload-video") return openBatch();
+    if (action === "upload-clean") return openBatch({noSubtitle: true});
+    if (action === "pull-clean") return openCleanPull(button);
+    if (action === "add-asset") return openAssetUpload(button);
+    if (action === "refresh") {
+      renderEpisodeTable();
+      return showMediaInfo("已刷新演示数据。");
+    }
+    if (action === "columns") return openMediaColumns(button);
+    if (action === "save-edit") return saveMediaDrafts();
+    if (action === "progress-batch" || action === "progress-single") return openMediaProgress(action.slice(9), button);
+    const targets = eligibleMediaRows();
+    if (targets === null) return;
+    if (!targets.length) return showMediaInfo("当前范围没有符合条件的章节。请选择章节，或填写章节ID范围。");
+    const label = button.textContent.trim();
+    return confirmMediaAction(button, label, `确定对 ${targets.length} 条章节执行「${label}」？`, () => {
+      if (action === "bulk-delete") return performMediaDelete(targets);
+      if (action === "transcode") return showMediaInfo(`已提交 ${targets.length} 条演示转码任务。`);
+      for (const item of targets) {
+        const current = getMediaRow(item.key);
+        if (current) Object.assign(current, {free: action === "bulk-free", updated: timeText()});
+      }
+      renderEpisodeTable();
+      showMediaInfo(`已${label} ${targets.length} 条章节。`);
+    });
+  }
+  const assetSources = {
+    subtitle: [["local", "本地文件上传"], ["translation", "译配平台上传"]],
+    audio: [["drive", "百度网盘上传"], ["local", "本地上传"], ["translation", "译配平台上传"]]
+  };
+
+  function choiceButtons(name, choices, selected) {
+    return `<div class="choice-row">${choices.map(([value, label]) =>
+      `<label class="choice"><input type="radio" name="${name}" value="${escapeHTML(value)}"${selected === value ? " checked" : ""}>${label}</label>`
+    ).join("")}</div>`;
+  }
+
+  function mediaError(id) {
+    return `<p class="error" id="${id}-error" aria-live="polite"></p>`;
+  }
+
+  function requiredMediaInput(id, label, {placeholder = "", value = "", type = "text", wide = false} = {}) {
+    return field(id, label, `<input id="${id}" class="control" name="${id}" type="${type}" value="${escapeHTML(value)}"
+      placeholder="${escapeHTML(placeholder)}" aria-required="true" aria-describedby="${id}-error">${mediaError(id)}`, {required: true, wide});
+  }
+
+  function mediaFile(id, title, {multiple = false, required = true, accept = ""} = {}) {
+    return field(id, title, `<div class="upload-box">
+      <input id="${id}" type="file"${multiple ? " multiple" : ""}${accept ? ` accept="${accept}"` : ""}
+        aria-describedby="${id}-error"${required ? ' aria-required="true"' : ""}>
+      </div>${mediaError(id)}`, {required, wide: true});
+  }
+
+  function setMediaFieldError(id, message) {
+    const input = document.getElementById(id);
+    errorFor(input, message);
+    if (message) input.focus();
+    return !message;
+  }
+
+  function openAssetUpload(opener, existing = null) {
+    const tab = activeTab;
+    const variant = tab === 2 ? "subtitle" : "audio";
+    const audio = variant === "audio";
+    const type = audio ? "音频" : "字幕";
+    const sources = assetSources[variant];
+    const formBody = `<div class="form-grid">
+      ${field("", "语言", `<div role="radiogroup" aria-label="语言" aria-required="true">${choiceButtons("media-asset-language", mediaLanguages.map(language => [language, language]), existing?.language || "")}</div>
+        <p class="error" id="media-asset-language-error" aria-live="polite"></p>`, {required: true, wide: true})}
+      ${field("", "来源", `<div role="radiogroup" aria-label="来源">${choiceButtons("media-asset-source", sources, sources[0][0])}</div>`, {wide: true})}
+      <div id="media-asset-local" class="wide form-grid">${mediaFile("media-asset-file", "文件选择")}</div>
+      <div id="media-asset-translation" class="wide form-grid">
+        ${requiredMediaInput("media-asset-task", "任务ID", {placeholder: "请输入译配中台任务ID", wide: true})}
+        ${field("", "", `<p class="hint">从译配中台按任务ID拉取整剧${type} zip 导入，需先选择上方语种。</p>`, {wide: true})}
+      </div>
+      ${audio ? `<div id="media-asset-drive" class="wide form-grid">
+        ${field("media-asset-account", "百度网盘账号", `${selectField("media-asset-account", [["", "选择账号"], ["demo-drive", "演示网盘账号"]])}${mediaError("media-asset-account")}`, {required: true})}
+        ${requiredMediaInput("media-asset-path", "文件路径", {placeholder: "请输入文件路径"})}
+        </div>` : ""}
+      ${field("", "", `<p class="hint">上传内容对父子剧生效。如子剧已单独维护，则以之前维护的内容为准。${audio ? "" : "中文繁体支持由简体转为繁体。"}</p>`, {wide: true})}
+    </div>`;
+    showMediaAction(opener, {
+      title: "上传", body: formBody, label: "提交", compact: false,
+      onSubmit(form) {
+        const language = form.get("media-asset-language");
+        if (!language) {
+          $("#media-asset-language-error").textContent = "请选择语言";
+          $('[name="media-asset-language"]').focus();
+          return false;
+        }
+        const source = form.get("media-asset-source");
+        const file = $("#media-asset-file").files[0];
+        const id = form.get("media-asset-task")?.trim();
+        const path = form.get("media-asset-path")?.trim();
+        if (source === "local" && !file) return setMediaFieldError("media-asset-file", "请选择文件");
+        if (source === "translation" && !id) return setMediaFieldError("media-asset-task", "请输入译配中台任务ID");
+        if (source === "drive" && !$("#media-asset-account").value) return setMediaFieldError("media-asset-account", "请选择百度网盘账号");
+        if (source === "drive" && !path) return setMediaFieldError("media-asset-path", "请输入文件路径");
+        const updated = timeText();
+        const filename = source === "local" ? file.name : source === "translation"
+          ? `${variant}-task-${id}.zip` : path.split("/").filter(Boolean).at(-1) || path;
+        const asset = {language, filename, count: episodes.length, updated, operator: "演示用户"};
+        if (existing) Object.assign(existing, asset);
+        else {
+          const newId = Math.max(audio ? 93100 : 82100, ...rowsByAsset[tab].map(row => row.id)) + 1;
+          rowsByAsset[tab].push({key: `${variant}-${newId}`, id: newId, created: updated, ...asset});
+        }
+        if (activeTab === tab) renderEpisodeTable();
+        showMediaInfo(`${type}演示记录已提交。`);
+        return true;
+      }
+    });
+    const dialogBody = $("#media-action-body");
+    function updateSource() {
+      const source = $('[name="media-asset-source"]:checked', dialogBody).value;
+      for (const [key] of sources) $(`#media-asset-${key}`).hidden = key !== source;
+    }
+    dialogBody.onchange = event => {
+      if (event.target.name === "media-asset-source") updateSource();
+      if (event.target.name === "media-asset-language") $("#media-asset-language-error").textContent = "";
+      if (event.target.id === "media-asset-file" && event.target.files.length) errorFor(event.target, "");
+    };
+    updateSource();
+  }
+
+  function openCleanEdit(row, opener) {
+    const body = `<div class="form-grid">
+      ${requiredMediaInput("clean-edit-name", "章节名称", {value: row.name || "", wide: true})}
+      ${mediaFile("clean-edit-file", "视频文件", {required: false, accept: "video/*"})}
+      ${cleanTrackGroup("subtitle", row.subtitleTracks)}
+      ${cleanTrackGroup("audio", row.audioTracks)}
+      ${field("", "", '<p class="hint">注意：关注视频文件和字幕、音频是否对应，替换字幕、音频后当前集只以此处为准</p>', {wide: true})}
+      ${field("clean-edit-channel", "上传通道", selectField("clean-edit-channel", [["default", "默认"]]), {required: true})}
+      ${field("clean-edit-note", "集备注", `<textarea class="control" id="clean-edit-note" name="clean-edit-note"
+        placeholder="输入集备注，最多100字" aria-describedby="clean-edit-note-error">${escapeHTML(row.remark)}</textarea>${mediaError("clean-edit-note")}`, {wide: true})}
+    </div>`;
+    showMediaAction(opener, {title: "章节信息详情", body, label: "提交", compact: false, onSubmit(data) {
+      const name = data.get("clean-edit-name").trim();
+      const remark = data.get("clean-edit-note").trim();
+      const file = $("#clean-edit-file").files[0];
+      if (!name) return setMediaFieldError("clean-edit-name", "请填写章节名称");
+      if (file && !isVideo(file)) return setMediaFieldError("clean-edit-file", "请选择视频文件");
+      if ([...remark].length > 100) return setMediaFieldError("clean-edit-note", "集备注最多 100 字");
+      const subtitleTracks = readCleanTracks("subtitle");
+      if (!subtitleTracks) return false;
+      const audioTracks = readCleanTracks("audio");
+      if (!audioTracks) return false;
+      const updated = timeText();
+      if (file && row.filename) replacements.push({kind: "single", noSubtitle: true, chapter: row.number, created: updated});
+      Object.assign(row, {name, remark, subtitleTracks, audioTracks, updated});
+      if (file) Object.assign(row, {filename: file.name, localFile: file, size: `${(file.size / 1024 ** 2).toFixed(2)} MB`, videoType: "无字幕视频"});
+      renderEpisodeTable();
+      showMediaInfo("无字幕视频演示记录已更新。");
+      return true;
+    }});
+    bindCleanEditTracks(row);
+  }
+
+  let cleanTrackSequence = 0;
+
+  function cleanTrackRow(kind, track = {}) {
+    const id = `clean-track-${++cleanTrackSequence}`;
+    const label = kind === "subtitle" ? "字幕" : "音频";
+    const options = [["", "请选择语种"], ...mediaLanguages.map(language => [language, language])];
+    return `<div class="clean-track-row" data-clean-track="${kind}" data-filename="${escapeHTML(track.filename || "")}">
+      ${selectField(`${id}-language`, options)}
+      <div class="clean-track-file">
+        <input type="file" class="clean-track-input" id="${id}-file" hidden>
+        <span class="clean-track-filename">${escapeHTML(track.filename || "未选择文件")}</span>
+        <button type="button" class="button" data-clean-file="${id}-file" aria-label="选择${label}文件">选择…</button>
+      </div>
+      <button type="button" class="icon-button" data-clean-add="${kind}" aria-label="添加${label}">${svg("add")}</button>
+      <button type="button" class="icon-button danger" data-clean-remove aria-label="移除${label}">${svg("minus")}</button>
+      ${mediaError(id)}
+    </div>`;
+  }
+
+  function cleanTrackGroup(kind, tracks = []) {
+    const label = kind === "subtitle" ? "字幕文件" : "音频文件";
+    const items = tracks.length ? tracks : [{}];
+    return field("", label, `<section class="clean-track-group" id="clean-tracks-${kind}" aria-label="${label}">
+      ${items.map(item => cleanTrackRow(kind, item)).join("")}
+    </section>`, {wide: true});
+  }
+
+  function trackGroupState(kind) {
+    const rows = $$(`[data-clean-track="${kind}"]`, mediaActionDialog);
+    const input = rows[0];
+    const remove = $("[data-clean-remove]", input);
+    remove.disabled = rows.length === 1 && !input.dataset.filename && !$("select", input).value;
+  }
+
+  function readCleanTracks(kind) {
+    const result = [];
+    for (const row of $$(`[data-clean-track="${kind}"]`, mediaActionDialog)) {
+      const language = $("select", row).value;
+      const filename = $(".clean-track-input", row).files[0]?.name || row.dataset.filename;
+      if (!language && !filename) continue;
+      const error = $(".error", row);
+      if (!language || !filename) {
+        error.textContent = !language ? "请选择语种" : "请选择文件";
+        (!language ? $("select", row) : $("[data-clean-file]", row)).focus();
+        return null;
+      }
+      error.textContent = "";
+      result.push({language, filename});
+    }
+    return result;
+  }
+
+  function bindCleanEditTracks(row) {
+    const body = $("#media-action-body");
+    for (const kind of ["subtitle", "audio"]) {
+      const tracks = row[`${kind}Tracks`] || [];
+      const elements = $$(`#clean-tracks-${kind} select`);
+      for (const [index, track] of tracks.entries()) elements[index].value = track.language;
+      trackGroupState(kind);
+    }
+    body.onclick = event => {
+      const fileButton = event.target.closest("[data-clean-file]");
+      if (fileButton) return document.getElementById(fileButton.dataset.cleanFile).click();
+      const add = event.target.closest("[data-clean-add]");
+      if (add) {
+        const kind = add.dataset.cleanAdd;
+        const existing = add.closest("[data-clean-track]");
+        existing.insertAdjacentHTML("afterend", cleanTrackRow(kind));
+        $("select", existing.nextElementSibling).focus();
+        trackGroupState(kind);
+      }
+      const remove = event.target.closest("[data-clean-remove]");
+      if (remove) {
+        const target = remove.closest("[data-clean-track]");
+        const kind = target.dataset.cleanTrack;
+        const neighbour = target.nextElementSibling || target.previousElementSibling;
+        if (neighbour) {
+          target.remove();
+          $("select", neighbour).focus();
+        } else {
+          delete target.dataset.filename;
+          $("select", target).value = "";
+          $(".clean-track-input", target).value = "";
+          $(".clean-track-filename", target).textContent = "未选择文件";
+          $(".error", target).textContent = "";
+          $("select", target).focus();
+        }
+        trackGroupState(kind);
+      }
+    };
+    body.onchange = event => {
+      const container = event.target.closest("[data-clean-track]");
+      if (!container) return;
+      if (event.target.matches(".clean-track-input") && event.target.files.length) {
+        container.dataset.filename = event.target.files[0].name;
+        $(".clean-track-filename", container).textContent = container.dataset.filename;
+      }
+      $(".error", container).textContent = "";
+      trackGroupState(container.dataset.cleanTrack);
+    };
+  }
+
+  function openCleanPull(opener) {
+    const body = `<div class="form-grid">
+      ${field("", "上传方式", `<div role="radiogroup" aria-label="上传方式">${choiceButtons("clean-pull-source", [["library", "无字幕片库拉取"]], "library")}</div>`, {required: true, wide: true})}
+      ${requiredMediaInput("clean-pull-id", "无字幕片库ID", {placeholder: "请输入无字幕片库ID", wide: true})}
+      ${field("", "", `<p class="hint">无字幕视频上传仅支持从无字幕片库拉取, 或从父剧同步<br>无字幕原片状态为已完成时才可以拉取</p>`, {wide: true})}
+    </div>`;
+    showMediaAction(opener, {title: "拉取视频", body, label: "确认", compact: false, onSubmit(data) {
+      const id = data.get("clean-pull-id").trim();
+      if (!id) return setMediaFieldError("clean-pull-id", "请输入无字幕片库ID");
+      commitCleanBatch([1, 2, 3].map(number => ({chapter: number, filename: `library-${id}-${number}.mp4`})));
+      showMediaInfo("已完成无字幕视频演示拉取。");
+      return true;
+    }});
+  }
+
+  function commitCleanBatch(rows) {
+    const time = timeText();
+    for (const {chapter: number, file, filename} of rows) {
+      const episode = episodes.find(row => row.number === number);
+      const prior = rowsByAsset[1].find(row => row.number === number);
+      const row = {
+        key: `clean-${number}`, id: episode?.id || 622840 + number, cpId: episode?.cpId || String(5300 + number),
+        number, name: episode?.name || `第${number}集`, free: episode?.free || false,
+        filename: filename || file?.name, localFile: file instanceof File ? file : null, size: "12.8 MB",
+        duration: episode?.duration || "02:04", videoType: "无字幕视频", updated: time, created: prior?.created || time
+      };
+      if (prior) Object.assign(prior, row);
+      else rowsByAsset[1].push(row);
+    }
+    rowsByAsset[1].sort((a, b) => a.number - b.number);
+    if (activeTab === 1) renderEpisodeTable();
+  }
+
+  // /Media fields and actions
 
   function fileSelector(inputID, buttonText, multiple = false) {
     return `<input id="${inputID}" type="file" accept="video/*,.mp4,.mov,.mkv,.webm" hidden${multiple ? " multiple" : ""}>
@@ -890,10 +1968,11 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
       reason: replaced ? reason.value.trim() : ""
     };
     submitDemo(singleDialog, $("#single-save"), () => {
-      if (replaced) replacements.push({kind: "single", chapter: singleEpisode.number, oldFile: singleEpisode.filename, newFile: draft.filename, reason: draft.reason});
+      if (replaced) replacements.push({kind: "single", chapter: singleEpisode.number, oldFile: singleEpisode.filename, newFile: draft.filename, reason: draft.reason, created: timeText()});
       singleEpisode.name = draft.name;
       singleEpisode.remark = draft.remark;
       if (draft.filename) {
+        singleEpisode.localFile = singleVideo instanceof File ? singleVideo : null;
         singleEpisode.filename = draft.filename;
         singleEpisode.duration ||= "02:04";
       }
@@ -902,73 +1981,120 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     }, replaced ? `${draft.name}视频已替换` : "章节信息已提交");
   });
 
+  const batchSources = [
+    ["", "请选择"],
+    ["intranet", "公司内网"],
+    ["local", "本地上传"],
+    ["translation", "译配平台"],
+    ["drive-demo", "百度网盘 · 演示账号 A"],
+    ["drive-demo-b", "百度网盘 · 演示账号 B"]
+  ];
+
+  function batchAddressHint() {
+    return batchWithoutSubtitles ? "公司内网/百度网盘/谷歌云盘地址" : "公司内网/百度网盘/谷歌云盘地址，译配平台填任务ID";
+  }
+
   function showBatchFields() {
-    $("#batch-fields").innerHTML = [
-      field("batch-location", "上传位置", selectField("batch-location", [["", "请选择"], ["intranet", "公司内网"], ["local", "本地上传"], ["translation", "译配平台"], ["drive", "网盘账号"]])),
-      field("batch-address", "视频地址", `<div class="inline-controls">
-        ${textInput("batch-address", "", {placeholder: "输入视频地址"})}
-        <div class="inline-controls" id="batch-local" hidden>${fileSelector("batch-file", "选择文件", true)}<span class="upload-file" id="batch-local-summary">未选择文件</span></div>
-        <button class="button" type="button" id="load-batch-files">上传</button>
-      </div><p class="hint" id="batch-address-hint">支持公司内网、百度网盘及谷歌云盘地址。译配平台填写任务 ID。</p>
-      <p class="error" id="batch-address-error" aria-live="polite"></p><p class="error" id="batch-file-choose-error" aria-live="polite"></p>`),
-      field("batch-channel", "上传通道", selectField("batch-channel", [["default", "默认"]]), {required: true}),
-      field("batch-start", "起始排序章节", `<div class="inline-controls">
-        <input class="control" id="batch-start" inputmode="numeric" aria-describedby="batch-start-error" value="1">
-        <button class="button" type="button" id="batch-reorder">重排</button>
-      </div><p class="error" id="batch-start-error" aria-live="polite"></p>`),
-      `<div class="wide">
-        <div class="batch-actions">
-          <div class="batch-controls">
-            <button class="button" type="button" id="toggle-batch-reason" aria-controls="batch-reason-panel" aria-expanded="false" disabled>批量填写替换原因</button>
-            <span class="hint" id="batch-selection" aria-live="polite"></span>
+    const chapterRows = batchWithoutSubtitles ? rowsByAsset[1] : episodes;
+    const uploadedCount = chapterRows.filter(episode => episode.filename).length;
+    const nextChapter = Math.max(0, ...chapterRows.map(episode => episode.number)) + 1;
+    const dramaName = $(".media-item", batchDialog).textContent.trim();
+    const sources = batchWithoutSubtitles ? batchSources.filter(([value]) => value !== "translation") : batchSources;
+    const settings = [
+      field("batch-location", "上传位置", `${selectField("batch-location", sources)}
+        <p class="error" id="batch-location-error" aria-live="polite"></p>`),
+      field("batch-channel", "上传通道", `<div class="choice-row"><label class="choice"><input type="radio" name="batch-channel" id="batch-channel" value="default" checked>默认</label></div>`, {required: true}),
+      field("batch-address", "视频地址", `<div class="inline-controls batch-source-controls">
+        <div class="batch-source-value">
+          ${textInput("batch-address", "", {placeholder: batchAddressHint()})}
+          <div class="upload-box batch-local" id="batch-local" hidden>
+            <input id="localZipFile" type="file" accept=".zip" hidden>
+            <button class="button" id="batch-file-choose" type="button" data-file-picker="localZipFile" aria-describedby="batch-file-choose-error">选择文件</button>
+            <span class="upload-file" id="batch-local-summary" role="status">未选择文件</span>
           </div>
         </div>
+        <div class="batch-source-buttons">
+          <button class="button" type="button" id="load-batch-files">${svg("upload")}上传</button>
+          <button class="icon-button" type="button" id="batch-upload-abort" aria-label="中止上传" title="中止上传" hidden>${svg("close")}</button>
+        </div>
+      </div><p class="error" id="batch-address-error" aria-live="polite"></p>
+      <p class="error" id="batch-file-choose-error" aria-live="polite"></p><p class="hint" id="batch-upload-status" role="status" hidden></p>`, {wide: true}),
+      field("batch-start", "起始排序章节", `<div class="inline-controls">
+        <input class="control" id="batch-start" inputmode="numeric" aria-describedby="batch-start-error" value="${nextChapter}">
+        <button class="button" type="button" id="batch-reorder">重排</button>
+      </div><p class="error" id="batch-start-error" aria-live="polite"></p>`)
+    ].join("");
+    $("#batch-fields").innerHTML = `
+      <section class="upload-card upload-settings" aria-labelledby="batch-upload-heading">
+        <header class="upload-card-head">
+          <h3 id="batch-upload-heading">${batchWithoutSubtitles ? "上传视频" : "上传短视频"}</h3>
+          <p id="batch-uploaded-count">${escapeHTML(dramaName)}已经上传${uploadedCount}章节</p>
+        </header>
+        <div class="form-grid">${settings}</div>
+      </section>
+      <section class="upload-card batch-result" aria-labelledby="batch-list-heading">
+        <header class="upload-card-head">
+          <h3 id="batch-list-heading">上传清单</h3>
+          <div class="batch-controls"${batchWithoutSubtitles ? " hidden" : ""}>
+            <span class="hint" id="batch-selection" aria-live="polite"></span>
+            <button class="button" type="button" id="toggle-batch-reason" aria-controls="batch-reason-panel" aria-expanded="false" disabled>批量填写替换原因</button>
+          </div>
+        </header>
         <section class="batch-panel" id="batch-reason-panel" aria-labelledby="batch-panel-title" hidden>
           <h3 id="batch-panel-title">批量填写替换原因</h3>
           <div id="batch-reason-editor"></div>
           <div class="batch-panel-foot">
             <p class="batch-panel-note" id="batch-scope" aria-live="polite"></p>
             <button class="button" id="batch-reason-cancel" type="button">取消填写</button>
-            <button class="button" id="batch-reason-apply" type="button">应用到待替换行</button>
+            <button class="button" id="batch-reason-apply" type="button" disabled>应用到待替换行</button>
           </div>
         </section>
-        <div class="table-scroll batch-grid">
+        <div class="table-scroll batch-grid" tabindex="0" aria-label="上传文件清单">
           <table class="batch-table">
-            <thead><tr><th scope="col">序号</th><th scope="col" class="left file-col">文件名</th><th scope="col">屏蔽</th><th scope="col">章节</th><th scope="col">覆盖</th><th scope="col" class="left reason-col">替换原因</th></tr></thead>
+            <thead><tr><th scope="col">序号</th><th scope="col" class="left file-col">文件名</th><th scope="col">屏蔽</th><th scope="col">章节</th><th scope="col">覆盖</th>${batchWithoutSubtitles ? "" : '<th scope="col" class="left reason-col">替换原因</th>'}</tr></thead>
             <tbody id="batch-list"></tbody>
           </table>
           <div class="batch-empty" id="batch-empty">暂无待上传文件</div>
         </div>
-      </div>`
-    ].join("");
+      </section>`;
     $("#batch-channel").setAttribute("aria-required", "true");
-    $("#batch-address").setAttribute("aria-describedby", "batch-address-hint batch-address-error");
+    $("#batch-location").setAttribute("aria-describedby", "batch-location-error");
+    $("#batch-address").setAttribute("aria-describedby", "batch-address-error");
     $("#batch-reason-editor").innerHTML = reasonEditor("batch-reason", {name: "批量替换原因", required: true});
     $("#batch-location").addEventListener("change", updateBatchLocation);
-    $("#batch-file").addEventListener("change", event => {
-      const selected = [...event.target.files];
+    $("#localZipFile").addEventListener("change", event => {
+      const [selected] = event.target.files;
       event.target.value = "";
-      if (!selected.length) return;
-      if (selected.some(file => !isVideo(file))) {
-        errorFor($("#batch-file-choose"), "请选择视频文件，已选有效文件仍保留");
+      if (!selected) return;
+      const choose = $("#batch-file-choose");
+      if (!/\.zip$/i.test(selected.name)) {
+        errorFor(choose, batchArchive ? "请选择 ZIP 文件，已选 ZIP 文件仍保留" : "请选择 ZIP 文件");
         return;
       }
-      localFiles = selected;
-      $("#batch-local-summary").textContent = `已选 ${selected.length} 个文件`;
-      errorFor($("#batch-file-choose"), "");
+      batchArchive = selected;
+      $("#batch-local-summary").textContent = selected.name;
+      errorFor(choose, "");
     });
     $("#load-batch-files").addEventListener("click", loadBatchSource);
+    $("#batch-upload-abort").addEventListener("click", () => {
+      if (!cancelBatchUpload()) return;
+      showUploadStatus("已中止本次上传。");
+      $("#load-batch-files").focus();
+    });
     $("#batch-reorder").addEventListener("click", reorderBatch);
     $("#toggle-batch-reason").addEventListener("click", () => toggleBatchPanel($("#batch-reason-panel").hidden));
     $("#batch-reason-cancel").addEventListener("click", () => toggleBatchPanel(false));
     $("#batch-reason-apply").addEventListener("click", applyBatchDraft);
   }
 
-  function openBatch() {
+  function openBatch({noSubtitle = false} = {}) {
+    cancelBatchUpload();
+    batchWithoutSubtitles = noSubtitle;
+    batchForm.classList.toggle("no-subtitle-upload", noSubtitle);
     $("#toast").hidden = true;
     $("[data-demo-failure]", batchDialog).checked = false;
     batchRows = [];
-    localFiles = [];
+    batchArchive = null;
     rowSequence = 1;
     showBatchFields();
     renderBatchTable();
@@ -980,22 +2106,51 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   }
 
   function leaveBatch() {
+    cancelBatchUpload();
     batchForm.hidden = true;
     $("#media-list-view").hidden = false;
+    setTab(0);
     $("#open-batch").focus();
   }
 
   function updateBatchLocation() {
-    const source = $("#batch-location").value;
+    const source = $("#batch-location");
     const address = $("#batch-address");
-    const local = source === "local";
+    const local = source.value === "local";
     address.hidden = local;
-    $("#batch-address-hint").hidden = local;
-    $('label[for="batch-address"]').htmlFor = local ? "batch-file-choose" : "batch-address";
-    address.placeholder = local ? "在下方选择本地文件" : source === "translation" ? "请输入译配平台任务 ID" : "输入视频地址";
+    $('label[for="batch-address"], label[for="batch-file-choose"]').htmlFor = local ? "batch-file-choose" : "batch-address";
+    address.placeholder = source.value === "translation" ? "请输入译配中台任务ID" : batchAddressHint();
+    showUploadStatus("");
     $("#batch-local").hidden = !local;
+    errorFor(source, "");
     errorFor(address, "");
     errorFor($("#batch-file-choose"), "");
+  }
+
+  function showUploadStatus(message) {
+    const status = $("#batch-upload-status");
+    status.textContent = message;
+    status.hidden = !message;
+  }
+
+  function setBatchUploading(uploading) {
+    const button = $("#load-batch-files");
+    button.disabled = uploading;
+    if (uploading) button.setAttribute("aria-busy", "true");
+    else button.removeAttribute("aria-busy");
+    button.innerHTML = uploading ? '<span class="spinner" aria-hidden="true"></span>处理中…' : `${svg("upload")}上传`;
+    $("#batch-upload-abort").hidden = !uploading;
+    for (const selector of ["#batch-location", "#batch-address", "#batch-file-choose", "#batch-use-sample", "#batch-save"]) {
+      $(selector).disabled = uploading;
+    }
+  }
+
+  function cancelBatchUpload() {
+    if (batchUploadTimer === undefined) return false;
+    clearTimeout(batchUploadTimer);
+    batchUploadTimer = undefined;
+    setBatchUploading(false);
+    return true;
   }
 
   function getStartChapter() {
@@ -1023,15 +2178,17 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   }
 
   function loadBatchSource() {
+    if (batchUploadTimer !== undefined) return;
+    showUploadStatus("");
     const source = $("#batch-location");
     const address = $("#batch-address");
     if (!source.value) {
-      errorFor(address, "请选择上传位置");
+      errorFor(source, "请选择上传位置");
       source.focus();
       return;
     }
-    if (source.value === "local" && !localFiles.length) {
-      errorFor($("#batch-file-choose"), "请先选择视频文件");
+    if (source.value === "local" && !batchArchive) {
+      errorFor($("#batch-file-choose"), "请先选择 ZIP 文件");
       $("#batch-file-choose").focus();
       return;
     }
@@ -1043,8 +2200,19 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     const start = getStartChapter();
     if (start === null) return;
     errorFor(address, "");
-    const files = source.value === "local" ? localFiles : [1, 2, 3].map(number => ({name: `demo-${number}.mp4`}));
-    prepareRows(files, files.map((_, index) => start + index));
+    errorFor($("#batch-file-choose"), "");
+    const numbers = [start, start + 1, start + 2];
+    const files = numbers.map(number => ({name: `ep${String(number).padStart(2, "0")}-v2.mp4`}));
+    setBatchUploading(true);
+    $("#batch-upload-abort").focus({preventScroll: true});
+    batchUploadTimer = setTimeout(() => {
+      const restoreFocus = document.activeElement === $("#batch-upload-abort");
+      batchUploadTimer = undefined;
+      setBatchUploading(false);
+      prepareRows(files, numbers);
+      showUploadStatus(`演示已生成 ${files.length} 条上传清单。`);
+      if (restoreFocus) $("#load-batch-files").focus({preventScroll: true});
+    }, 900);
   }
 
   function loadSampleFiles() {
@@ -1052,32 +2220,36 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     $("#batch-location").value = "local";
     updateBatchLocation();
     $("#batch-start").value = "1";
-    localFiles = numbers.map(number => ({name: `ep${String(number).padStart(2, "0")}-v2.mp4`, type: "video/mp4"}));
-    $("#batch-local-summary").textContent = `已选 ${localFiles.length} 个演示文件`;
-    prepareRows(localFiles, numbers);
+    batchArchive = {name: "剧集演示文件.zip"};
+    $("#batch-local-summary").textContent = batchArchive.name;
+    const files = numbers.map(number => ({name: `ep${String(number).padStart(2, "0")}-v2.mp4`}));
+    prepareRows(files, numbers);
   }
 
-  function existingVideo(row) {
-    return episodes.find(episode => row.chapter === episode.number)?.filename;
+  function willReplaceBatchVideo(row) {
+    if (row.masked) return false;
+    const items = batchWithoutSubtitles ? rowsByAsset[1] : episodes;
+    return Boolean(items.find(episode => row.chapter === episode.number)?.filename);
   }
 
   function canSetReason(row) {
-    return !row.masked && Boolean(existingVideo(row));
+    return !batchWithoutSubtitles && willReplaceBatchVideo(row);
   }
 
   function renderBatchTable() {
     $("#batch-list").innerHTML = batchRows.map((row, index) => {
-      const replacing = canSetReason(row);
+      const replacing = willReplaceBatchVideo(row);
       const reasonID = `row-reason-${row.id}`;
+      const reasonCell = batchWithoutSubtitles ? "" : `<td class="left reason-cell">${replacing
+        ? reasonEditor(reasonID, {value: row.reason, name: `第${row.chapter}集替换原因`, dense: true})
+        : `<span class="center-text">${row.masked ? "已屏蔽" : "新增章节视频，无需填写"}</span>`}</td>`;
       return `<tr>
         <td>${index + 1}</td>
         <td class="left filename">${escapeHTML(row.file.name)}</td>
         <td><input type="checkbox" data-mask="${row.id}" aria-label="屏蔽第${row.chapter}集" ${row.masked ? "checked" : ""}></td>
         <td class="chapter">第${row.chapter}集</td>
         <td>${replacing ? statusLabel("是") : statusLabel(row.masked ? "已屏蔽" : "否", true)}</td>
-        <td class="left reason-cell">${replacing
-          ? reasonEditor(reasonID, {value: row.reason, name: `第${row.chapter}集替换原因`, dense: true})
-          : `<span class="center-text">${row.masked ? "已屏蔽" : "新增章节视频，无需填写"}</span>`}</td>
+        ${reasonCell}
       </tr>`;
     }).join("");
     $("#batch-empty").hidden = batchRows.length > 0;
@@ -1090,7 +2262,8 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     const filled = replacing.filter(row => row.reason.trim()).length;
     $("#toggle-batch-reason").disabled = !replacing.length;
     $("#batch-selection").textContent = batchRows.length ? `待替换 ${replacing.length} 条` : "";
-    $("#batch-reason-apply").disabled = !replacing.length;
+    const draft = $("#batch-reason").value.trim();
+    $("#batch-reason-apply").disabled = !replacing.length || !draft || [...draft].length > MAX_REASON;
     $("#batch-scope").textContent = `适用 ${replacing.length} 条，将覆盖 ${filled} 条已填原因`;
   }
 
@@ -1100,6 +2273,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     const input = $("#batch-reason");
     input.value = "";
     validateReason(input);
+    updateBatchScope();
     if (open) input.focus();
     else if (!$("#toggle-batch-reason").disabled) $("#toggle-batch-reason").focus();
   }
@@ -1141,6 +2315,8 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   }
 
   batchForm.addEventListener("input", event => {
+    if (event.target.id === "batch-reason") updateBatchScope();
+    if (event.target.id === "batch-address" && event.target.value.trim()) errorFor(event.target, "");
     if (event.target.id.startsWith("row-reason-")) {
       const id = Number(event.target.id.replace("row-reason-", ""));
       batchRows.find(row => row.id === id).reason = event.target.value;
@@ -1160,7 +2336,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 
   batchForm.addEventListener("submit", event => {
     event.preventDefault();
-    if (batchDialog.dataset.loading) return;
+    if (batchDialog.dataset.loading || batchUploadTimer !== undefined) return;
     const included = batchRows.filter(row => !row.masked);
     if (!included.length) {
       showBatchFeedback(batchRows.length ? "当前文件均已屏蔽，请取消至少一行屏蔽。" : "请先上传视频文件。");
@@ -1180,16 +2356,27 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
     }
     const firstError = $$("#batch-list .reason-input").filter(input => !validateReason(input))[0];
     if (firstError) return firstError.focus();
-    const replacementCount = included.filter(canSetReason).length;
+    const replacementCount = included.filter(willReplaceBatchVideo).length;
     const saved = included.map(row => ({chapter: row.chapter, filename: row.file.name, reason: row.reason.trim()}));
+    const submittedMessage = batchWithoutSubtitles ? `已提交 ${saved.length} 集无字幕视频` :
+      `已提交 ${saved.length} 集视频，其中替换 ${replacementCount} 集`;
     submitDemo(batchDialog, $("#batch-save"), () => {
+      const chapterRows = batchWithoutSubtitles ? rowsByAsset[1] : episodes;
+      batchCompleted[batchWithoutSubtitles ? 1 : 0] = saved.map(row =>
+        chapterRows.find(episode => episode.number === row.chapter)?.name || `第${row.chapter}集`);
+      if (batchWithoutSubtitles) {
+        commitCleanBatch(saved);
+        leaveBatch();
+        showMediaInfo(submittedMessage + "。");
+        return;
+      }
       for (const row of saved) {
         let episode = episodes.find(item => item.number === row.chapter);
         if (!episode) {
-          episode = {number: row.chapter, id: 622840 + row.chapter, name: `第${row.chapter}集`, free: false, remark: ""};
+          episode = {number: row.chapter, id: 622840 + row.chapter, cpId: "", name: `第${row.chapter}集`, free: false, remark: "", created: timeText()};
           episodes.push(episode);
         }
-        if (episode.filename) replacements.push({kind: "batch", chapter: row.chapter, oldFile: episode.filename, newFile: row.filename, reason: row.reason});
+        if (episode.filename) replacements.push({kind: "batch", chapter: row.chapter, oldFile: episode.filename, newFile: row.filename, reason: row.reason, created: timeText()});
         episode.filename = row.filename;
         episode.duration ||= "02:04";
         episode.updated = timeText();
@@ -1198,62 +2385,21 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
       renderEpisodeTable();
       leaveBatch();
       const feedback = $("#progress-panel");
-      feedback.textContent = `批量提交 · 已提交 ${saved.length} 集视频，其中替换 ${replacementCount} 集。`;
+      feedback.textContent = `批量提交 · ${submittedMessage}。`;
       feedback.hidden = false;
-    }, `已提交 ${saved.length} 集视频，其中替换 ${replacementCount} 集`, {keepOpen: true});
+    }, submittedMessage, {keepOpen: true});
   });
 
-  function showProgress(kind) {
-    const records = replacements.filter(record => record.kind === kind);
-    const label = kind === "single" ? "单集替换进度" : "提交进度";
-    const panel = $("#progress-panel");
-    panel.textContent = records.length ? `${label} · 当前演示已提交 ${records.length} 条替换。` : `${label} · 暂无替换提交。`;
-    panel.hidden = false;
-  }
-
-  $("#media-tabs").innerHTML = videoTabs.map((label, index) => `<button type="button" class="tab" data-tab="${index}" aria-pressed="false">${label}</button>`).join("");
-  $("#media-tabs").addEventListener("click", event => {
-    const tab = event.target.closest("[data-tab]");
-    if (tab) setTab(Number(tab.dataset.tab));
-  });
-  $("#video-filter").addEventListener("submit", event => {
-    event.preventDefault();
-    renderEpisodeTable();
-  });
-  $("#video-filter").addEventListener("reset", () => queueMicrotask(renderEpisodeTable));
-  $("#episode-list").addEventListener("click", event => {
-    const opener = event.target.closest("[data-edit]");
-    if (opener) openSingle(Number(opener.dataset.edit), opener);
-    const view = event.target.closest("[data-video-preview]");
-    if (view) {
-      const panel = $("#progress-panel");
-      const {filename} = episodes.find(episode => episode.number === Number(view.dataset.videoPreview));
-      panel.textContent = `当前视频 · ${filename}（演示文件名）`;
-      panel.hidden = false;
-    }
-  });
-  $("#video-toolbar").addEventListener("click", event => {
-    const progress = event.target.closest("[data-view-progress]");
-    if (progress) showProgress(progress.dataset.viewProgress);
-  });
-  $("#open-batch").addEventListener("click", openBatch);
+  installMediaWorkspace();
   $("#batch-back").addEventListener("click", leaveBatch);
   $("#batch-use-sample").addEventListener("click", loadSampleFiles);
+  batchDialog.addEventListener("close", cancelBatchUpload);
   batchDialog.addEventListener("cancel", event => {
     if (event.defaultPrevented || batchForm.hidden) return;
     event.preventDefault();
     leaveBatch();
   });
-  const mediaOpener = $("#open-media");
-  mediaOpener.addEventListener("click", () => {
-    leaveBatch();
-    setTab(0);
-    displayDialog(batchDialog, mediaOpener);
-  });
-  renderEpisodeTable();
-  mediaOpener.click();
-  if (location.hash === "#single") $("#edit-1").click();
-  if (location.hash === "#batch") $("#open-batch").click();
+  bindMediaEntry();
 })();
 </script>
 </body>
