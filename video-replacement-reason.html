@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视频替换增加替换原因 · 内容中台 Demo</title>
+<style>
+/* 内容中台 UI tokens · V1.3 · 2026-12-10
+   沿用统一语义色与列宽；V1.3 补齐搜索、日期、组合输入、弹窗及反馈参数。
+   不含未落地的警告/失败/加载建议。 */
+:root {
+
+  /* 颜色 · 已实现 */
+  --ui-primary: #0da3a0;
+  --ui-primary-hover: #098e8b;
+  --ui-primary-soft: #edf8f6;
+  --ui-text-primary: #304d63;
+  --ui-text-secondary: #536c7c;
+  --ui-text-muted: #94a3b2;
+  --ui-page-bg: #f2f5f8;
+  --ui-surface: #ffffff;
+  --ui-border: #dbe4ed;
+  --ui-sidebar-bg: #293446;
+  --ui-success: #348c70;
+  --ui-gold: #b0914e;
+  --ui-gold-bg: #faf5e9;
+  --ui-danger: #b45e65;
+  --ui-danger-bg: #fcf0f0;
+  --ui-focus-color: rgba(13, 163, 160, .12);
+  --ui-primary-dark-surface-hover: rgba(13, 163, 160, .20);
+  --ui-shadow-soft-color: rgba(41, 52, 70, .03);
+  --ui-shadow-float-color: rgba(41, 52, 70, .12);
+  --ui-shadow-modal-color: rgba(41, 52, 70, .20);
+  --ui-overlay-color: rgba(41, 52, 70, .27);
+  --ui-on-dark-soft: rgba(255, 255, 255, .08);
+  --ui-surface-translucent: rgba(255, 255, 255, .75);
+
+  /* 字体 · 已实现 */
+  --ui-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --ui-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ui-font-size-section: 16px;
+  --ui-line-height-section: 26px;
+  --ui-font-size-page-title: 14px;
+  --ui-line-height-page-title: 21px;
+  --ui-font-size-dialog: 17px;
+  --ui-line-height-dialog: 26px;
+  --ui-font-size-body: 13px;
+  --ui-line-height-body: 1.5;
+  --ui-font-size-compact: 12px;
+  --ui-line-height-table: 1.65;
+  --ui-font-size-auxiliary: 11px;
+  --ui-line-height-hint: 1.7;
+
+  /* 尺寸 · 已实现 */
+  --ui-sidebar-width: 200px;
+  --ui-sidebar-width-small: 184px;
+  --ui-topbar-height: 48px;
+  --ui-filter-width: 230px;
+  --ui-filter-width-small: 205px;
+  --ui-filter-width-wide: 260px;
+  --ui-form-max-width: 1240px;
+  --ui-form-label-width: 112px;
+  --ui-form-label-width-small: 108px;
+  --ui-form-column-gap: 36px;
+  --ui-form-column-gap-small: 26px;
+  --ui-form-field-gap: 12px;
+  --ui-form-control-width: 100%;
+  --ui-form-control-max-width: none;
+  --ui-form-row-gap: 20px;
+  --ui-form-control-height: 40px;
+  --ui-filter-control-height: 34px;
+  --ui-choice-height: 36px;
+  --ui-toolbar-button-height: 34px;
+  --ui-toolbar-height: 64px;
+  --ui-form-footer-height: 66px;
+  --ui-table-head-height: 44px;
+  --ui-table-row-css-height: 72px;
+  --ui-row-action-height: 26px;
+  --ui-status-height: 26px;
+  --ui-grade-size: 27px;
+  --ui-filter-collapsed-width: 120px;
+  --ui-filter-collapsed-height: 34px;
+
+  /* 圆角与层级 · 已实现 */
+  --ui-radius-control: 5px;
+  --ui-radius-button-toolbar: 6px;
+  --ui-radius-card-list: 10px;
+  --ui-radius-card-form: 9px;
+  --ui-radius-popover: 8px;
+  --ui-radius-dialog: 12px;
+  --ui-radius-status: 5px;
+  --ui-radius-grade: 6px;
+  --ui-shadow-list: 0 2px 8px var(--ui-shadow-soft-color);
+  --ui-shadow-form: 0 2px 5px var(--ui-shadow-soft-color);
+  --ui-shadow-popover: 0 8px 28px var(--ui-shadow-float-color);
+  --ui-shadow-dialog: 0 18px 64px var(--ui-shadow-modal-color);
+  --ui-z-table-action: 1;
+  --ui-z-table-header: 2;
+  --ui-z-table-action-header: 3;
+  --ui-z-section-nav: 5;
+  --ui-z-filter-collapsed: 6;
+  --ui-z-editor: 9;
+  --ui-z-demo-bar: 20;
+  --ui-z-toast: 90;
+  --ui-z-select-menu: 100;
+  --ui-z-dialog: 110;
+
+  /* 组件尺寸与状态 · V1.3 */
+  --ui-modal-form-width: 1040px;
+  --ui-modal-form-max-height: 1160px;
+  --ui-modal-padding: 24px;
+  --ui-modal-button-height: 36px;
+  --ui-modal-button-min-width: 76px;
+  --ui-modal-button-gap: 8px;
+  --ui-popover-gap: 6px;
+  --ui-viewport-gutter: 12px;
+  --ui-select-option-height: 34px;
+  --ui-select-search-height: 34px;
+  --ui-select-list-max-height: 218px;
+  --ui-calendar-width: 292px;
+  --ui-calendar-day-height: 32px;
+  --ui-calendar-week-height: 28px;
+  --ui-range-index-width: 28px;
+  --ui-range-separator-width: 24px;
+  --ui-range-action-width: 28px;
+  --ui-range-gap: 8px;
+  --ui-disabled-opacity: .45;
+  --ui-focus-outline-width: 2px;
+  --ui-z-dialog-popover: 210;
+  --ui-z-dialog-toast: 200;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--ui-page-bg); color: var(--ui-text-secondary);
+  font: var(--ui-font-size-body)/var(--ui-line-height-body) var(--ui-font-sans);
+}
+body:has(dialog[open]) { overflow: hidden; }
+button, input, select, textarea { font: inherit; }
+button:not(:disabled) { cursor: pointer; }
+button:focus-visible, [tabindex]:focus-visible, input[type=checkbox]:focus-visible, input[type=radio]:focus-visible {
+  outline: 2px solid var(--ui-primary); outline-offset: 2px;
+}
+input[type=checkbox], input[type=radio] { accent-color: var(--ui-primary); }
+h1, h2, h3, p { margin: 0; }
+svg.icon {
+  width: 16px; height: 16px; flex: 0 0 auto; vertical-align: middle;
+  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.app { display: grid; grid-template-columns: var(--ui-sidebar-width) minmax(0, 1fr); min-height: 100dvh; }
+.side { background: var(--ui-sidebar-bg); padding: 0 12px; color: var(--ui-text-muted); }
+.brand { height: 82px; display: flex; align-items: center; gap: 10px; padding: 0 8px; color: var(--ui-surface); }
+.brand-mark {
+  width: 35px; height: 35px; display: grid; place-items: center;
+  background: var(--ui-primary); border-radius: var(--ui-radius-card-list);
+}
+.brand-mark .icon { width: 20px; height: 20px; }
+.brand-name { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.nav-group {
+  display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px;
+  background: var(--ui-on-dark-soft); color: var(--ui-surface);
+  border-radius: 7px; font-size: 12px; font-weight: 500;
+}
+.nav-group .icon:first-child { color: var(--ui-primary); }
+.nav-group .icon:last-child { margin-left: auto; width: 13px; height: 13px; }
+.nav-item {
+  display: flex; align-items: center; gap: 9px; height: 30px; margin: 4px 0 2px;
+  padding-left: 38px; border-radius: var(--ui-radius-control); font-size: 12px;
+  background: var(--ui-focus-color); color: var(--ui-surface); font-weight: 550;
+}
+.nav-item::before { content: ""; width: 4px; height: 4px; background: var(--ui-primary); border-radius: 50%; flex: 0 0 auto; }
+.topbar {
+  height: var(--ui-topbar-height); display: flex; align-items: center; flex-wrap: nowrap; gap: 10px;
+  padding: 0 16px; border-bottom: 1px solid var(--ui-border); background: var(--ui-surface);
+}
+.workspace-tab {
+  display: inline-flex; align-items: center; gap: 7px; height: 29px; padding: 0 10px;
+  border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-primary-soft); color: var(--ui-primary);
+  white-space: nowrap; font-size: 12px; font-weight: 500;
+}
+.workspace-tab .icon { width: 14px; height: 14px; }
+.top-user { margin-left: auto; display: flex; align-items: center; white-space: nowrap; gap: 7px; font-size: 12px; }
+.top-user .icon { color: var(--ui-text-muted); width: 14px; height: 14px; }
+.demo-bar {
+  border-bottom: 1px solid var(--ui-border); color: var(--ui-text-secondary);
+  min-height: 36px; padding: 5px 24px; background: var(--ui-page-bg); font-size: 11px;
+  display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap;
+}
+.demo-bar strong { color: var(--ui-text-primary); font-weight: 550; }
+.workspace { padding: 20px; max-width: 1720px; margin: auto; }
+.workhead {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; margin: 0 0 14px;
+}
+.workhead h1 { font-size: var(--ui-font-size-section); line-height: var(--ui-line-height-section); font-weight: 600; color: var(--ui-text-primary); }
+.workhead h1::before {
+  content: ""; display: inline-block; vertical-align: -1px; margin-right: 8px; width: 3px; height: 13px;
+  border-radius: 2px; background: var(--ui-primary);
+}
+.mono { color: var(--ui-text-muted); font: 11px/1.65 var(--ui-font-mono); }
+.card {
+  min-width: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card-list);
+  background: var(--ui-surface); box-shadow: var(--ui-shadow-list); overflow: hidden;
+}
+.tabs { display: flex; align-items: stretch; min-height: 48px; border-bottom: 1px solid var(--ui-border); overflow: auto; }
+.tab {
+  display: flex; white-space: nowrap; padding: 0 18px; justify-content: center; align-items: center;
+  font-size: 12px; font-weight: 500; border-bottom: 3px solid transparent;
+}
+.tab.active { background: var(--ui-primary-soft); color: var(--ui-primary); border-color: var(--ui-primary); }
+.toolbar {
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  padding: 14px 16px; min-height: var(--ui-toolbar-height);
+}
+.toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.toolbar-caption { color: var(--ui-text-primary); font-size: 13px; font-weight: 550; }
+.button, .icon-button, .link-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 0 12px; min-height: var(--ui-modal-button-height); color: var(--ui-text-secondary);
+  font-size: 12px; border: 1px solid var(--ui-border); background: var(--ui-surface);
+  border-radius: var(--ui-radius-control); white-space: nowrap; font-weight: 450;
+}
+.button:hover:not(:disabled), .icon-button:hover:not(:disabled) { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
+.button.primary { background: var(--ui-primary); border-color: var(--ui-primary); color: var(--ui-surface); font-weight: 500; }
+.button.primary:hover:not(:disabled) { background: var(--ui-primary-hover); border-color: var(--ui-primary-hover); }
+button:disabled { opacity: var(--ui-disabled-opacity); cursor: not-allowed; }
+.toolbar .button { min-height: var(--ui-toolbar-button-height); padding: 0 9px; border-radius: var(--ui-radius-button-toolbar); gap: 5px; }
+.button .icon { width: 14px; height: 14px; }
+.icon-button {
+  width: 28px; min-height: 28px; padding: 0; border: 0; color: var(--ui-text-muted);
+}
+.link-button {
+  min-height: var(--ui-row-action-height); padding: 0; border: 0; background: transparent;
+  color: var(--ui-primary); font-weight: 400;
+}
+.link-button:hover:not(:disabled) { color: var(--ui-primary-hover); text-decoration: underline; }
+.danger:hover:not(:disabled) { color: var(--ui-danger); }
+.table-scroll { width: 100%; overflow: auto; }
+table { width: 100%; border-spacing: 0; font-size: 12px; line-height: var(--ui-line-height-table); }
+.episode-table { min-width: 660px; }
+thead th {
+  background: var(--ui-page-bg); color: var(--ui-text-secondary); height: var(--ui-table-head-height);
+  padding: 10px 14px; font-weight: 550; border-bottom: 1px solid var(--ui-border); text-align: center;
+}
+td { padding: 11px 14px; border-bottom: 1px solid var(--ui-border); text-align: center; }
+th.left, td.left { text-align: left; }
+.episode-table td { height: 56px; font-variant-numeric: tabular-nums; }
+.episode-table tbody tr:hover td { background: var(--ui-primary-soft); }
+.episode-table td:last-child, .episode-table th:last-child { position: sticky; right: 0; box-shadow: -1px 0 var(--ui-border); }
+.episode-table td:last-child { background: var(--ui-surface); }
+.episode-table .episode-name { color: var(--ui-text-primary); font-weight: 550; }
+.episode-table td:not(:last-child) { overflow-wrap: anywhere; }
+.row-actions { display: flex; justify-content: center; align-items: center; gap: 12px; }
+.page-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 58px;
+  font-size: 11px; color: var(--ui-text-muted); padding: 13px 16px;
+}
+.page-index {
+  display: grid; place-items: center; width: 29px; height: 29px; border-radius: 5px;
+  border: 1px solid var(--ui-border); background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 600;
+}
+.status {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--ui-status-height);
+  padding: 3px 8px; border-radius: var(--ui-radius-status); background: var(--ui-primary-soft);
+  color: var(--ui-success); border: 1px solid var(--ui-border); font-size: 11px; white-space: nowrap;
+}
+.status::before { content: ""; display: block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.status.neutral { color: var(--ui-text-muted); background: var(--ui-page-bg); }
+dialog {
+  position: fixed; inset: 0; padding: 0; margin: auto; max-width: none;
+  width: min(var(--ui-modal-form-width), calc(100vw - 48px));
+  max-height: min(var(--ui-modal-form-max-height), calc(100dvh - 48px));
+  border: 1px solid var(--ui-border); border-radius: var(--ui-radius-dialog); overflow: hidden;
+  background: var(--ui-surface); color: var(--ui-text-secondary); box-shadow: var(--ui-shadow-dialog);
+}
+dialog[open] { display: flex; flex-direction: column; }
+dialog::backdrop { background: var(--ui-overlay-color); backdrop-filter: blur(2px); }
+.dialog-head {
+  padding: 23px var(--ui-modal-padding) 18px; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: nowrap; gap: 12px; border-bottom: 1px solid var(--ui-border);
+}
+.dialog-head h2 { color: var(--ui-text-primary); font-size: var(--ui-font-size-dialog); line-height: var(--ui-line-height-dialog); font-weight: 600; }
+.dialog-form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.dialog-body { padding: 20px var(--ui-modal-padding); flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.dialog-foot {
+  flex: 0 0 auto; padding: 16px var(--ui-modal-padding); display: flex; justify-content: flex-end;
+  gap: var(--ui-modal-button-gap); border-top: 1px solid var(--ui-border);
+}
+.dialog-foot .button { min-width: var(--ui-modal-button-min-width); }
+.dialog-message { margin-right: auto; align-self: center; font-size: 12px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-form-row-gap) var(--ui-form-column-gap); }
+.field {
+  display: grid; grid-template-columns: var(--ui-form-label-width) minmax(0, 1fr); gap: var(--ui-form-field-gap);
+  align-items: start; align-content: start; min-width: 0;
+}
+.wide { grid-column: 1 / -1; }
+.field-label { padding-top: 10px; color: var(--ui-text-secondary); font-weight: 500; align-self: start; }
+.required { color: var(--ui-danger); margin-right: 4px; }
+.control {
+  display: block; width: var(--ui-form-control-width); max-width: var(--ui-form-control-max-width); min-width: 0;
+  height: var(--ui-form-control-height); padding: 0 12px; border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-primary);
+}
+.control:focus { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-color); outline: 0; }
+.control[readonly], .control:disabled { background: var(--ui-page-bg); }
+.control::placeholder { color: var(--ui-text-muted); }
+.control[aria-invalid=true] { border-color: var(--ui-danger); }
+textarea.control { min-height: 64px; height: 72px; padding: 10px 12px; line-height: 1.8; resize: vertical; }
+textarea.control.batch-reason { height: 64px; }
+.reason-caption {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  padding: 0 0 6px; font-size: var(--ui-font-size-auxiliary);
+}
+.reason-caption .button {
+  min-height: 28px; padding: 0 8px; color: var(--ui-primary); font-weight: 500;
+}
+.reason-caption .button[aria-expanded=true] { background: var(--ui-primary-soft); }
+.hint { font-size: var(--ui-font-size-auxiliary); line-height: var(--ui-line-height-hint); color: var(--ui-text-muted); margin: 6px 0 0; }
+.error { margin: 5px 0 0; color: var(--ui-danger); font-size: var(--ui-font-size-auxiliary); line-height: var(--ui-line-height-hint); }
+.error:empty { display: none; }
+.reason-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.count { margin-left: auto; color: var(--ui-text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.choice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.choice {
+  display: inline-flex; justify-content: center; align-items: center; gap: 5px; min-width: 58px;
+  height: var(--ui-choice-height); padding: 0 11px; border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-control); font-size: 12px; cursor: pointer; white-space: nowrap;
+}
+.choice:has(input:checked) { color: var(--ui-primary); background: var(--ui-primary-soft); }
+.choice input { margin: 0; }
+.choice div { display: inline; }
+.upload-box {
+  padding: 12px; border: 1px dashed var(--ui-border); border-radius: var(--ui-radius-button-toolbar);
+  background: var(--ui-page-bg); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.upload-box .button { min-height: 34px; }
+.upload-file { overflow-wrap: anywhere; min-width: 0; color: var(--ui-text-primary); font-size: 12px; }
+.upload-file span { color: var(--ui-text-muted); }
+.batch-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding-bottom: 8px; }
+.batch-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.batch-controls .button { min-height: 34px; }
+.batch-grid { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-status); }
+.batch-table { min-width: 620px; }
+.batch-table th, .batch-table td { padding: 8px 10px; }
+.batch-table td { vertical-align: top; }
+.batch-table tr:last-child td { border-bottom: 0; }
+.batch-table td.check { width: 42px; }
+.batch-table td.episode-number { width: 70px; }
+.batch-table .filename { color: var(--ui-text-primary); overflow-wrap: anywhere; max-width: 145px; }
+.batch-table .reason-cell { min-width: 245px; }
+.batch-table .row-reason textarea { height: 64px; }
+.batch-empty { min-height: 110px; color: var(--ui-text-muted); text-align: center; display: grid; place-items: center; }
+.batch-panel {
+  margin: 0 0 12px; padding: 12px; border: 1px solid var(--ui-border);
+  background: var(--ui-page-bg); border-radius: var(--ui-radius-status);
+  display: grid; gap: 10px;
+}
+.batch-panel h3 { font-size: 13px; font-weight: 550; color: var(--ui-text-primary); }
+.batch-panel .field-label { padding-top: 4px; }
+.batch-panel-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.batch-panel-note { color: var(--ui-text-secondary); margin-right: auto; font-size: 12px; }
+.feedback { padding: 9px 12px; border-radius: var(--ui-radius-status); font-size: 12px; }
+.feedback.success { background: var(--ui-primary-soft); color: var(--ui-success); }
+.feedback.failure { background: var(--ui-danger-bg); color: var(--ui-danger); }
+.spinner { width: 14px; height: 14px; border: 1.7px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+.phrase-popover {
+  position: fixed; z-index: var(--ui-z-dialog-popover); width: 246px; padding: 5px;
+  border: 1px solid var(--ui-border); border-radius: var(--ui-radius-popover); background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-popover); overflow: auto; overscroll-behavior: contain;
+}
+.phrase-search { height: var(--ui-select-search-height); font-size: 12px; padding: 0 10px; margin: 0 0 5px; }
+.phrase-list { max-height: var(--ui-select-list-max-height); overflow: auto; padding: 0; margin: 0; list-style-type: none; }
+.phrase-option {
+  min-height: var(--ui-select-option-height); padding: 7px 10px; border-radius: var(--ui-radius-control);
+  font-size: 12px; color: var(--ui-text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+}
+.phrase-option .icon { width: 14px; height: 14px; color: var(--ui-primary); }
+.phrase-option:hover, .phrase-option.is-active { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
+.phrase-empty { text-align: center; font-size: 12px; color: var(--ui-text-muted); padding: 10px 4px; }
+.toast {
+  z-index: var(--ui-z-toast); position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  border-radius: 7px; padding: 11px 18px; background: var(--ui-sidebar-bg);
+  color: var(--ui-surface); font-size: 12px; line-height: 18px; max-width: 80vw;
+}
+@media (max-width: 1150px) {
+  .app { grid-template-columns: var(--ui-sidebar-width-small) minmax(0, 1fr); }
+  .form-grid { column-gap: var(--ui-form-column-gap-small); }
+  .field { grid-template-columns: var(--ui-form-label-width-small) minmax(0, 1fr); column-gap: 10px; }
+}
+@media (max-width: 899px) {
+  dialog { width: calc(100vw - 32px); max-height: calc(100dvh - 32px); }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .field { grid-template-columns: var(--ui-form-label-width) minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  .app { grid-template-columns: 46px minmax(0, 1fr); }
+  .side { padding: 0 5px; }
+  .brand { height: 48px; padding: 0; justify-content: center; }
+  .brand-mark { width: 31px; height: 31px; }
+  .nav-group { padding: 0; justify-content: center; }
+  .nav-group .icon:last-child, .brand-name, .nav-group span { display: none; }
+  .nav-item { padding: 0; justify-content: center; font-size: 0; }
+  .workspace { padding: 12px; }
+  .demo-bar { padding-inline: 12px; }
+}
+@media (max-width: 520px) {
+  dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); }
+  .dialog-head, .dialog-body, .dialog-foot { padding: 16px; }
+  .field { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .field-label { padding: 0; }
+  .dialog-message { flex: 1 0 100%; font-size: 11px; }
+  .dialog-foot { flex-wrap: wrap; }
+  .tabs .tab { padding: 0 10px; }
+}
+.media-dialog { width: min(1180px, calc(100vw - 48px)); }
+.media-item { font-size: 12px; color: var(--ui-text-muted); font-weight: 400; margin-left: 8px; }
+.media-list { overflow: auto; }
+.media-list .episode-table td { height: 47px; }
+.media-list .tab { background: var(--ui-surface); border-top: 0; border-left: 0; border-right: 0; color: var(--ui-text-secondary); border-radius: 0; }
+.media-list .tab.active { background: var(--ui-primary-soft); color: var(--ui-primary); }
+.media-progress { margin: 0 16px 12px; background: var(--ui-page-bg); }
+.inline-demo { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--ui-page-bg); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-status); padding: 8px 12px; margin: 0 0 16px; font-size: 11px; }
+.inline-demo strong { color: var(--ui-text-primary); font-weight: 550; }
+.inline-demo .button { min-height: 28px; }
+.demo-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.demo-actions label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.demo-actions input { margin: 0; }
+.inline-controls { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+.inline-controls .control { flex: 1; }
+.inline-controls .button { min-height: var(--ui-form-control-height); }
+select.control { appearance: none; padding-right: 36px; cursor: pointer; }
+.select-wrap { position: relative; }
+.select-wrap .icon { position: absolute; right: 12px; top: 12px; pointer-events: none; }
+.current-file { color: var(--ui-text-muted); font-size: 11px; margin: 6px 0 0; overflow-wrap: anywhere; }
+#batch-fields .batch-table { min-width: 670px; }
+.batch-table .center-text { color: var(--ui-text-muted); font-size: 12px; }
+.batch-table .choice { min-width: 34px; }
+.batch-table .chapter { min-width: 62px; font-variant-numeric: tabular-nums; }
+.batch-table .file-col { width: 24%; }
+.batch-table .reason-col { width: 44%; }
+@media (max-width: 899px) { .media-dialog { width: calc(100vw - 32px); } }
+@media (max-width: 520px) { .media-dialog { width: calc(100vw - 24px); } }
+.video-filter {
+  display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; padding: 14px 16px;
+  border-bottom: 1px solid var(--ui-border); background: var(--ui-surface);
+}
+.video-filter label { min-width: 112px; font-size: 11px; font-weight: 500; }
+.video-filter .control { height: var(--ui-filter-control-height); font-size: 12px; margin-top: 4px; }
+.video-filter .button { min-height: var(--ui-filter-control-height); }
+.video-filter .select-wrap { display: block; }
+.video-filter .select-wrap .icon { top: 9px; }
+.media-list .episode-table { min-width: 1020px; }
+.media-list .episode-table td:nth-child(8) { max-width: 160px; }
+.media-list .episode-table td, .media-list .episode-table th { padding-inline: 9px; }
+.media-list .episode-table .row-actions { gap: 9px; white-space: nowrap; }
+.section-note { color: var(--ui-text-muted); font-size: 11px; }
+.media-dialog:has(#batch-form:not([hidden])) { width: min(var(--ui-modal-form-width), calc(100vw - 48px)); }
+@media (max-width: 899px) { .media-dialog:has(#batch-form:not([hidden])) { width: calc(100vw - 32px); } }
+@media (max-width: 520px) { .media-dialog:has(#batch-form:not([hidden])) { width: calc(100vw - 24px); } }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-phrase" viewBox="0 0 24 24"><path d="M9.5 7H7a2 2 0 0 0-2 2v3h5V8a1 1 0 0 0-1-1zM10 12v1a3 3 0 0 1-3 3m11.5-9H16a2 2 0 0 0-2 2v3h5V8a1 1 0 0 0-1-1zM19 12v1a3 3 0 0 1-3 3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+<div class="app">
+  <aside class="side" aria-label="内容中台导航">
+    <div class="brand">
+      <div class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-video"/></svg></div>
+      <div class="brand-name">海外内容中台</div>
+    </div>
+    <nav>
+      <div class="nav-group">
+        <svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>
+        <span>短剧管理</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+      </div>
+      <div class="nav-item" aria-current="page">原始片库</div>
+    </nav>
+  </aside>
+  <div>
+    <header class="topbar">
+      <span class="workspace-tab"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>原始片库</span>
+      <span class="top-user"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>演示用户</span>
+    </header>
+    <aside class="demo-bar" aria-label="演示说明">
+      <span><strong>交互 Demo</strong> · 使用模拟剧目和文件，上传和保存仅在当前页面会话生效。</span>
+    </aside>
+    <main class="workspace">
+      <header class="workhead">
+        <h1>原始片库</h1>
+      </header>
+      <section class="card" aria-label="原始片库">
+        <div class="table-scroll">
+          <table class="episode-table">
+            <thead><tr><th class="left" scope="col">短剧名称</th><th scope="col">短剧 ID</th><th scope="col">总集数</th><th scope="col">操作</th></tr></thead>
+            <tbody><tr><td class="left episode-name">星河归来</td><td class="mono">4200100231</td><td>6</td><td><button class="link-button" id="open-media" type="button">音视频和字幕</button></td></tr></tbody>
+          </table>
+        </div>
+        <div class="page-foot"><span>共 1 条</span><span class="page-index" aria-current="page">1</span></div>
+      </section>
+    </main>
+  </div>
+</div>
+<dialog id="single-dialog" aria-modal="true" aria-labelledby="single-title">
+  <div class="dialog-head">
+    <h2 id="single-title">章节信息详情</h2>
+    <button class="icon-button" aria-label="关闭编辑" data-close type="button"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <form id="single-form" class="dialog-form" novalidate>
+    <div class="dialog-body">
+      <div class="inline-demo"><span><strong>演示辅助</strong> · 用演示文件体验替换流程。</span><div class="demo-actions"><label><input type="checkbox" data-demo-failure>模拟下次提交失败</label><button class="button" id="single-sample" type="button">载入演示视频</button></div></div>
+      <div id="single-fields" class="form-grid"></div>
+    </div>
+    <footer class="dialog-foot">
+      <p id="single-feedback" class="dialog-message" role="status" hidden></p>
+      <button class="button" type="button" data-close>取消</button>
+      <button class="button primary" id="single-save" type="submit">提交</button>
+    </footer>
+  </form>
+</dialog>
+<dialog id="media-dialog" class="media-dialog" aria-modal="true" aria-labelledby="media-title">
+  <div class="dialog-head">
+    <h2 id="media-title">视频和字幕 <span class="media-item">星河归来</span></h2>
+    <button class="icon-button" aria-label="关闭视频和字幕" data-close type="button"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <section class="media-list" id="media-list-view" aria-label="音视频和字幕">
+    <div class="tabs" id="media-tabs" aria-label="文件类型"></div>
+    <form class="video-filter" id="video-filter">
+      <label>章节ID<input class="control" id="filter-chapter-id" inputmode="numeric" placeholder="输入章节ID"></label>
+      <label>章节名称<input class="control" id="filter-chapter-name" placeholder="输入章节名称"></label>
+      <label>是否免费章节<span class="select-wrap"><select class="control" id="filter-chapter-free"><option value="">全部</option><option value="yes">是</option><option value="no">否</option></select><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></span></label>
+      <div class="toolbar-actions"><button type="submit" class="button">搜索</button><button type="reset" class="button">重置</button></div>
+    </form>
+    <div class="toolbar" id="video-toolbar">
+      <div class="toolbar-actions">
+        <button class="button" type="button" disabled>批量免费</button>
+        <button class="button" type="button" disabled>批量收费</button>
+        <button class="button" type="button" disabled>批量删除章节</button>
+        <button class="button" type="button" disabled>保存</button>
+        <button class="button" type="button" disabled>重新转码</button>
+        <button class="button primary" id="open-batch" type="button"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>上传短视频</button>
+        <button class="button" type="button" data-view-progress="batch">查看提交进度</button>
+        <button class="button" type="button" data-view-progress="single">查看单集替换进度</button>
+      </div>
+      
+    </div>
+    <p id="progress-panel" class="feedback media-progress" role="status" hidden></p>
+    <div class="table-scroll" id="episode-wrapper">
+      <table class="episode-table"><thead><tr><th scope="col">序号</th><th scope="col">cp章节Id</th><th scope="col">章节ID</th><th class="left" scope="col">章节名称</th><th scope="col">是否免费</th><th scope="col">大小</th><th scope="col">时长</th><th scope="col">集备注</th><th scope="col">创建时间</th><th scope="col">更新时间</th><th scope="col">操作</th></tr></thead><tbody id="episode-list"></tbody></table>
+    </div>
+    <p id="other-tab-view" class="batch-empty" hidden>暂无演示数据</p>
+    <div class="page-foot" id="video-pagination"><span id="episode-total"></span><span class="page-index" aria-current="page">1</span></div>
+  </section>
+  <form id="batch-form" class="dialog-form" novalidate hidden>
+    <div class="dialog-body">
+      <div class="inline-demo"><span><strong>演示辅助</strong> · 第 1 集和第 2 集已有视频，第 5 集为空。</span><div class="demo-actions"><label><input type="checkbox" data-demo-failure>模拟下次提交失败</label><button class="button" type="button" id="batch-use-sample">载入演示文件</button></div></div>
+      <div id="batch-fields" class="form-grid"></div>
+    </div>
+    <footer class="dialog-foot">
+      <p id="batch-feedback" class="dialog-message" role="status" hidden></p>
+      <button class="button" type="button" id="batch-back">返回上一级</button>
+      <button class="button primary" id="batch-save" type="submit">确认提交</button>
+    </footer>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+(function demo() {
+  "use strict";
+
+  const $ = (selector, container = document) => container.querySelector(selector);
+  const $$ = (selector, container = document) => [...container.querySelectorAll(selector)];
+  const MAX_REASON = 200;
+  const phrases = ["画面修正", "音频修正", "内容合规调整"];
+
+  function svg(name) {
+    return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+  }
+
+  function field(id, label, content, {required = false, wide = false} = {}) {
+    const star = required ? '<span class="required" aria-hidden="true">*</span>' : "";
+    return `<div class="field${wide ? " wide" : ""}">${label ? `<label class="field-label" for="${id}">${star}${label}</label>` : '<span class="field-label"></span>'}<div>${content}</div></div>`;
+  }
+
+  function textInput(id, value, {readonly = false, placeholder = "", type = "text"} = {}) {
+    return `<input class="control" id="${id}" type="${type}" value="${escapeHTML(value)}"${readonly ? " readonly" : ""}${placeholder ? ` placeholder="${escapeHTML(placeholder)}"` : ""}>`;
+  }
+
+  function reasonEditor(id, {value = "", name = "", required = false, dense = false} = {}) {
+    return `<div${dense ? ' class="row-reason"' : ""}>
+      <div class="reason-caption">
+        <button class="button" type="button" data-phrase-target="${id}" aria-haspopup="listbox" aria-expanded="false"${name ? ` aria-label="${escapeHTML(name)}快捷短语"` : ""}>${svg("phrase")}快捷短语${svg("down")}</button>
+      </div>
+      <textarea class="control reason-input" rows="2" id="${id}"${required ? ' aria-required="true"' : ""}${name ? ` aria-label="${escapeHTML(name)}"` : ""} aria-describedby="${id}-error ${id}-count" placeholder="选择快捷短语或手动输入">${escapeHTML(value)}</textarea>
+      <div class="reason-meta">
+        <p class="error" id="${id}-error" aria-live="polite"></p>
+        <span class="count" id="${id}-count">${[...value].length} / ${MAX_REASON}</span>
+      </div>
+    </div>`;
+  }
+
+  function errorFor(input, message) {
+    const error = document.getElementById(`${input.id}-error`);
+    if (error) error.textContent = message;
+    if (message) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+    return !message;
+  }
+
+  function validateReason(input, required, force = true) {
+    const value = input.value.trim();
+    const count = [...value].length;
+    document.getElementById(`${input.id}-count`).textContent = `${count} / ${MAX_REASON}`;
+    if (count > MAX_REASON) return errorFor(input, `替换原因最多 ${MAX_REASON} 字`);
+    if (force && required && !value) return errorFor(input, "请填写替换原因");
+    return errorFor(input, "");
+  }
+
+  let phraseState = null;
+  const popover = document.createElement("div");
+  popover.className = "phrase-popover";
+  popover.hidden = true;
+  popover.innerHTML = `<input class="control phrase-search" type="search" role="combobox" aria-label="搜索快捷短语" aria-controls="phrase-options" aria-expanded="true" aria-autocomplete="list" autocomplete="off" placeholder="搜索快捷短语">
+    <ul class="phrase-list" id="phrase-options" role="listbox" aria-label="快捷短语"></ul>
+    <p class="phrase-empty" hidden></p>`;
+  const phraseSearch = $(".phrase-search", popover);
+  const phraseList = $(".phrase-list", popover);
+  const phraseEmpty = $(".phrase-empty", popover);
+
+  function closePhrases(restoreFocus = false) {
+    if (!phraseState) return false;
+    const {trigger} = phraseState;
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.removeAttribute("aria-controls");
+    phraseState = null;
+    popover.hidden = true;
+    if (restoreFocus) trigger.focus();
+    return true;
+  }
+
+  function positionPhrases() {
+    if (!phraseState) return;
+    const {trigger} = phraseState;
+    const bounds = trigger.getBoundingClientRect();
+    const gap = 6;
+    const gutter = 12;
+    const width = Math.min(246, innerWidth - gutter * 2);
+    popover.style.width = `${width}px`;
+    popover.style.left = `${Math.max(gutter, Math.min(bounds.left, innerWidth - width - gutter))}px`;
+    const below = innerHeight - bounds.bottom - gap - gutter;
+    const above = bounds.top - gap - gutter;
+    const placeBelow = below >= Math.min(260, popover.scrollHeight) || below >= above;
+    popover.style.maxHeight = `${Math.max(80, placeBelow ? below : above)}px`;
+    popover.style.top = `${placeBelow ? bounds.bottom + gap : Math.max(gutter, bounds.top - gap - popover.offsetHeight)}px`;
+  }
+
+  function renderPhrases() {
+    const query = phraseSearch.value.trim().toLowerCase();
+    phraseState.matches = phrases.filter(phrase => phrase.toLowerCase().includes(query));
+    phraseState.active = phraseState.matches.length ? 0 : -1;
+    phraseList.innerHTML = phraseState.matches.map((phrase, index) => `<li class="phrase-option" role="option" id="phrase-${index}" data-phrase-index="${index}">${escapeHTML(phrase)}${svg("plus")}</li>`).join("");
+    phraseEmpty.hidden = phraseState.matches.length > 0;
+    phraseEmpty.textContent = phrases.length ? "没有匹配的选项" : "暂无可选项";
+    markActivePhrase();
+    positionPhrases();
+  }
+
+  function markActivePhrase() {
+    if (phraseState.active < 0) {
+      phraseSearch.removeAttribute("aria-activedescendant");
+      return;
+    }
+    const options = $$(".phrase-option", phraseList);
+    for (const [index, option] of options.entries()) {
+      const active = index === phraseState.active;
+      option.classList.toggle("is-active", active);
+      option.setAttribute("aria-selected", String(active));
+    }
+    const active = options[phraseState.active];
+    phraseSearch.setAttribute("aria-activedescendant", active.id);
+    phraseList.scrollTop = Math.max(0, active.offsetTop - phraseList.offsetTop - phraseList.clientHeight + active.offsetHeight);
+  }
+
+  function openPhrases(trigger) {
+    if (phraseState?.trigger === trigger) return closePhrases(true);
+    closePhrases();
+    const input = document.getElementById(trigger.dataset.phraseTarget);
+    const dialog = trigger.closest("dialog");
+    phraseState = {trigger, input, matches: [], active: -1};
+    dialog.append(popover);
+    trigger.setAttribute("aria-expanded", "true");
+    trigger.setAttribute("aria-controls", "phrase-options");
+    phraseSearch.value = "";
+    popover.hidden = false;
+    renderPhrases();
+    phraseSearch.focus({preventScroll: true});
+  }
+
+  function insertPhrase(index) {
+    const {input, matches} = phraseState;
+    const phrase = matches[index];
+    if (!phrase) return;
+    const insertionPoint = input.selectionStart;
+    const before = input.value.slice(0, insertionPoint);
+    const after = input.value.slice(insertionPoint);
+    const prefix = before && !before.endsWith("\n") ? "\n" : "";
+    const suffix = after && !after.startsWith("\n") ? "\n" : "";
+    const addition = `${prefix}${phrase}${suffix}`;
+    closePhrases();
+    input.focus();
+    if ([...`${before}${addition}${after}`.trim()].length > MAX_REASON) {
+      errorFor(input, `加入该短语后将超过 ${MAX_REASON} 字，请先缩减内容`);
+      return;
+    }
+    input.setRangeText(addition, insertionPoint, insertionPoint, "end");
+    input.dispatchEvent(new Event("input", {bubbles: true}));
+  }
+
+  popover.addEventListener("input", event => {
+    if (event.target === phraseSearch && !event.isComposing) renderPhrases();
+  });
+  phraseSearch.addEventListener("compositionend", renderPhrases);
+  phraseSearch.addEventListener("keydown", event => {
+    if (event.isComposing) return;
+    const length = phraseState.matches.length;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closePhrases(true);
+    } else if (event.key === "Tab") {
+      const {trigger} = phraseState;
+      trigger.focus();
+      closePhrases();
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      if (phraseState.active >= 0) insertPhrase(phraseState.active);
+    } else if (length && ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      if (event.key === "Home") phraseState.active = 0;
+      if (event.key === "End") phraseState.active = length - 1;
+      if (event.key === "ArrowDown") phraseState.active = (phraseState.active + 1) % length;
+      if (event.key === "ArrowUp") phraseState.active = (phraseState.active - 1 + length) % length;
+      markActivePhrase();
+    }
+  });
+  phraseList.addEventListener("click", event => {
+    const option = event.target.closest("[data-phrase-index]");
+    if (option) insertPhrase(Number(option.dataset.phraseIndex));
+  });
+  document.addEventListener("click", event => {
+    const phrase = event.target.closest("[data-phrase-target]");
+    if (phrase) openPhrases(phrase);
+    else if (phraseState && !popover.contains(event.target)) closePhrases();
+  });
+  document.addEventListener("scroll", event => {
+    if (phraseState && !popover.contains(event.target)) closePhrases();
+  }, true);
+  window.addEventListener("resize", () => closePhrases());
+
+  const singleDialog = $("#single-dialog");
+  const batchDialog = $("#media-dialog");
+  const singleForm = $("#single-form");
+  const batchForm = $("#batch-form");
+
+  function displayDialog(dialog, trigger) {
+    dialog.opener = trigger;
+    dialog.returnValue = "";
+    dialog.showModal();
+    $(".dialog-body", dialog).scrollTop = 0;
+    (dialog.querySelector("[data-initial-focus]") || dialog.querySelector("button")).focus({preventScroll: true});
+  }
+
+  for (const dialog of [singleDialog, batchDialog]) {
+    dialog.addEventListener("click", event => {
+      if (event.target.closest("[data-close]") && !dialog.dataset.loading) dialog.close();
+    });
+    dialog.addEventListener("cancel", event => {
+      if (closePhrases(true) || dialog.dataset.loading) event.preventDefault();
+    });
+    dialog.addEventListener("close", () => {
+      closePhrases();
+      const target = dialog.opener?.isConnected ? dialog.opener : document.getElementById(dialog.opener?.id);
+      target?.focus({preventScroll: true});
+    });
+    dialog.addEventListener("input", event => {
+      if (event.target.matches(".reason-input")) {
+        validateReason(event.target, event.target.hasAttribute("aria-required"), event.target.hasAttribute("aria-invalid"));
+      }
+    });
+    dialog.addEventListener("keydown", event => {
+      if (event.key !== "Tab" || event.defaultPrevented) return;
+      const focusable = $$('button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex="0"]', dialog)
+        .filter(element => element.offsetWidth && element.offsetHeight);
+      if (!focusable.length) return;
+      if (event.shiftKey && document.activeElement === focusable[0]) {
+        event.preventDefault();
+        focusable.at(-1).focus();
+      } else if (!event.shiftKey && document.activeElement === focusable.at(-1)) {
+        event.preventDefault();
+        focusable[0].focus();
+      }
+    });
+  }
+
+  let toastTimeout;
+  function showToast(message) {
+    const toast = $("#toast");
+    clearTimeout(toastTimeout);
+    (document.querySelector("dialog[open]") || document.body).append(toast);
+    toast.textContent = message;
+    toast.hidden = false;
+    toastTimeout = setTimeout(() => { toast.hidden = true; }, 3500);
+  }
+
+  async function submitDemo(dialog, button, update, successMessage, {keepOpen = false} = {}) {
+    closePhrases();
+    dialog.dataset.loading = "1";
+    const simulation = $("[data-demo-failure]", dialog);
+    const feedback = $(".dialog-message", button.closest("form"));
+    const shouldFail = simulation.checked;
+    feedback.hidden = true;
+    const controls = $$("button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled)", dialog);
+    const label = button.textContent;
+    const width = button.offsetWidth;
+    for (const control of controls) control.disabled = true;
+    button.style.minWidth = `${width}px`;
+    button.setAttribute("aria-busy", "true");
+    button.innerHTML = '<span class="spinner" aria-hidden="true"></span>处理中…';
+    await new Promise(resolve => setTimeout(resolve, 440));
+    delete dialog.dataset.loading;
+    button.style.minWidth = "";
+    button.removeAttribute("aria-busy");
+    button.textContent = label;
+    for (const control of controls) control.disabled = false;
+    if (shouldFail) {
+      simulation.checked = false;
+      feedback.textContent = "模拟提交失败，填写内容已保留，可直接重试。";
+      feedback.className = "dialog-message feedback failure";
+      feedback.hidden = false;
+      button.focus();
+      return;
+    }
+    update();
+    if (!keepOpen) dialog.close("saved");
+    showToast(successMessage);
+  }
+
+  const episodes = [1, 2, 3, 4, 5, 6].map(number => ({
+    number,
+    id: 622840 + number,
+    name: `第${number}集`,
+    filename: number > 4 ? "" : `ep${String(number).padStart(2, "0")}.mp4`,
+    duration: number > 4 ? "" : ["02:16", "02:04", "02:18", "02:23"][number - 1],
+    free: number < 4,
+    remark: ""
+  }));
+  const videoTabs = ["默认视频", "无字幕视频", "字幕管理", "音频管理"];
+  const replacements = [];
+  let activeTab = 0;
+  let singleEpisode = null;
+  let singleVideo = null;
+  let batchRows = [];
+  let localFiles = [];
+  let rowSequence = 1;
+
+  function selectField(id, options) {
+    return `<div class="select-wrap"><select class="control" id="${id}">${options.map(([value, label]) =>
+      `<option value="${escapeHTML(value)}">${escapeHTML(label)}</option>`).join("")}</select>${svg("down")}</div>`;
+  }
+
+  function statusLabel(label, neutral = false) {
+    return `<span class="status${neutral ? " neutral" : ""}">${label}</span>`;
+  }
+
+  function renderEpisodeTable() {
+    const id = $("#filter-chapter-id").value.trim();
+    const name = $("#filter-chapter-name").value.trim();
+    const free = $("#filter-chapter-free").value;
+    const visible = episodes.filter(episode => (!id || String(episode.id).includes(id)) &&
+      (!name || episode.name.includes(name)) && (!free || episode.free === (free === "yes")));
+    $("#episode-list").innerHTML = visible.map(episode => `<tr>
+      <td>${episode.number}</td><td class="mono">${5200 + episode.number}</td><td class="mono">${episode.id}</td>
+      <td class="left episode-name">${escapeHTML(episode.name)}</td><td>${episode.free ? "是" : "否"}</td>
+      <td>${episode.filename ? "12.8 MB" : "—"}</td><td>${episode.duration || "—"}</td>
+      <td>${escapeHTML(episode.remark || "—")}</td><td>2026-12-15 10:00</td><td>${episode.updated || "2026-12-15 10:00"}</td>
+      <td><div class="row-actions">
+        <button type="button" class="link-button" data-video-preview="${episode.number}" ${episode.filename ? "" : "disabled"}>查看</button>
+        <button type="button" class="link-button" id="edit-${episode.number}" data-edit="${episode.number}" aria-label="${escapeHTML(episode.name)}编辑">编辑</button>
+        <button type="button" class="link-button" disabled>${episode.free ? "收费" : "免费"}</button>
+        <button type="button" class="link-button danger" disabled>删除本章节</button>
+      </div></td></tr>`).join("") || '<tr><td colspan="11"><div class="batch-empty">没有找到匹配的记录</div></td></tr>';
+    $("#episode-total").textContent = `共 ${visible.length} 条`;
+  }
+
+  function setTab(index) {
+    activeTab = index;
+    for (const [tabIndex, button] of $$("[data-tab]").entries()) {
+      const selected = tabIndex === activeTab;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    }
+    for (const selector of ["#video-filter", "#video-toolbar", "#episode-wrapper", "#video-pagination"]) {
+      $(selector).hidden = activeTab !== 0;
+    }
+    $("#progress-panel").hidden = true;
+    $("#other-tab-view").hidden = activeTab === 0;
+  }
+
+  function fileSelector(inputID, buttonText, multiple = false) {
+    return `<input id="${inputID}" type="file" accept="video/*,.mp4,.mov,.mkv,.webm" hidden${multiple ? " multiple" : ""}>
+      <button class="button" id="${inputID}-choose" type="button" data-file-picker="${inputID}" aria-describedby="${inputID}-choose-error">${buttonText}</button>`;
+  }
+
+  function isVideo(file) {
+    return file.type.startsWith("video/") || /\.(mp4|mov|m4v|mkv|webm|mpeg|avi)$/i.test(file.name);
+  }
+
+  function bindFileButton(dialog) {
+    dialog.addEventListener("click", event => {
+      const button = event.target.closest("[data-file-picker]");
+      if (button) document.getElementById(button.dataset.filePicker).click();
+    });
+  }
+  bindFileButton(singleDialog);
+  bindFileButton(batchDialog);
+
+  function openSingle(number, opener) {
+    $("#toast").hidden = true;
+    $("[data-demo-failure]", singleDialog).checked = false;
+    $("#single-feedback").hidden = true;
+    singleEpisode = episodes.find(episode => episode.number === number);
+    singleVideo = null;
+    $("#single-fields").innerHTML = [
+      field("single-name", "章节名称", `${textInput("single-name", singleEpisode.name)}<p class="error" id="single-name-error" aria-live="polite"></p>`, {required: true}),
+      field("single-channel", "上传通道", selectField("single-channel", [["default", "默认"]]), {required: true}),
+      field("single-file-choose", "视频文件", `<div class="upload-box">${fileSelector("single-file", "选择…")}
+        <span class="upload-file" id="single-file-selected">未选择新视频</span>
+        <button type="button" class="link-button danger" id="single-remove" hidden>移除</button>
+      </div>${singleEpisode.filename ? `<p class="current-file">当前视频 ${escapeHTML(singleEpisode.filename)}</p>` : ""}
+      <p class="error" id="single-file-choose-error" aria-live="polite"></p>`, {wide: true}),
+      field("single-reason", "替换原因", reasonEditor("single-reason", {required: true}), {wide: true, required: true}),
+      field("single-remark", "集备注", `<textarea class="control" id="single-remark" aria-describedby="single-remark-error" placeholder="输入集备注，最多100字">${escapeHTML(singleEpisode.remark)}</textarea><p class="error" id="single-remark-error" aria-live="polite"></p>`, {wide: true})
+    ].join("");
+    $("#single-name").setAttribute("aria-required", "true");
+    $("#single-name").setAttribute("aria-describedby", "single-name-error");
+    $("#single-name").setAttribute("data-initial-focus", "");
+    $("#single-channel").setAttribute("aria-required", "true");
+    $("#single-reason").closest(".field").hidden = true;
+    $("#single-file").addEventListener("change", event => {
+      const [file] = event.target.files;
+      if (file && isVideo(file)) selectSingleVideo(file);
+      else if (file) errorFor($("#single-file-choose"), "请选择视频文件，已选文件仍保留");
+      event.target.value = "";
+    });
+    $("#single-remove").addEventListener("click", () => {
+      selectSingleVideo(null);
+      $("#single-file-choose").focus();
+    });
+    $("#single-sample").onclick = () => selectSingleVideo({name: `ep${String(number).padStart(2, "0")}-v2.mp4`});
+    displayDialog(singleDialog, opener);
+  }
+
+  function selectSingleVideo(file) {
+    singleVideo = file;
+    $("#single-file-selected").textContent = file?.name || "未选择新视频";
+    $("#single-remove").hidden = !file;
+    errorFor($("#single-file-choose"), "");
+    const reason = $("#single-reason");
+    const isReplacement = Boolean(file && singleEpisode.filename);
+    reason.closest(".field").hidden = !isReplacement;
+    if (!isReplacement) {
+      reason.value = "";
+      validateReason(reason, false, false);
+    }
+  }
+
+  function timeText() {
+    return new Intl.DateTimeFormat("sv-SE", {timeZone: "Asia/Shanghai", dateStyle: "short", timeStyle: "short"}).format(new Date());
+  }
+
+  singleForm.addEventListener("input", event => {
+    const input = event.target;
+    if (input.id === "single-name" && input.value.trim()) errorFor(input, "");
+    if (input.id === "single-remark") errorFor(input, [...input.value.trim()].length > 100 ? "集备注最多 100 字" : "");
+  });
+
+  singleForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if (singleDialog.dataset.loading) return;
+    const name = $("#single-name");
+    const remark = $("#single-remark");
+    const reason = $("#single-reason");
+    const replaced = Boolean(singleVideo && singleEpisode.filename);
+    const validName = errorFor(name, name.value.trim() ? "" : "请填写章节名称");
+    const validRemark = errorFor(remark, [...remark.value.trim()].length > 100 ? "集备注最多 100 字" : "");
+    const validReason = !replaced || validateReason(reason, true);
+    if (!validName || !validReason || !validRemark) {
+      (!validName ? name : !validReason ? reason : remark).focus();
+      return;
+    }
+    const draft = {
+      name: name.value.trim(),
+      remark: remark.value.trim(),
+      filename: singleVideo?.name,
+      reason: replaced ? reason.value.trim() : ""
+    };
+    submitDemo(singleDialog, $("#single-save"), () => {
+      if (replaced) replacements.push({kind: "single", chapter: singleEpisode.number, oldFile: singleEpisode.filename, newFile: draft.filename, reason: draft.reason});
+      singleEpisode.name = draft.name;
+      singleEpisode.remark = draft.remark;
+      if (draft.filename) {
+        singleEpisode.filename = draft.filename;
+        singleEpisode.duration ||= "02:04";
+      }
+      singleEpisode.updated = timeText();
+      renderEpisodeTable();
+    }, replaced ? `${draft.name}视频已替换` : "章节信息已提交");
+  });
+
+  function showBatchFields() {
+    $("#batch-fields").innerHTML = [
+      field("batch-location", "上传位置", selectField("batch-location", [["", "请选择"], ["intranet", "公司内网"], ["local", "本地上传"], ["translation", "译配平台"], ["drive", "网盘账号"]])),
+      field("batch-address", "视频地址", `<div class="inline-controls">
+        ${textInput("batch-address", "", {placeholder: "输入视频地址"})}
+        <div class="inline-controls" id="batch-local" hidden>${fileSelector("batch-file", "选择文件", true)}<span class="upload-file" id="batch-local-summary">未选择文件</span></div>
+        <button class="button" type="button" id="load-batch-files">上传</button>
+      </div><p class="hint" id="batch-address-hint">支持公司内网、百度网盘及谷歌云盘地址。译配平台填写任务 ID。</p>
+      <p class="error" id="batch-address-error" aria-live="polite"></p><p class="error" id="batch-file-choose-error" aria-live="polite"></p>`),
+      field("batch-channel", "上传通道", selectField("batch-channel", [["default", "默认"]]), {required: true}),
+      field("batch-start", "起始排序章节", `<div class="inline-controls">
+        <input class="control" id="batch-start" inputmode="numeric" aria-describedby="batch-start-error" value="1">
+        <button class="button" type="button" id="batch-reorder">重排</button>
+      </div><p class="error" id="batch-start-error" aria-live="polite"></p>`),
+      `<div class="wide">
+        <div class="batch-actions">
+          <div class="batch-controls">
+            <button class="button" type="button" id="toggle-batch-reason" aria-controls="batch-reason-panel" aria-expanded="false" disabled>批量填写替换原因</button>
+            <span class="hint" id="batch-selection" aria-live="polite"></span>
+          </div>
+        </div>
+        <section class="batch-panel" id="batch-reason-panel" aria-labelledby="batch-panel-title" hidden>
+          <h3 id="batch-panel-title">批量填写替换原因</h3>
+          <div id="batch-reason-editor"></div>
+          <div class="batch-panel-foot">
+            <p class="batch-panel-note" id="batch-scope" aria-live="polite"></p>
+            <button class="button" id="batch-reason-cancel" type="button">取消填写</button>
+            <button class="button" id="batch-reason-apply" type="button">应用到待替换行</button>
+          </div>
+        </section>
+        <div class="table-scroll batch-grid">
+          <table class="batch-table">
+            <thead><tr><th scope="col">序号</th><th scope="col" class="left file-col">文件名</th><th scope="col">屏蔽</th><th scope="col">章节</th><th scope="col">覆盖</th><th scope="col" class="left reason-col">替换原因</th></tr></thead>
+            <tbody id="batch-list"></tbody>
+          </table>
+          <div class="batch-empty" id="batch-empty">暂无待上传文件</div>
+        </div>
+      </div>`
+    ].join("");
+    $("#batch-channel").setAttribute("aria-required", "true");
+    $("#batch-address").setAttribute("aria-describedby", "batch-address-hint batch-address-error");
+    $("#batch-reason-editor").innerHTML = reasonEditor("batch-reason", {name: "批量替换原因", required: true});
+    $("#batch-location").addEventListener("change", updateBatchLocation);
+    $("#batch-file").addEventListener("change", event => {
+      const selected = [...event.target.files];
+      event.target.value = "";
+      if (!selected.length) return;
+      if (selected.some(file => !isVideo(file))) {
+        errorFor($("#batch-file-choose"), "请选择视频文件，已选有效文件仍保留");
+        return;
+      }
+      localFiles = selected;
+      $("#batch-local-summary").textContent = `已选 ${selected.length} 个文件`;
+      errorFor($("#batch-file-choose"), "");
+    });
+    $("#load-batch-files").addEventListener("click", loadBatchSource);
+    $("#batch-reorder").addEventListener("click", reorderBatch);
+    $("#toggle-batch-reason").addEventListener("click", () => toggleBatchPanel($("#batch-reason-panel").hidden));
+    $("#batch-reason-cancel").addEventListener("click", () => toggleBatchPanel(false));
+    $("#batch-reason-apply").addEventListener("click", applyBatchDraft);
+  }
+
+  function openBatch() {
+    $("#toast").hidden = true;
+    $("[data-demo-failure]", batchDialog).checked = false;
+    batchRows = [];
+    localFiles = [];
+    rowSequence = 1;
+    showBatchFields();
+    renderBatchTable();
+    $("#batch-feedback").hidden = true;
+    $("#media-list-view").hidden = true;
+    batchForm.hidden = false;
+    $(".dialog-body", batchForm).scrollTop = 0;
+    $("#batch-location").focus();
+  }
+
+  function leaveBatch() {
+    closePhrases();
+    batchForm.hidden = true;
+    $("#media-list-view").hidden = false;
+    $("#open-batch").focus();
+  }
+
+  function updateBatchLocation() {
+    const source = $("#batch-location").value;
+    const address = $("#batch-address");
+    const local = source === "local";
+    address.hidden = local;
+    $("#batch-address-hint").hidden = local;
+    $('label[for="batch-address"]').htmlFor = local ? "batch-file-choose" : "batch-address";
+    address.placeholder = local ? "在下方选择本地文件" : source === "translation" ? "请输入译配平台任务 ID" : "输入视频地址";
+    $("#batch-local").hidden = !local;
+    errorFor(address, "");
+    errorFor($("#batch-file-choose"), "");
+  }
+
+  function getStartChapter() {
+    const input = $("#batch-start");
+    if (!/^[1-9]\d*$/.test(input.value.trim()) || !Number.isSafeInteger(Number(input.value))) {
+      errorFor(input, "请输入大于 0 的整数");
+      input.focus();
+      return null;
+    }
+    errorFor(input, "");
+    return Number(input.value);
+  }
+
+  function prepareRows(files, numbers) {
+    batchRows = files.map((file, index) => ({
+      id: rowSequence++,
+      file,
+      chapter: numbers[index],
+      masked: false,
+      reason: ""
+    }));
+    if (!$("#batch-reason-panel").hidden) toggleBatchPanel(false);
+    renderBatchTable();
+    $("#batch-feedback").hidden = true;
+  }
+
+  function loadBatchSource() {
+    const source = $("#batch-location");
+    const address = $("#batch-address");
+    if (!source.value) {
+      errorFor(address, "请选择上传位置");
+      source.focus();
+      return;
+    }
+    if (source.value === "local" && !localFiles.length) {
+      errorFor($("#batch-file-choose"), "请先选择视频文件");
+      $("#batch-file-choose").focus();
+      return;
+    }
+    if (source.value !== "local" && !address.value.trim()) {
+      errorFor(address, source.value === "translation" ? "请输入任务 ID" : "请输入视频地址");
+      address.focus();
+      return;
+    }
+    const start = getStartChapter();
+    if (start === null) return;
+    errorFor(address, "");
+    const files = source.value === "local" ? localFiles : [1, 2, 3].map(number => ({name: `demo-${number}.mp4`}));
+    prepareRows(files, files.map((_, index) => start + index));
+  }
+
+  function loadSampleFiles() {
+    const numbers = [1, 2, 5];
+    $("#batch-location").value = "local";
+    updateBatchLocation();
+    $("#batch-start").value = "1";
+    localFiles = numbers.map(number => ({name: `ep${String(number).padStart(2, "0")}-v2.mp4`, type: "video/mp4"}));
+    $("#batch-local-summary").textContent = `已选 ${localFiles.length} 个演示文件`;
+    prepareRows(localFiles, numbers);
+  }
+
+  function existingVideo(row) {
+    return episodes.find(episode => row.chapter === episode.number)?.filename;
+  }
+
+  function canSetReason(row) {
+    return !row.masked && Boolean(existingVideo(row));
+  }
+
+  function renderBatchTable() {
+    $("#batch-list").innerHTML = batchRows.map((row, index) => {
+      const replacing = canSetReason(row);
+      const reasonID = `row-reason-${row.id}`;
+      return `<tr>
+        <td>${index + 1}</td>
+        <td class="left filename">${escapeHTML(row.file.name)}</td>
+        <td><input type="checkbox" data-mask="${row.id}" aria-label="屏蔽第${row.chapter}集" ${row.masked ? "checked" : ""}></td>
+        <td class="chapter">第${row.chapter}集</td>
+        <td>${replacing ? statusLabel("是") : statusLabel(row.masked ? "已屏蔽" : "否", true)}</td>
+        <td class="left reason-cell">${replacing
+          ? reasonEditor(reasonID, {value: row.reason, name: `第${row.chapter}集替换原因`, required: true, dense: true})
+          : `<span class="center-text">${row.masked ? "已屏蔽" : "新增章节视频，无需填写"}</span>`}</td>
+      </tr>`;
+    }).join("");
+    $("#batch-empty").hidden = batchRows.length > 0;
+    for (const input of $$("#batch-list .reason-input")) validateReason(input, true, false);
+    updateBatchScope();
+  }
+
+  function updateBatchScope() {
+    const replacing = batchRows.filter(canSetReason);
+    const filled = replacing.filter(row => row.reason.trim()).length;
+    $("#toggle-batch-reason").disabled = !replacing.length;
+    $("#batch-selection").textContent = batchRows.length ? `待替换 ${replacing.length} 条` : "";
+    $("#batch-reason-apply").disabled = !replacing.length;
+    $("#batch-scope").textContent = `适用 ${replacing.length} 条，将覆盖 ${filled} 条已填原因`;
+  }
+
+  function toggleBatchPanel(open) {
+    closePhrases();
+    $("#batch-reason-panel").hidden = !open;
+    $("#toggle-batch-reason").setAttribute("aria-expanded", String(open));
+    const input = $("#batch-reason");
+    input.value = "";
+    validateReason(input, false, false);
+    if (open) input.focus();
+    else if (!$("#toggle-batch-reason").disabled) $("#toggle-batch-reason").focus();
+  }
+
+  function applyBatchDraft() {
+    const input = $("#batch-reason");
+    if (!validateReason(input, true)) return input.focus();
+    const replacing = batchRows.filter(canSetReason);
+    for (const row of replacing) row.reason = input.value.trim();
+    toggleBatchPanel(false);
+    renderBatchTable();
+    showBatchFeedback(`已填写 ${replacing.length} 条替换原因，可逐条修改。`, true);
+  }
+
+  function showBatchFeedback(message, success = false) {
+    const feedback = $("#batch-feedback");
+    feedback.textContent = message;
+    feedback.hidden = false;
+    feedback.className = `dialog-message feedback ${success ? "success" : "failure"}`;
+  }
+
+  function reorderBatch() {
+    const start = getStartChapter();
+    if (start === null || !batchRows.length) return;
+    let cleared = 0;
+    let index = 0;
+    for (const row of batchRows) {
+      if (row.masked) continue;
+      const chapter = start + index++;
+      if (row.chapter !== chapter && row.reason.trim()) {
+        row.reason = "";
+        cleared++;
+      }
+      row.chapter = chapter;
+    }
+    renderBatchTable();
+    if (cleared) showBatchFeedback(`重排后有 ${cleared} 条原因已清空，请重新填写。`);
+    else showBatchFeedback("已重排，请确认章节与覆盖状态。", true);
+  }
+
+  batchForm.addEventListener("input", event => {
+    if (event.target.id.startsWith("row-reason-")) {
+      const id = Number(event.target.id.replace("row-reason-", ""));
+      batchRows.find(row => row.id === id).reason = event.target.value;
+      updateBatchScope();
+    }
+  });
+
+  batchForm.addEventListener("change", event => {
+    if (!event.target.matches("[data-mask]")) return;
+    const id = Number(event.target.dataset.mask);
+    const row = batchRows.find(item => item.id === id);
+    row.masked = event.target.checked;
+    if (row.masked) row.reason = "";
+    closePhrases();
+    renderBatchTable();
+    $(`[data-mask="${id}"]`).focus({preventScroll: true});
+  });
+
+  batchForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if (batchDialog.dataset.loading) return;
+    const included = batchRows.filter(row => !row.masked);
+    if (!included.length) {
+      showBatchFeedback(batchRows.length ? "当前文件均已屏蔽，请取消至少一行屏蔽。" : "请先上传视频文件。");
+      $("#batch-location").focus();
+      return;
+    }
+    if (!$("#batch-reason-panel").hidden) {
+      showBatchFeedback("请先应用或取消当前的批量填写。");
+      $("#batch-reason").focus();
+      return;
+    }
+    const chapters = included.map(row => row.chapter);
+    if (new Set(chapters).size !== chapters.length) {
+      showBatchFeedback("存在重复章节，请重排后再提交。");
+      $("#batch-reorder").focus();
+      return;
+    }
+    const firstError = $$("#batch-list .reason-input").filter(input => !validateReason(input, true))[0];
+    if (firstError) return firstError.focus();
+    const replacementCount = included.filter(canSetReason).length;
+    const saved = included.map(row => ({chapter: row.chapter, filename: row.file.name, reason: row.reason.trim()}));
+    submitDemo(batchDialog, $("#batch-save"), () => {
+      for (const row of saved) {
+        let episode = episodes.find(item => item.number === row.chapter);
+        if (!episode) {
+          episode = {number: row.chapter, id: 622840 + row.chapter, name: `第${row.chapter}集`, free: false, remark: ""};
+          episodes.push(episode);
+        }
+        if (episode.filename) replacements.push({kind: "batch", chapter: row.chapter, oldFile: episode.filename, newFile: row.filename, reason: row.reason});
+        episode.filename = row.filename;
+        episode.duration ||= "02:04";
+        episode.updated = timeText();
+      }
+      episodes.sort((a, b) => a.number - b.number);
+      renderEpisodeTable();
+      leaveBatch();
+      const feedback = $("#progress-panel");
+      feedback.textContent = `批量提交 · 已提交 ${saved.length} 集视频，其中替换 ${replacementCount} 集。`;
+      feedback.hidden = false;
+    }, `已提交 ${saved.length} 集视频，其中替换 ${replacementCount} 集`, {keepOpen: true});
+  });
+
+  function showProgress(kind) {
+    const records = replacements.filter(record => record.kind === kind);
+    const label = kind === "single" ? "单集替换进度" : "提交进度";
+    const panel = $("#progress-panel");
+    panel.textContent = records.length ? `${label} · 当前演示已提交 ${records.length} 条替换。` : `${label} · 暂无替换提交。`;
+    panel.hidden = false;
+  }
+
+  $("#media-tabs").innerHTML = videoTabs.map((label, index) => `<button type="button" class="tab" data-tab="${index}" aria-pressed="false">${label}</button>`).join("");
+  $("#media-tabs").addEventListener("click", event => {
+    const tab = event.target.closest("[data-tab]");
+    if (tab) setTab(Number(tab.dataset.tab));
+  });
+  $("#video-filter").addEventListener("submit", event => {
+    event.preventDefault();
+    renderEpisodeTable();
+  });
+  $("#video-filter").addEventListener("reset", () => queueMicrotask(renderEpisodeTable));
+  $("#episode-list").addEventListener("click", event => {
+    const opener = event.target.closest("[data-edit]");
+    if (opener) openSingle(Number(opener.dataset.edit), opener);
+    const view = event.target.closest("[data-video-preview]");
+    if (view) {
+      const panel = $("#progress-panel");
+      const {filename} = episodes.find(episode => episode.number === Number(view.dataset.videoPreview));
+      panel.textContent = `当前视频 · ${filename}（演示文件名）`;
+      panel.hidden = false;
+    }
+  });
+  $("#video-toolbar").addEventListener("click", event => {
+    const progress = event.target.closest("[data-view-progress]");
+    if (progress) showProgress(progress.dataset.viewProgress);
+  });
+  $("#open-batch").addEventListener("click", openBatch);
+  $("#batch-back").addEventListener("click", leaveBatch);
+  $("#batch-use-sample").addEventListener("click", loadSampleFiles);
+  batchDialog.addEventListener("cancel", event => {
+    if (event.defaultPrevented || batchForm.hidden) return;
+    event.preventDefault();
+    leaveBatch();
+  });
+  const mediaOpener = $("#open-media");
+  mediaOpener.addEventListener("click", () => {
+    leaveBatch();
+    setTab(0);
+    displayDialog(batchDialog, mediaOpener);
+  });
+  renderEpisodeTable();
+  mediaOpener.click();
+  if (location.hash === "#single") $("#edit-1").click();
+  if (location.hash === "#batch") $("#open-batch").click();
+})();
+</script>
+</body>
+</html>
