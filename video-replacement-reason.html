@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>视频替换增加替换原因 · 内容中台 Demo</title>
 <style>
-/* 内容中台 UI tokens · V1.4 · 2026-12-17
-   沿用 V1.3 色板与组件；V1.4 将顶部筛选设为默认布局。
-   不含未落地的警告/失败/加载建议。 */
+/* 内容中台 UI tokens · V1.6 · 2026-12-17
+   共用语义颜色与组件参数。 */
 :root {
 
   /* 颜色 · 已实现 */
@@ -30,6 +29,9 @@
   --ui-primary-dark-surface-hover: rgba(13, 163, 160, .20);
   --ui-shadow-soft-color: rgba(41, 52, 70, .03);
   --ui-shadow-float-color: rgba(41, 52, 70, .12);
+  --ui-table-fixed-shadow-width: 12px;
+  --ui-table-fixed-shadow-right: linear-gradient(to right, transparent, var(--ui-shadow-float-color));
+  --ui-table-fixed-shadow-left: linear-gradient(to left, transparent, var(--ui-shadow-float-color));
   --ui-shadow-modal-color: rgba(41, 52, 70, .20);
   --ui-overlay-color: rgba(41, 52, 70, .27);
   --ui-on-dark-soft: rgba(255, 255, 255, .08);
@@ -759,32 +761,99 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   .media-action-dialog.compact { width: min(550px, calc(100vw - 24px)); }
 }
 @supports (appearance: base-select) {
-  :is(#media-dialog, #media-action-dialog) select.control,
-  :is(#media-dialog, #media-action-dialog) select.control::picker(select) { appearance: base-select; }
-  :is(#media-dialog, #media-action-dialog) select.control {
+  :is(#media-dialog, #media-action-dialog, .compose-workspace) select.control,
+  :is(#media-dialog, #media-action-dialog, .compose-workspace) select.control::picker(select) { appearance: base-select; }
+  :is(#media-dialog, #media-action-dialog, .compose-workspace) select.control {
     display: inline-flex; align-items: center; justify-content: space-between; gap: 6px;
   }
   .media-pagination select.control { min-width: 91px; padding: 0 8px; }
-  :is(#media-dialog, #media-action-dialog) .select-wrap select.control::picker-icon { display: none; }
-  :is(#media-dialog, #media-action-dialog) select.control:open {
+  :is(#media-dialog, #media-action-dialog, .compose-workspace) .select-wrap select.control::picker-icon { display: none; }
+  :is(#media-dialog, #media-action-dialog, .compose-workspace) select.control:open {
     border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-color);
   }
-  :is(#media-dialog, #media-action-dialog) select.control::picker(select) {
+  :is(#media-dialog, #media-action-dialog, .compose-workspace) select.control::picker(select) {
     margin-block: var(--ui-popover-gap); max-height: var(--ui-select-list-max-height);
     overflow: auto; padding: 5px; background: var(--ui-surface); border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius-popover); box-shadow: var(--ui-shadow-popover);
   }
-  :is(#media-dialog, #media-action-dialog) select.control option {
+  :is(#media-dialog, #media-action-dialog, .compose-workspace) select.control option {
     display: flex; gap: 6px; min-height: var(--ui-select-option-height); padding: 7px 10px;
     border-radius: var(--ui-radius-control); font: 12px/20px var(--ui-font-sans);
   }
-  :is(#media-dialog, #media-action-dialog) select.control option::checkmark { order: 2; margin-left: auto; }
-  :is(#media-dialog, #media-action-dialog) select.control option:checked {
+  :is(#media-dialog, #media-action-dialog, .compose-workspace) select.control option::checkmark { order: 2; margin-left: auto; }
+  :is(#media-dialog, #media-action-dialog, .compose-workspace) select.control option:checked {
     background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 550;
   }
-  :is(#media-dialog, #media-action-dialog) select.control option:is(:hover, :focus-visible) {
+  :is(#media-dialog, #media-action-dialog, .compose-workspace) select.control option:is(:hover, :focus-visible) {
     background: var(--ui-primary-soft); color: var(--ui-primary-hover);
   }
+}
+</style>
+<style id="subtitle-compose-styles">
+.nav-item[data-demo-page] {
+  width: 100%; border: 0; text-align: left; background: transparent;
+  color: var(--ui-text-muted); font-weight: 400; white-space: nowrap;
+}
+.nav-item[data-demo-page]::before { visibility: hidden; }
+.nav-item[data-demo-page][aria-current="page"] {
+  background: var(--ui-focus-color); color: var(--ui-surface); font-weight: 550;
+}
+.nav-item[data-demo-page][aria-current="page"]::before { visibility: visible; }
+.nav-item[data-demo-page]:hover { background: var(--ui-on-dark-soft); color: var(--ui-surface); }
+.nav-item[data-demo-page][aria-current="page"]:hover { background: var(--ui-primary-dark-surface-hover); }
+.demo-route-tabs { display: none; min-width: 0; gap: 6px; align-items: center; }
+.demo-route-tabs .workspace-tab:not([aria-current]) { color: var(--ui-text-secondary); background: var(--ui-surface); }
+.compose-workspace { display: grid; gap: var(--ui-filter-card-gap); }
+.compose-workspace .workhead { margin: 0; }
+.compose-workspace .media-filter-content { max-height: none; }
+.compose-workspace .toolbar { justify-content: flex-start; }
+.compose-workspace .toolbar-actions { width: 100%; }
+.compose-workspace [data-compose-tool="columns"] { margin-left: auto; }
+.compose-date-field {
+  grid-column: span 2; display: grid; gap: var(--ui-filter-field-gap); min-width: 0;
+  font-size: var(--ui-font-size-auxiliary); line-height: 18px; font-weight: 500;
+}
+.compose-date-range { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+.compose-date-range .control { width: 100%; min-width: 0; }
+.compose-result-feedback { margin: 0 16px 12px; }
+.compose-list-scroll { max-height: min(56dvh, 560px); }
+.compose-table { --media-table-width: 1264px; }
+.compose-table .row-actions { align-items: center; }
+.compose-table :is(th, td).compose-actions-cell { border-left: 1px solid var(--ui-border); box-shadow: none; }
+.compose-table .compose-actions-cell::before {
+  content: ""; position: absolute; top: -1px; bottom: -1px; right: 100%;
+  width: var(--ui-table-fixed-shadow-width); background: var(--ui-table-fixed-shadow-right); pointer-events: none;
+}
+.compose-table tr:hover td.compose-actions-cell { background: var(--ui-primary-soft); }
+.sync-flow { display: grid; gap: 14px; }
+.sync-flow .inline-demo { margin: 0; }
+.sync-flow-section {
+  display: grid; gap: 12px; padding: 14px 16px;
+  border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card-form);
+}
+.sync-flow-section h3 {
+  font-size: var(--ui-font-size-section); line-height: var(--ui-line-height-section);
+  color: var(--ui-text-primary); font-weight: 600;
+}
+.sync-flow-section .form-grid { row-gap: 12px; }
+.sync-episode-heading, .sync-episode-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.sync-episode-heading { justify-content: space-between; }
+.sync-episode-actions .button { min-height: var(--ui-toolbar-button-height); }
+.sync-episode-count { color: var(--ui-text-secondary); font-size: var(--ui-font-size-compact); }
+.sync-episode-options { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.sync-episode-options .choice { justify-content: flex-start; }
+.sync-episode-options .choice:focus-within { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+#subtitle-sync-reason { height: 64px; }
+@media (max-width: 680px) {
+  .desktop-workspace-tab, .side .nav-item[data-demo-page] { display: none; }
+  .demo-route-tabs { display: inline-flex; overflow-x: auto; }
+}
+@media (max-width: 520px) {
+  .compose-date-range { grid-template-columns: minmax(0, 1fr); }
+  .compose-date-range .date-separator { display: none; }
+  .compose-workspace .media-filter-foot { gap: 6px; }
+  .compose-workspace [data-compose-tool="columns"] { margin-left: 0; }
+  .sync-flow-section { padding: 12px; }
 }
 </style>
 </head>
@@ -817,18 +886,23 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
         <span>短剧管理</span>
         <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
       </div>
-      <div class="nav-item" aria-current="page">原始片库</div>
+      <button class="nav-item" type="button" data-demo-page="library" aria-current="page">原始片库</button>
+      <button class="nav-item" type="button" data-demo-page="compose">字幕合成</button>
     </nav>
   </aside>
   <div>
     <header class="topbar">
-      <span class="workspace-tab"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>原始片库</span>
+      <span class="workspace-tab desktop-workspace-tab"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span id="demo-workspace-title">原始片库</span></span>
+      <nav class="demo-route-tabs" aria-label="模块导航">
+        <button class="workspace-tab" type="button" data-demo-page="library" aria-current="page">原始片库</button>
+        <button class="workspace-tab" type="button" data-demo-page="compose">字幕合成</button>
+      </nav>
       <span class="top-user"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>演示用户</span>
     </header>
     <aside class="demo-bar" aria-label="演示说明">
-      <span><strong>交互 Demo</strong> · 使用模拟剧目和文件，上传和保存仅在当前页面会话生效。</span>
+      <span><strong>交互 Demo</strong> · 使用模拟剧目和文件，操作仅在当前页面会话生效。</span>
     </aside>
-    <main class="workspace">
+    <main class="workspace" id="demo-library-page">
       <header class="workhead">
         <h1>原始片库</h1>
       </header>
@@ -840,6 +914,45 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
           </table>
         </div>
         <div class="page-foot"><span>共 1 条</span><span class="page-index" aria-current="page">1</span></div>
+      </section>
+    </main>
+    <main class="workspace compose-workspace" id="demo-compose-page" hidden>
+      <header class="workhead"><h1>字幕合成</h1></header>
+      <form class="card media-filter" id="compose-filter" novalidate>
+        <div class="media-filter-head">
+          <div class="media-filter-heading">
+            <svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg>筛选条件
+            <span class="media-filter-count" id="compose-filter-count" hidden></span>
+          </div>
+          <div class="media-filter-tools">
+            <button class="button media-filter-toggle" id="compose-filter-toggle" aria-expanded="true" aria-controls="compose-filter-content" type="button">
+              <span>收起</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="media-filter-content" id="compose-filter-content">
+          <div class="media-filter-fields" id="compose-filter-fields"></div>
+          <div class="media-filter-foot">
+            <button type="submit" class="button primary">搜索</button>
+            <button type="reset" class="button">清空搜索</button>
+          </div>
+        </div>
+      </form>
+      <section class="card media-results" aria-label="字幕合成任务">
+        <div class="toolbar">
+          <div class="toolbar-actions">
+            <button class="button primary" type="button" data-compose-tool="new" title="本 Demo 演示同步流程" disabled><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg>新增任务</button>
+            <button class="button" type="button" data-compose-tool="export" title="本 Demo 演示同步流程" disabled>导出</button>
+            <button class="button" type="button" data-compose-tool="downloads" title="本 Demo 演示同步流程" disabled>下载进度查询</button>
+            <button class="button" type="button" data-compose-tool="font" title="本 Demo 演示同步流程" disabled>字体配置</button>
+            <button class="button" type="button" data-compose-tool="columns"><svg class="icon" aria-hidden="true"><use href="#i-columns"/></svg>列设置</button>
+          </div>
+        </div>
+        <p class="feedback success compose-result-feedback" id="compose-feedback" role="status" hidden></p>
+        <div class="table-scroll compose-list-scroll" tabindex="0" role="region" aria-label="字幕合成任务列表">
+          <table class="episode-table compose-table"><colgroup id="compose-table-cols"></colgroup><thead id="compose-table-head"></thead><tbody id="compose-table-rows"></tbody></table>
+        </div>
+        <div class="page-foot"><span id="compose-list-count" role="status"></span><span class="page-index" aria-current="page">1</span></div>
       </section>
     </main>
   </div>
@@ -1036,7 +1149,9 @@ ${escapeHTML(value)}</textarea>
       if (dialog.dataset.loading) event.preventDefault();
     });
     dialog.addEventListener("close", () => {
-      const target = dialog.opener?.isConnected ? dialog.opener : document.getElementById(dialog.opener?.id) || $('#media-tabs [aria-selected="true"]');
+      const target = dialog.opener?.isConnected ? dialog.opener : document.getElementById(dialog.opener?.id)
+        || $('#demo-compose-page:not([hidden]) #compose-filter button[type="submit"]')
+        || $('#media-tabs [aria-selected="true"]');
       target?.focus({preventScroll: true});
     });
     dialog.addEventListener("focusin", event => {
@@ -1083,7 +1198,7 @@ ${escapeHTML(value)}</textarea>
     toastTimeout = setTimeout(() => { toast.hidden = true; }, 3500);
   }
 
-  async function submitDemo(dialog, button, update, successMessage, {keepOpen = false} = {}) {
+  async function submitDemo(dialog, button, update, successMessage, {keepOpen = false, busyLabel = "处理中…"} = {}) {
     dialog.dataset.loading = "1";
     const simulation = $("[data-demo-failure]", dialog);
     const feedback = $(".dialog-message", button.closest("form"));
@@ -1095,7 +1210,7 @@ ${escapeHTML(value)}</textarea>
     for (const control of controls) control.disabled = true;
     button.style.minWidth = `${width}px`;
     button.setAttribute("aria-busy", "true");
-    button.innerHTML = '<span class="spinner" aria-hidden="true"></span>处理中…';
+    button.innerHTML = `<span class="spinner" aria-hidden="true"></span>${escapeHTML(busyLabel)}`;
     await new Promise(resolve => setTimeout(resolve, 440));
     delete dialog.dataset.loading;
     button.style.minWidth = "";
@@ -1517,7 +1632,7 @@ ${escapeHTML(value)}</textarea>
       if (opener) openMedia(opener, opener.dataset.showName);
     });
     const opener = $("[data-open-media], #open-media");
-    if (!opener) return;
+    if (!opener || location.hash === "#sync") return;
     openMedia(opener, opener.dataset.showName);
     if (location.hash === "#single") $("#edit-1")?.click();
     if (location.hash === "#batch") $("#open-batch")?.click();
@@ -2785,7 +2900,367 @@ ${escapeHTML(value)}</textarea>
     }, submittedMessage, {keepOpen: true});
   });
 
+  const composeStages = ["待发起", "处理中", "成功"];
+  const composeMethods = ["打码合成", "直接合成"];
+  const composeSyncStates = ["未同步", "已同步"];
+  const composePeople = ["演示用户甲", "演示用户乙"];
+  const composeEpisodes = ["01:56", "02:08", "01:49", "02:17", "02:04"].map((duration, index) => ({
+    number: index + 1, name: `第${index + 1}集`, duration, status: "成功", updated: "2026-11-18T10:28"
+  }));
+  const composeTasks = [
+    {
+      key: "clouds", title: "云端旧约", source: "原始片库", id: "4200900110", language: "英语",
+      method: "直接合成", status: "成功", sync: "未同步", creator: "演示用户甲",
+      created: "2026-11-18T09:20", updated: "2026-11-18T10:28", episodes: composeEpisodes
+    },
+    {
+      key: "harbor", title: "微光港湾", source: "原始片库", id: "4200900111", language: "西班牙语",
+      method: "打码合成", status: "待发起", sync: "未同步", creator: "演示用户乙",
+      created: "2026-11-17T13:15", updated: "2026-11-17T13:15", episodes: []
+    }
+  ];
+  const subtitleSyncTargets = [
+    {id: "4200900210", name: "云端旧约（演示发布版）", alias: "A Promise in the Clouds", language: "英语"},
+    {id: "4200900211", name: "云端旧约（演示校对版）", alias: "Cloudbound Promise", language: "英语"},
+    {id: "4200900212", name: "云端旧约（演示空集版）", alias: "Cloudbound Draft", language: "英语", empty: true}
+  ].map(target => ({
+    ...target,
+    chapters: new Map(target.empty ? [] : composeEpisodes.map(({number}) => [
+      number, {filename: `video-${String(number).padStart(2, "0")}.mp4`}
+    ]))
+  }));
+  const composeColumns = [
+    ["title", "原剧名称", 132, "left"], ["source", "原剧来源", 94],
+    ["id", "短剧ID", 116, "mono"], ["language", "合成语言", 92],
+    ["method", "合成方式", 108], ["status", "合成状态", 100], ["sync", "同步状态", 100],
+    ["creator", "创建人", 96], ["created", "创建时间", 142], ["updated", "更新时间", 142],
+    ["actions", "操作", 224, "left compose-actions-cell"]
+  ];
+  const composeFilters = [
+    ["title", "原剧名称"], ["id", "短剧ID"], ["creator", "创建人", composePeople],
+    ["language", "合成语言", ["英语", "西班牙语"]], ["status", "合成状态", composeStages],
+    ["method", "合成方式", composeMethods], ["sync", "同步状态", composeSyncStates]
+  ];
+  let composeFilterValues = {};
+  let composeHiddenColumns = new Set();
+  let composeSyncSequence = 0;
+
+  function showDemoPage(page) {
+    const composing = page === "compose";
+    $("#demo-library-page").hidden = composing;
+    $("#demo-compose-page").hidden = !composing;
+    $("#demo-workspace-title").textContent = composing ? "字幕合成" : "原始片库";
+    for (const button of $$("[data-demo-page]")) {
+      if (button.dataset.demoPage === page) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+  }
+
+  function composeDisplayTime(value) {
+    return value.replace("T", " ");
+  }
+
+  function composeRowMatches(row) {
+    const {from, to, ...criteria} = composeFilterValues;
+    if (from && row.updated < from || to && row.updated > to) return false;
+    return Object.entries(criteria).every(([key, value]) =>
+      !value || (["title", "id"].includes(key) ? row[key].includes(value) : row[key] === value)
+    );
+  }
+
+  function composeRowActions(row) {
+    const demoOnly = label => `<button class="link-button" type="button" title="本 Demo 演示同步流程" disabled>${label}</button>`;
+    if (row.status !== "成功") return ["发起合成", "一站式合成", "删除"].map(demoOnly).join("");
+    return `<button class="link-button" type="button" data-compose-action="details" data-compose-key="${row.key}">详情</button>
+      <button class="link-button" type="button" data-compose-action="sync" data-compose-key="${row.key}" id="subtitle-sync-${row.key}">同步</button>
+      ${demoOnly("合成结果下载")}${demoOnly("删除")}`;
+  }
+
+  function composeCell(row, key) {
+    if (key === "actions") return `<div class="row-actions">${composeRowActions(row)}</div>`;
+    if (key === "status") return statusLabel(row.status, row.status !== "成功");
+    if (key === "sync") return statusLabel(row.sync, row.sync !== "已同步");
+    return escapeHTML(key === "created" || key === "updated" ? composeDisplayTime(row[key]) : row[key]);
+  }
+
+  function renderComposeRows() {
+    const columns = composeColumns.filter(([key]) => !composeHiddenColumns.has(key));
+    const rows = composeTasks.filter(composeRowMatches);
+    $("#compose-table-cols").innerHTML = columns.map(([, , width]) => `<col style="width:${width}px">`).join("");
+    $(".compose-table").style.setProperty("--media-table-width", `${columns.reduce((sum, [, , width]) => sum + width, 0)}px`);
+    $("#compose-table-head").innerHTML = `<tr>${columns.map(([, label, , classes = ""]) =>
+      `<th scope="col" class="${classes}">${label}</th>`).join("")}</tr>`;
+    $("#compose-table-rows").innerHTML = rows.length ? rows.map(row => `<tr>${columns.map(([key, , , classes = ""]) =>
+      `<td class="${classes}${key === "title" ? " episode-name" : ""}">${composeCell(row, key)}</td>`).join("")}</tr>`).join("") :
+      `<tr><td class="media-empty" colspan="${columns.length}"><div class="batch-empty">没有符合条件的合成任务</div></td></tr>`;
+    $("#compose-list-count").textContent = `共 ${rows.length} 条`;
+    const count = Object.values(composeFilterValues).filter(Boolean).length;
+    $("#compose-filter-count").textContent = count;
+    $("#compose-filter-count").hidden = !count;
+  }
+
+  function drawComposeFilters() {
+    $("#compose-filter-fields").innerHTML = composeFilters.map(([key, label, options]) => {
+      const id = `compose-filter-${key}`;
+      const input = options ? selectField(id, [["", "全部"], ...options.map(option => [option, option])]) :
+        textInput(id, "", {placeholder: `请输入${label}`});
+      return `<label for="${id}">${label}${input}</label>`;
+    }).join("") + `<div class="compose-date-field" role="group" aria-label="更新时间">
+      <span>更新时间</span>
+      <div class="compose-date-range">
+        <input class="control" id="compose-filter-from" type="datetime-local" aria-label="更新开始时间">
+        <span class="date-separator" aria-hidden="true">至</span>
+        <input class="control" id="compose-filter-to" type="datetime-local" aria-label="更新结束时间" aria-describedby="compose-filter-to-error">
+      </div>
+      <p class="error" id="compose-filter-to-error" aria-live="polite"></p>
+    </div>`;
+  }
+
+  function submitComposeFilters(event) {
+    event.preventDefault();
+    const from = $("#compose-filter-from").value;
+    const end = $("#compose-filter-to");
+    const to = end.value;
+    if (!errorFor(end, from && to && from > to ? "结束时间不得早于开始时间" : "")) {
+      end.focus();
+      return;
+    }
+    composeFilterValues = Object.fromEntries(composeFilters.map(([key]) => [key, $(`#compose-filter-${key}`).value.trim()]));
+    Object.assign(composeFilterValues, {from, to});
+    renderComposeRows();
+  }
+
+  function showComposeDetails(row, opener) {
+    showMediaAction(opener, {
+      title: "合成任务详情", compact: false,
+      body: `<div class="table-scroll" role="region" tabindex="0" aria-label="合成剧集详情">
+        <table><thead><tr>${["序号", "名称", "时长", "合成状态", "错误原因", "更新时间", "操作"].map(label =>
+          `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>
+          ${row.episodes.map(episode => `<tr><td>${episode.number}</td><td>${episode.name}</td>
+            <td>${episode.duration}</td><td>${statusLabel(episode.status)}</td><td>—</td>
+            <td>${composeDisplayTime(episode.updated)}</td>
+            <td><div class="row-actions">
+              <button class="link-button" type="button" title="本 Demo 演示同步流程" disabled>查看</button>
+              <button class="link-button" type="button" title="本 Demo 演示同步流程" disabled>编辑</button>
+            </div></td></tr>`).join("")}
+        </tbody></table>
+      </div>`
+    });
+  }
+
+  function showComposeColumns(opener) {
+    showMediaAction(opener, {
+      title: "列设置", label: "应用",
+      body: `<div class="media-column-choices">${composeColumns.filter(([key]) => key !== "actions").map(([key, label]) =>
+        `<label class="choice"><input type="checkbox" name="compose-column" value="${key}" ${composeHiddenColumns.has(key) ? "" : "checked"}>${label}</label>`).join("")}</div>
+        <p class="error" id="compose-column-error" role="status"></p>`,
+      onSubmit(formData) {
+        const chosen = new Set(formData.getAll("compose-column"));
+        if (!chosen.size) {
+          $("#compose-column-error").textContent = "请至少保留一个字段";
+          $('[name="compose-column"]').focus();
+          return false;
+        }
+        composeHiddenColumns = new Set(composeColumns.slice(0, -1).map(([key]) => key).filter(key => !chosen.has(key)));
+        renderComposeRows();
+      }
+    });
+  }
+
+  function installComposeWorkspace() {
+    drawComposeFilters();
+    renderComposeRows();
+    const filters = $("#compose-filter");
+    filters.addEventListener("submit", submitComposeFilters);
+    filters.addEventListener("reset", () => {
+      composeFilterValues = {};
+      errorFor($("#compose-filter-to"), "");
+      renderComposeRows();
+    });
+    filters.addEventListener("input", event => {
+      if (event.target.matches(".compose-date-range .control")) errorFor($("#compose-filter-to"), "");
+    });
+    $("#compose-filter-toggle").addEventListener("click", event => {
+      const content = $("#compose-filter-content");
+      content.hidden = !content.hidden;
+      event.currentTarget.setAttribute("aria-expanded", String(!content.hidden));
+      $("span", event.currentTarget).textContent = content.hidden ? "展开" : "收起";
+    });
+    $("#demo-compose-page").addEventListener("click", event => {
+      const rowAction = event.target.closest("[data-compose-action]");
+      if (rowAction) {
+        const row = composeTasks.find(task => task.key === rowAction.dataset.composeKey);
+        if (rowAction.dataset.composeAction === "details") showComposeDetails(row, rowAction);
+        if (rowAction.dataset.composeAction === "sync") openSubtitleSync(row, rowAction);
+      }
+      const tool = event.target.closest('[data-compose-tool="columns"]');
+      if (tool) showComposeColumns(tool);
+    });
+    for (const button of $$("[data-demo-page]")) {
+      button.addEventListener("click", () => {
+        const page = button.dataset.demoPage;
+        showDemoPage(page);
+        const url = new URL(location.href);
+        url.hash = page === "compose" ? "sync" : "";
+        history.replaceState(null, "", url);
+      });
+    }
+    if (location.hash === "#sync") showDemoPage("compose");
+  }
+
+  function openSubtitleSync(row, opener) {
+    const sample = subtitleSyncTargets[0];
+    const sourceInfo = [
+      ["title", "剧名称"], ["language", "语言"], ["method", "合成方式"], ["status", "合成状态"]
+    ].map(([key, label]) => {
+      const id = `subtitle-sync-source-${key}`;
+      return field(id, label, textInput(id, row[key], {readonly: true}));
+    }).join("");
+    const targetID = "subtitle-sync-target-id";
+    const targetField = field(targetID, "需同步的短剧ID",
+      `${textInput(targetID, "", {placeholder: "输入原始书库的短剧ID"})}
+      <p class="error" id="${targetID}-error" aria-live="polite"></p>`, {required: true, wide: true});
+    const reasonID = "subtitle-sync-reason";
+    let target = null;
+
+    showMediaAction(opener, {
+      title: "同步内容中台", label: "立即同步", compact: false,
+      body: `<div class="sync-flow">
+        <div class="inline-demo">
+          <span><strong>演示辅助</strong> · 目标短剧ID ${sample.id}</span>
+          <div class="demo-actions">
+            <label><input type="checkbox" data-demo-failure>模拟下次同步失败</label>
+            <button class="button" type="button" id="subtitle-sync-use-target">填入演示短剧ID</button>
+          </div>
+        </div>
+        <section class="sync-flow-section" aria-labelledby="subtitle-sync-source-heading">
+          <h3 id="subtitle-sync-source-heading">合成任务</h3>
+          <div class="form-grid">${sourceInfo}</div>
+        </section>
+        <section class="sync-flow-section" aria-labelledby="subtitle-sync-target-title">
+          <h3 id="subtitle-sync-target-title">同步目标</h3>
+          <div class="form-grid">${targetField}</div>
+          <div class="form-grid" id="subtitle-sync-target-preview" hidden></div>
+        </section>
+        <section class="sync-flow-section" id="subtitle-sync-selection" aria-labelledby="subtitle-sync-episode-title" hidden>
+          <div class="sync-episode-heading">
+            <h3 id="subtitle-sync-episode-title"><span class="required" aria-hidden="true">*</span>同步集数</h3>
+            <div class="sync-episode-actions">
+              <span class="sync-episode-count" id="subtitle-sync-count" role="status"></span>
+              <button class="button" type="button" id="subtitle-sync-select-all">全选</button>
+              <button class="button" type="button" id="subtitle-sync-clear">清空</button>
+            </div>
+          </div>
+          <div class="sync-episode-options" id="subtitle-sync-options" role="group" aria-labelledby="subtitle-sync-episode-title"></div>
+        </section>
+        <section class="sync-flow-section" aria-labelledby="subtitle-sync-reason-title">
+          <h3 id="subtitle-sync-reason-title"><label for="${reasonID}">替换原因</label></h3>
+          ${reasonEditor(reasonID)}
+        </section>
+      </div>`,
+      onSubmit() {
+        if (!target || mediaActionDialog.dataset.loading) return false;
+        const selected = $$("[data-sync-episode]:checked").map(input => Number(input.value));
+        if (!selected.length) return false;
+        const reason = document.getElementById(reasonID);
+        if (!validateReason(reason)) {
+          reason.focus();
+          return false;
+        }
+        const destination = target;
+        const cause = reason.value.trim();
+        const message = `已同步 ${selected.length} 集到「${destination.name}」`;
+        submitDemo(mediaActionDialog, $("#subtitle-sync-save"), () => {
+          const time = new Date(Date.UTC(2026, 10, 18, 11, ++composeSyncSequence)).toISOString().slice(0, 16);
+          const updated = composeDisplayTime(time);
+          for (const chapter of selected) {
+            const video = destination.chapters.get(chapter);
+            const filename = `compose-${row.key}-${String(chapter).padStart(2, "0")}.mp4`;
+            if (video.filename) replacements.push({
+              kind: "subtitle-sync", chapter, dramaId: destination.id,
+              oldFile: video.filename, newFile: filename, reason: cause, created: updated
+            });
+            Object.assign(video, {filename, updated});
+          }
+          row.sync = "已同步";
+          row.updated = time;
+          renderComposeRows();
+          const feedback = $("#compose-feedback");
+          const names = selected.map(number => `第${number}集`);
+          feedback.textContent = `${message}（${names.join("、")}）。`;
+          feedback.hidden = false;
+        }, message, {busyLabel: "同步中…"});
+        return false;
+      }
+    });
+
+    const foot = $("#media-action-foot");
+    foot.insertAdjacentHTML("afterbegin", '<p id="subtitle-sync-feedback" class="dialog-message" role="status" hidden></p>');
+    const save = $('button[type="submit"]', foot);
+    save.id = "subtitle-sync-save";
+    save.disabled = true;
+    const input = document.getElementById(targetID);
+    input.inputMode = "numeric";
+    input.setAttribute("aria-required", "true");
+    input.setAttribute("aria-describedby", `${targetID}-error`);
+    const preview = $("#subtitle-sync-target-preview");
+    const selection = $("#subtitle-sync-selection");
+    const options = $("#subtitle-sync-options");
+    const pickAll = $("#subtitle-sync-select-all");
+    const clear = $("#subtitle-sync-clear");
+
+    function updateSelected() {
+      const boxes = $$("[data-sync-episode]", options);
+      const count = boxes.filter(box => box.checked).length;
+      $("#subtitle-sync-count").textContent = `已选择 ${count} 集`;
+      pickAll.disabled = !boxes.length || count === boxes.length;
+      clear.disabled = count === 0;
+      save.disabled = count === 0;
+    }
+
+    function updateTarget() {
+      errorFor(input, "");
+      const match = subtitleSyncTargets.find(item => item.id === input.value.trim()) || null;
+      if (match === target) return;
+      target = match;
+      preview.hidden = !target;
+      selection.hidden = !target;
+      preview.innerHTML = target ? [["name", "短剧名称"], ["alias", "短剧别名"], ["language", "语种"]].map(([key, label]) => {
+        const id = `subtitle-sync-target-${key}`;
+        return field(id, label, textInput(id, target[key], {readonly: true}));
+      }).join("") : "";
+      const eligible = target ? row.episodes.filter(episode =>
+        episode.status === "成功" && target.chapters.has(episode.number)) : [];
+      options.innerHTML = eligible.length ? eligible.map(episode =>
+        `<label class="choice"><input type="checkbox" data-sync-episode value="${episode.number}">${escapeHTML(episode.name)}</label>`
+      ).join("") : '<p class="hint">该目标暂无可同步集数。</p>';
+      updateSelected();
+    }
+
+    function setAll(checked) {
+      for (const box of $$("[data-sync-episode]", options)) box.checked = checked;
+      updateSelected();
+      (checked ? clear : pickAll).focus();
+    }
+
+    input.addEventListener("input", updateTarget);
+    input.addEventListener("blur", () => {
+      const id = input.value.trim();
+      if (id && !target) errorFor(input, /^\d+$/.test(id) ? "未找到对应短剧，请核对短剧ID" : "请输入数字短剧ID");
+    });
+    options.addEventListener("change", updateSelected);
+    pickAll.addEventListener("click", () => setAll(true));
+    clear.addEventListener("click", () => setAll(false));
+    $("#subtitle-sync-use-target").addEventListener("click", () => {
+      input.value = sample.id;
+      updateTarget();
+      input.focus();
+    });
+    input.focus();
+  }
+
   installMediaWorkspace();
+  installComposeWorkspace();
   $("#batch-back").addEventListener("click", leaveBatch);
   $("#batch-use-sample").addEventListener("click", loadSampleFiles);
   batchDialog.addEventListener("close", cancelBatchUpload);
