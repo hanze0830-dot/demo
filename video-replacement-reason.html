@@ -526,13 +526,14 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 }
 #batch-fields .batch-source-value { min-width: 0; }
 #batch-fields .batch-source-buttons { display: flex; align-items: center; gap: 8px; }
-#batch-fields .batch-source-buttons :is(.button, .icon-button) { height: var(--ui-form-control-height); }
-#load-batch-files { min-width: 96px; }
+#batch-fields .batch-source-controls :is(.button, .icon-button) { height: var(--ui-form-control-height); }
+#batch-file-choose, #load-batch-files { min-width: 96px; }
 #batch-upload-abort { width: var(--ui-form-control-height); border: 1px solid var(--ui-border); }
-#batch-fields .batch-local { height: var(--ui-form-control-height); padding: 0 8px; flex-wrap: nowrap; }
-#batch-fields .batch-local .button { flex: 0 0 auto; }
+#batch-fields .batch-local { display: flex; align-items: center; gap: 8px; }
+#batch-fields .batch-local .button { flex: none; }
 #batch-fields .batch-local .upload-file {
-  flex: 1; max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ui-text-secondary);
 }
 @supports (appearance: base-select) {
   #batch-fields select.control, #batch-fields select.control::picker(select) { appearance: base-select; }
@@ -567,7 +568,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   #batch-form { --batch-card-padding: 14px; }
   #batch-fields .upload-settings { padding-block: 14px; }
   #batch-fields .upload-settings .field-label { min-height: 0; }
-  #batch-fields #load-batch-files { min-width: 76px; }
+  #batch-fields :is(#batch-file-choose, #load-batch-files) { min-width: 76px; }
   .batch-table-editable .batch-file-column { width: 132px; }
 }
 .batch-table .center-text { color: var(--ui-text-muted); font-size: 12px; }
@@ -2251,7 +2252,7 @@ ${escapeHTML(value)}</textarea>
     const addressField = field("batch-address", "视频地址", `<div class="inline-controls batch-source-controls">
         <div class="batch-source-value">
           ${textInput("batch-address", "", {placeholder: batchAddressHint()})}
-          <div class="upload-box batch-local" id="batch-local" hidden>
+          <div class="batch-local" id="batch-local" hidden>
             <input id="localZipFile" type="file" accept=".zip" hidden>
             <button class="button" id="batch-file-choose" type="button" data-file-picker="localZipFile" aria-describedby="batch-file-choose-error">选择文件</button>
             <span class="upload-file" id="batch-local-summary" role="status">未选择文件</span>
