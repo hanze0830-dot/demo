@@ -1,0 +1,14 @@
+{
+  "version": "V1.6",
+  "updated": "2026-12-17",
+  "url": "https://zephyr-demo.pages.dev/drama-package-copyright-assets/ui/ui-spec",
+  "snapshot": "https://zephyr-demo.pages.dev/content-platform-ui/v1.6/ui-spec",
+  "sha256": {
+    "ui-spec.html": "ec725a791b4bc461abf44d4e4240d841a4e59d3aae00464739a7ac3b3bb04efd",
+    "ui-style-explorer.html": "c87b9389a13c1b63c1232c1724426f0345be776dabec85660e312408f6b6eae6",
+    "ui-tokens.css": "4ddbb5a5b3c2a4c6026a2214c2d3ed333bc11c7c07ffb4b2645dbc1f1d7d1a95",
+    "ui-components.css": "fe91ec745e9680e302905987753acbeab60662cd63d1115f91a8f616531e63b8",
+    "ui-components.js": "76520e12281c72b779a05e3d423fd75118d6fcb1f9e57a0adf53a959c8a80956",
+    "内容中台UI设计规范.md": "9be069e8664269aa8f0f4bab70734573e85d4a628c00d5586dd7927a3c93e4d7"
+  }
+}
