@@ -6,9 +6,8 @@
 <meta name="color-scheme" content="light">
 <title>CP配置 · 授权期限与操作记录</title>
 <style id="content-platform-ui-tokens">
-/* 内容中台 UI tokens · V1.3 · 2026-12-10
-   沿用统一语义色与列宽；V1.3 补齐搜索、日期、组合输入、弹窗及反馈参数。
-   不含未落地的警告/失败/加载建议。 */
+/* 内容中台 UI tokens · V1.6 · 2026-12-17
+   共用语义颜色与组件参数；规则见内容中台UI设计规范.md。 */
 :root {
 
   /* 颜色 · 已实现 */
@@ -56,9 +55,7 @@
   --ui-sidebar-width: 200px;
   --ui-sidebar-width-small: 184px;
   --ui-topbar-height: 48px;
-  --ui-filter-width: 230px;
-  --ui-filter-width-small: 205px;
-  --ui-filter-width-wide: 260px;
+  --ui-filter-width: 100%;
   --ui-form-max-width: 1240px;
   --ui-form-label-width: 112px;
   --ui-form-label-width-small: 108px;
@@ -79,8 +76,6 @@
   --ui-row-action-height: 26px;
   --ui-status-height: 26px;
   --ui-grade-size: 27px;
-  --ui-filter-collapsed-width: 120px;
-  --ui-filter-collapsed-height: 34px;
 
   /* 圆角与层级 · 已实现 */
   --ui-radius-control: 5px;
@@ -106,7 +101,29 @@
   --ui-z-select-menu: 100;
   --ui-z-dialog: 110;
 
-  /* 组件尺寸与状态 · V1.3 */
+  /* 顶部筛选 · V1.4 */
+  --ui-filter-header-height: 50px;
+  --ui-filter-card-gap: 14px;
+  --ui-filter-header-padding-x: 20px;
+  --ui-filter-content-padding: 16px 20px 20px;
+  --ui-filter-grid-columns: 6;
+  --ui-filter-grid-columns-medium: 5;
+  --ui-filter-grid-columns-small: 4;
+  --ui-filter-row-gap: 12px;
+  --ui-filter-column-gap: 16px;
+  --ui-filter-field-gap: 6px;
+  --ui-filter-tools-gap: 18px;
+  --ui-filter-toggle-height: 28px;
+  --ui-filter-action-span: 2;
+  --ui-filter-content-max-height: max(124px, calc(100vh - 430px));
+  --ui-list-result-min-height: 280px;
+
+  /* 固定列分隔 · V1.5 */
+  --ui-table-fixed-shadow-width: 12px;
+  --ui-table-fixed-shadow-right: linear-gradient(to right, transparent, var(--ui-shadow-float-color));
+  --ui-table-fixed-shadow-left: linear-gradient(to left, transparent, var(--ui-shadow-float-color));
+
+  /* 组件尺寸与状态 */
   --ui-modal-form-width: 1040px;
   --ui-modal-form-max-height: 1160px;
   --ui-modal-padding: 24px;
@@ -200,6 +217,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   display: inline-flex; flex: none; align-items: center; gap: 6px; height: 29px; padding: 0 10px;
   border: 1px solid transparent; border-radius: 6px; font-size: var(--ui-font-size-compact);
 }
+.top-tab[data-workspace-view] { background: transparent; }
 .top-tab.active {
   border-color: var(--ui-border); background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 500;
 }
@@ -304,7 +322,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .results { display: flex; flex-direction: column; }
 .toolbar { min-height: var(--ui-toolbar-height); padding: 14px 16px; }
 #expand-filters {
-  width: var(--ui-filter-collapsed-width); min-height: var(--ui-filter-collapsed-height); margin-right: 18px;
+  width: 120px; min-height: var(--ui-filter-control-height); margin-right: 18px;
   border-radius: 7px; color: var(--ui-primary); background: var(--ui-primary-soft);
 }
 #expand-filters:hover { color: var(--ui-primary-hover); }
@@ -365,7 +383,7 @@ dialog {
   box-shadow: var(--ui-shadow-dialog); overflow: visible; background: var(--ui-surface); color: var(--ui-text-secondary);
 }
 dialog::backdrop { background: var(--ui-overlay-color); backdrop-filter: blur(2px); }
-#cp-form-dialog { width: var(--ui-modal-form-width); }
+#cp-form-dialog, #drama-form-dialog { width: var(--ui-modal-form-width); }
 #history-dialog { width: 860px; }
 .dialog-inner { max-height: inherit; display: flex; flex-direction: column; border-radius: inherit; }
 .dialog-header {
@@ -434,6 +452,38 @@ dialog::backdrop { background: var(--ui-overlay-color); backdrop-filter: blur(2p
 .field-error { margin-top: 5px; color: var(--ui-danger); }
 .field-error:empty { display: none; }
 .field-control[aria-invalid="true"], .select-trigger[aria-invalid="true"], .numeric-group:has([aria-invalid="true"]) { border-color: var(--ui-danger); }
+
+.drama-filter { display: block; padding: 0; }
+.drama-filter .filter-header { min-height: var(--ui-filter-header-height); padding: 0 var(--ui-filter-header-padding-x); border-bottom: 1px solid var(--ui-border); }
+.drama-filter:has(#drama-filters[hidden]) .filter-header { border-bottom: 0; }
+#toggle-drama-filters { min-height: var(--ui-filter-toggle-height); border: 0; }
+#toggle-drama-filters .icon { width: 14px; height: 14px; }
+#toggle-drama-filters[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.drama-filter .filter-fields {
+  grid-template-columns: repeat(var(--ui-filter-grid-columns), minmax(0, 1fr));
+  gap: var(--ui-filter-row-gap) var(--ui-filter-column-gap); padding: var(--ui-filter-content-padding);
+}
+.drama-filter .filter-actions { grid-column: -3 / -1; align-self: end; }
+.drama-filter .filter-actions .button { padding-inline: 16px; }
+#drama-list { gap: var(--ui-filter-card-gap); }
+#drama-list .table-scroll { min-height: 0; }
+#drama-list .data-table { min-width: 640px; }
+#drama-list .actions { min-width: 78px; width: 78px; box-shadow: -1px 0 0 var(--ui-border); }
+#drama-list .actions::before {
+  content: ""; position: absolute; inset: -1px 100% -1px auto; width: var(--ui-table-fixed-shadow-width);
+  background: var(--ui-table-fixed-shadow-right); pointer-events: none;
+}
+.drama-group-title { margin-bottom: 14px; color: var(--ui-text-primary); font-size: var(--ui-font-size-section); font-weight: 600; }
+.drama-rights { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--ui-border); }
+.drama-expiration-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.drama-expiration-input { margin-top: 8px; min-width: 0; }
+.drama-expiration-hint { margin-top: 6px; font-size: var(--ui-font-size-auxiliary); line-height: var(--ui-line-height-hint); }
+.demo-alarm { display: grid; gap: 8px; padding: 14px 16px; background: var(--ui-primary-soft); }
+.demo-alarm h2 { color: var(--ui-text-primary); font-size: var(--ui-font-size-body); font-weight: 600; }
+.demo-alarm p { overflow-wrap: anywhere; }
+@media (max-width: 1279px) { .drama-filter .filter-fields { grid-template-columns: repeat(var(--ui-filter-grid-columns-medium), minmax(0, 1fr)); } }
+@media (max-width: 1099px) { .drama-filter .filter-fields { grid-template-columns: repeat(var(--ui-filter-grid-columns-small), minmax(0, 1fr)); } }
+@media (max-width: 520px) { .drama-filter .filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .dropdown, .calendar {
   position: fixed; z-index: var(--ui-z-select-menu); padding: 5px; overflow: auto; overscroll-behavior: contain;
@@ -602,8 +652,10 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
         <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>
       </button>
       <div class="top-tabs" id="workspace-tabs" aria-label="工作台页签">
-        <span class="top-tab">首页</span><span class="top-tab">原始片库</span><span class="top-tab">短剧资产库</span>
-        <h1 class="top-tab active">CP配置</h1>
+        <span class="top-tab">首页</span>
+        <button class="top-tab" type="button" data-workspace-view="drama" aria-controls="drama-view">原始片库</button>
+        <span class="top-tab">短剧资产库</span>
+        <button class="top-tab active" type="button" data-workspace-view="cp" aria-controls="cp-view" aria-current="page">CP配置</button>
       </div>
       <button class="tab-scroll" id="tabs-forward" type="button" aria-controls="workspace-tabs" aria-label="向右滚动工作台页签" disabled>
         <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
@@ -613,9 +665,9 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
     </header>
     <div class="demo-note">
       <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
-      交互演示 · 模拟数据，修改仅在当前页面生效
+      <span id="demo-description">交互演示 · 模拟数据，修改仅在当前页面生效</span>
     </div>
-    <main class="page">
+    <main class="page" id="cp-view">
       <div class="card page-tabs" id="module-tabs" role="tablist" aria-label="CP配置模块">
         <button type="button" role="tab" id="tab-cp" aria-controls="cp-panel" aria-selected="true" data-mode="cp">cp对接</button>
         <button type="button" role="tab" id="tab-api" aria-controls="api-panel" aria-selected="false" tabindex="-1" data-mode="api">cp接口</button>
@@ -677,6 +729,36 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
       <section class="card" id="api-panel" role="tabpanel" aria-labelledby="tab-api" hidden>
         <div class="empty">本次演示入口位于「cp对接」。</div>
       </section>
+    </main>
+    <main class="page" id="drama-view" aria-label="原始片库" hidden>
+      <div class="list-layout" id="drama-list">
+        <form class="card filter-controls drama-filter" id="drama-filter" role="search" aria-labelledby="drama-filter-title">
+          <header class="filter-header">
+            <h2 id="drama-filter-title">筛选条件<span class="filter-count" id="drama-filter-count" hidden></span></h2>
+            <button class="button" id="toggle-drama-filters" type="button" aria-expanded="true" aria-controls="drama-filters"><span>收起</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+          </header>
+          <div class="filter-fields" id="drama-filters">
+            <div><label for="drama-filter-id">短剧ID</label><input class="field-control" id="drama-filter-id" placeholder="请输入短剧ID"></div>
+            <div><label for="drama-filter-name">短剧名称</label><input class="field-control" id="drama-filter-name" placeholder="请输入短剧名称"></div>
+            <div class="filter-actions"><button class="button primary" type="submit">搜索</button><button class="button" id="reset-drama-filters" type="button">清空搜索</button></div>
+          </div>
+        </form>
+        <section class="card results" aria-label="原始片库列表">
+          <div class="toolbar"><button class="button primary" id="add-drama" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>添加</button></div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="原始片库表格">
+            <table class="data-table">
+              <colgroup><col style="width:70px"><col style="width:126px"><col><col style="width:160px"><col style="width:106px"><col style="width:78px"></colgroup>
+              <thead><tr><th scope="col">序号</th><th scope="col">短剧ID</th><th scope="col" class="align-left">短剧名称</th><th scope="col" class="align-left">cp名称</th><th scope="col">上架状态</th><th scope="col" class="actions">操作</th></tr></thead>
+              <tbody id="drama-rows"></tbody>
+            </table>
+          </div>
+          <footer class="pager"><p id="drama-count" role="status"></p></footer>
+        </section>
+        <section class="card demo-alarm" aria-labelledby="demo-alarm-title">
+          <h2 id="demo-alarm-title">演示 · 版权到期报警取值</h2>
+          <p id="demo-alarm-source" role="status"></p>
+        </section>
+      </div>
     </main>
   </div>
 </div>
@@ -753,8 +835,79 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
     <footer class="dialog-footer"><button class="button" type="button" data-close>关闭</button></footer>
   </div>
 </dialog>
+<dialog id="drama-form-dialog" aria-modal="true" aria-labelledby="drama-form-title">
+  <form class="dialog-inner" id="drama-form" novalidate>
+    <header class="dialog-header">
+      <h2 class="dialog-title" id="drama-form-title">添加短剧配置</h2>
+      <button class="icon-button" type="button" data-close aria-label="关闭短剧配置弹窗">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </header>
+    <div class="dialog-body">
+      <section aria-labelledby="drama-basic-title">
+        <h3 class="drama-group-title" id="drama-basic-title">书籍基本信息</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label" for="drama-name"><span class="required" aria-hidden="true">*</span>短剧名称</label>
+            <div><input class="field-control" id="drama-name" maxlength="100" placeholder="请输入短剧名称" aria-describedby="drama-name-error" required autofocus><p class="field-error" id="drama-name-error" role="alert"></p></div>
+          </div>
+          <div class="form-field">
+            <label class="form-label" id="drama-cp-label" for="drama-cp">cp名称</label>
+            <button class="select-trigger" id="drama-cp" type="button" role="combobox" aria-expanded="false" aria-labelledby="drama-cp-label drama-cp-value" data-dropdown="dramaCp" data-searchable data-value="" data-placeholder="请选择CP">
+              <span class="select-value" id="drama-cp-value">请选择CP</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="drama-rights" aria-labelledby="drama-rights-title">
+        <h3 class="drama-group-title" id="drama-rights-title">版权与关联信息</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label" for="drama-contract">合同编号</label>
+            <input class="field-control" id="drama-contract" placeholder="请输入合同编号" maxlength="50">
+          </div>
+          <div class="form-field">
+            <span class="form-label" id="drama-rights-range-label">版权生效范围</span>
+            <div class="choice-list" role="group" aria-labelledby="drama-rights-range-label">
+              <label class="choice"><input type="checkbox" name="rights" value="免费">免费</label>
+              <label class="choice"><input type="checkbox" name="rights" value="付费">付费</label>
+              <label class="choice"><input type="checkbox" name="rights" value="不包含小程序">不包含小程序</label>
+            </div>
+          </div>
+          <div class="form-field">
+            <span class="form-label" id="drama-expiration-label">授权设置</span>
+            <div>
+              <div class="drama-expiration-line">
+                <div class="choice-list" role="radiogroup" aria-labelledby="drama-expiration-label" aria-describedby="drama-expiration-hint">
+                  <label class="choice"><input type="radio" name="expirationMode" value="term">授权期限</label>
+                  <label class="choice"><input type="radio" name="expirationMode" value="fixed">固定到期时间</label>
+                </div>
+                <button class="link" id="clear-drama-expiration" type="button" hidden>清空授权设置</button>
+              </div>
+              <div class="drama-expiration-input" id="drama-term-field" hidden>
+                <div class="numeric-group">
+                  <input id="drama-term" name="term" inputmode="decimal" aria-label="授权期限（年）" aria-describedby="drama-term-error" placeholder="按年填写，如 1.5" disabled>
+                  <span aria-hidden="true">年</span>
+                </div>
+                <p class="field-error" id="drama-term-error" role="alert"></p>
+              </div>
+              <div class="drama-expiration-input" id="drama-fixed-field" hidden>
+                <div class="date-control"><input class="field-control" id="drama-fixed" name="fixed" readonly aria-label="固定到期时间" placeholder="请选择日期" aria-haspopup="dialog" aria-expanded="false" data-calendar disabled><svg class="icon" aria-hidden="true"><use href="#i-date"/></svg></div>
+              </div>
+              <p class="drama-expiration-hint" id="drama-expiration-hint">选填，二选一。均未填写时，到期报警取关联 CP 的授权期限。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="dialog-footer">
+      <button class="button" type="button" data-close>取消</button>
+      <button class="button primary" type="submit">提交</button>
+    </footer>
+  </form>
+</dialog>
 <div class="dropdown" id="dropdown" hidden></div>
-<div class="calendar" id="calendar" role="dialog" aria-label="选择合同日期" hidden></div>
+<div class="calendar" id="calendar" role="dialog" aria-label="选择日期" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <script>
 'use strict';
@@ -824,6 +977,7 @@ let nextId = 40023001 + records.length;
 const rows = $('cp-rows');
 const cpForm = $('cp-form');
 const cpDialog = $('cp-form-dialog');
+const dramaDialog = $('drama-form-dialog');
 const historyDialog = $('history-dialog');
 const license = $('license-years');
 const dropdown = $('dropdown');
@@ -1049,7 +1203,7 @@ function restoreDialog(dialog, alternate) {
   target?.focus({ preventScroll: true });
 }
 
-for (const dialog of [cpDialog, historyDialog]) {
+for (const dialog of [cpDialog, historyDialog, dramaDialog]) {
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
     if (!submitting) restoreDialog(dialog);
@@ -1088,15 +1242,14 @@ function validatePartner() {
   return !error;
 }
 
-function licenseValidationError() {
-  const value = license.value.trim();
-  if (!value) return '请输入授权期限';
+function licenseValidationError(value, required) {
+  if (!value) return required ? '请输入授权期限' : '';
   if (!/^\d+(?:\.\d)?$/.test(value) || !/[1-9]/.test(value)) return '请输入大于 0 的数字，最多 1 位小数';
   return '';
 }
 
 function validateLicense() {
-  const error = license.disabled ? '' : licenseValidationError();
+  const error = license.disabled ? '' : licenseValidationError(license.value.trim(), true);
   setError(license, $('license-error'), error);
   return !error;
 }
@@ -1255,6 +1408,7 @@ function showHistory(record, trigger) {
 
 const dropOptions = {
   partner: partners.map(value => [value, value]),
+  get dramaCp() { return [['', '请选择CP'], ...records.filter(cp => cp.category === '短剧').map(cp => [cp.id, cp.name])]; },
   intro: [['', '全部'], ...introTypes.map(value => [value, value])],
   product: [['', '全部'], ...productTypes.map(value => [value, value])],
   ad: [['', '全部'], ...yesNo.map(value => [value, value])]
@@ -1263,13 +1417,15 @@ const dropOptions = {
 function setSelection(trigger, value) {
   trigger.dataset.value = value;
   const label = dropOptions[trigger.dataset.dropdown].find(option => option[0] === value)?.[1];
-  trigger.querySelector('.select-value').textContent = label || '请选择合作方';
+  trigger.querySelector('.select-value').textContent = label || trigger.dataset.placeholder || '请选择合作方';
 }
 
 function focusOrder(scope) {
   return [...scope.querySelectorAll('button:not(:disabled), input:not(:disabled)')]
     .filter(node => node.tabIndex >= 0 && node.getClientRects().length
-      && (node.type !== 'radio' || node.checked) && !node.closest('.calendar, .dropdown'));
+      && (node.type !== 'radio' || node.checked
+        || (!node.form?.elements[node.name].value && node.form?.elements[node.name][0] === node))
+      && !node.closest('.calendar, .dropdown'));
 }
 
 function advanceFocus(anchor, backwards) {
@@ -1342,12 +1498,13 @@ function renderOptions() {
 
 function openMenu(anchor) {
   closePopover();
-  menu = { anchor, searchable: anchor.dataset.dropdown === 'partner', filtered: [], index: 0 };
+  menu = { anchor, searchable: anchor.dataset.dropdown === 'partner' || anchor.hasAttribute('data-searchable'), filtered: [], index: 0 };
   const label = document.querySelector('label[for="' + anchor.id + '"]').textContent.replace('*', '');
   dropdown.innerHTML = (menu.searchable
     ? '<input id="dropdown-search" class="field-control dropdown-search" type="search" role="combobox"'
-      + ' aria-label="搜索合作方" aria-expanded="true" aria-controls="dropdown-options"'
-      + ' aria-autocomplete="list" placeholder="输入合作方名称搜索">'
+      + ' aria-label="搜索' + escapeText(anchor.id === 'drama-cp' ? 'CP' : '合作方')
+      + '" aria-expanded="true" aria-controls="dropdown-options"'
+      + ' aria-autocomplete="list" placeholder="' + (anchor.id === 'drama-cp' ? '输入CP名称搜索' : '输入合作方名称搜索') + '">'
     : '') + '<div class="dropdown-list" id="dropdown-options" role="listbox" aria-label="' + escapeText(label) + '选项"></div>';
   dropdown.hidden = false;
   anchor.setAttribute('aria-expanded', 'true');
@@ -1476,14 +1633,16 @@ function openCalendar(anchor) {
   closePopover();
   cal = { anchor, date: anchor.value ? parseDate(anchor.value) : new Date(), view: 'day' };
   calendar.hidden = false;
+  calendar.setAttribute('aria-label', anchor.id === 'drama-fixed' ? '选择固定到期日期' : '选择合同日期');
   anchor.setAttribute('aria-expanded', 'true');
   anchor.setAttribute('aria-controls', 'calendar');
   renderCalendar();
 }
 
 function chooseDate(value) {
-  cal.anchor.value = value;
-  validateDates();
+  const input = cal.anchor;
+  input.value = value;
+  if (cpForm.contains(input)) validateDates();
   closePopover(true);
 }
 
@@ -1623,6 +1782,171 @@ document.addEventListener('scroll', () => {
     || Math.abs(rect.top - Number(popover.dataset.anchorTop)) > 0.5) closePopover();
 }, true);
 
+const dramas = [
+  { id: '42000000001', name: '星光归来', cpId: '40023001', contract: 'CP-2026-01', rights: ['付费'],
+    fixed: '2028-12-31', term: '', status: '上架' },
+  { id: '42000000002', name: '海边来信', cpId: '40023002', contract: 'CP-2026-02', rights: ['付费'],
+    fixed: '', term: '1.5', status: '上架' },
+  { id: '42000000003', name: '一城春色', cpId: '40023001', contract: 'CP-2026-01', rights: [],
+    fixed: '', term: '', status: '入库' }
+];
+let nextDramaId = 42000000004;
+let editingDrama = null;
+let alarmDrama = dramas[0];
+let dramaFilters = { id: '', name: '' };
+const dramaForm = $('drama-form');
+const dramaTerm = $('drama-term');
+const dramaFixed = $('drama-fixed');
+const dramaMode = dramaForm.elements.expirationMode;
+const dramaRows = $('drama-rows');
+const dramaName = $('drama-name');
+
+function dramaAlarmSource(drama) {
+  if (drama.fixed) return '剧维度固定到期时间 · ' + drama.fixed;
+  if (drama.term) return '剧维度授权期限 · ' + drama.term + ' 年';
+  const cp = records.find(record => record.id === drama.cpId);
+  if (cp?.license) return 'CP 授权期限 · ' + cp.license + ' 年';
+  return '当前无可用的固定到期时间或授权期限';
+}
+
+function renderDramas() {
+  const filtered = dramas.filter(drama => drama.id.includes(dramaFilters.id)
+    && drama.name.toLowerCase().includes(dramaFilters.name));
+  dramaRows.innerHTML = filtered.map((drama, index) => {
+    const cp = records.find(record => record.id === drama.cpId);
+    return '<tr data-drama-id="' + drama.id + '"><td>' + (index + 1) + '</td><td class="id">' + drama.id
+      + '</td><td class="key align-left">' + escapeText(drama.name)
+      + '</td><td class="align-left">' + escapeText(cp?.name || '—') + '</td><td>' + drama.status
+      + '</td><td class="actions"><button class="link" type="button" data-drama-edit>编辑</button></td></tr>';
+  }).join('') || '<tr><td class="table-empty" colspan="6"><span>暂无符合条件的短剧</span></td></tr>';
+  $('drama-count').textContent = '共 ' + filtered.length + ' 条';
+  const count = Object.values(dramaFilters).filter(Boolean).length;
+  $('drama-filter-count').hidden = !count;
+  $('drama-filter-count').textContent = count;
+  $('demo-alarm-source').textContent = alarmDrama.name + ' · ' + dramaAlarmSource(alarmDrama);
+}
+
+function updateDramaExpiration() {
+  const mode = dramaMode.value;
+  dramaTerm.disabled = mode !== 'term';
+  dramaFixed.disabled = mode !== 'fixed';
+  $('drama-term-field').hidden = dramaTerm.disabled;
+  $('drama-fixed-field').hidden = dramaFixed.disabled;
+  $('clear-drama-expiration').hidden = !mode;
+  if (dramaTerm.disabled) setError(dramaTerm, $('drama-term-error'), '');
+}
+
+function validateDramaTerm() {
+  const error = dramaTerm.disabled ? '' : licenseValidationError(dramaTerm.value.trim(), false);
+  setError(dramaTerm, $('drama-term-error'), error);
+  return !error;
+}
+
+function showDramaForm(drama, trigger) {
+  editingDrama = drama;
+  dramaForm.reset();
+  dramaName.value = drama?.name || '';
+  $('drama-contract').value = drama?.contract || '';
+  setSelection($('drama-cp'), drama?.cpId || '');
+  for (const option of dramaForm.elements.rights) option.checked = drama?.rights.includes(option.value) || false;
+  dramaTerm.value = drama?.term || '';
+  dramaFixed.value = drama?.fixed || '';
+  dramaMode.value = drama?.fixed ? 'fixed' : drama?.term ? 'term' : '';
+  setError(dramaName, $('drama-name-error'), '');
+  setError(dramaTerm, $('drama-term-error'), '');
+  updateDramaExpiration();
+  $('drama-form-title').textContent = drama ? '编辑短剧配置' : '添加短剧配置';
+  openDialog(dramaDialog, trigger);
+}
+
+dramaForm.addEventListener('change', event => {
+  if (event.target.name === 'expirationMode') updateDramaExpiration();
+});
+dramaName.addEventListener('input', () => setError(dramaName, $('drama-name-error'), ''));
+dramaTerm.addEventListener('input', () => setError(dramaTerm, $('drama-term-error'), ''));
+dramaTerm.addEventListener('blur', validateDramaTerm);
+$('clear-drama-expiration').addEventListener('click', () => {
+  dramaTerm.value = '';
+  dramaFixed.value = '';
+  for (const option of dramaMode) option.checked = false;
+  updateDramaExpiration();
+  dramaMode[0].focus();
+});
+
+dramaForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = dramaName.value.trim();
+  setError(dramaName, $('drama-name-error'), name ? '' : '请输入短剧名称');
+  const validTerm = validateDramaTerm();
+  if (!name || !validTerm) {
+    (name ? dramaTerm : dramaName).focus();
+    return;
+  }
+  const drama = editingDrama || { id: String(nextDramaId++), status: '入库' };
+  Object.assign(drama, {
+    name,
+    cpId: $('drama-cp').dataset.value,
+    contract: $('drama-contract').value.trim(),
+    rights: new FormData(dramaForm).getAll('rights'),
+    term: dramaTerm.disabled ? '' : dramaTerm.value.trim(),
+    fixed: dramaFixed.disabled ? '' : dramaFixed.value
+  });
+  if (!editingDrama) dramas.unshift(drama);
+  alarmDrama = drama;
+  renderDramas();
+  restoreDialog(dramaDialog, dramaRows.querySelector('[data-drama-id="' + drama.id + '"] button') || $('add-drama'));
+  message(editingDrama ? '保存成功' : '添加成功');
+});
+
+$('add-drama').addEventListener('click', event => showDramaForm(null, event.currentTarget));
+dramaRows.addEventListener('click', event => {
+  const button = event.target.closest('[data-drama-edit]');
+  if (!button) return;
+  const drama = dramas.find(item => item.id === button.closest('tr').dataset.dramaId);
+  alarmDrama = drama;
+  $('demo-alarm-source').textContent = drama.name + ' · ' + dramaAlarmSource(drama);
+  showDramaForm(drama, button);
+});
+
+$('drama-filter').addEventListener('submit', event => {
+  event.preventDefault();
+  dramaFilters = { id: $('drama-filter-id').value.trim(), name: $('drama-filter-name').value.trim().toLowerCase() };
+  renderDramas();
+});
+$('reset-drama-filters').addEventListener('click', () => {
+  $('drama-filter').reset();
+  dramaFilters = { id: '', name: '' };
+  renderDramas();
+});
+$('toggle-drama-filters').addEventListener('click', event => {
+  const button = event.currentTarget;
+  const isCollapsed = ($('drama-filters').hidden = !$('drama-filters').hidden);
+  button.setAttribute('aria-expanded', String(!isCollapsed));
+  button.querySelector('span').textContent = isCollapsed ? '展开' : '收起';
+});
+
+const workspaceViews = [...document.querySelectorAll('[data-workspace-view]')];
+function showWorkspaceView() {
+  const current = location.hash === '#original-library' ? 'drama' : 'cp';
+  for (const button of workspaceViews) {
+    const active = button.dataset.workspaceView === current;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+    $(button.getAttribute('aria-controls')).hidden = !active;
+  }
+  $('demo-description').textContent = current === 'drama'
+    ? '交互演示 · 仅演示原始片库相关字段，使用模拟数据，修改仅在当前页面生效'
+    : '交互演示 · 模拟数据，修改仅在当前页面生效';
+  if (current === 'drama') renderDramas();
+}
+for (const button of workspaceViews) {
+  button.addEventListener('click', () => {
+    location.hash = button.dataset.workspaceView === 'drama' ? 'original-library' : '';
+  });
+}
+window.addEventListener('hashchange', showWorkspaceView);
+showWorkspaceView();
 renderList();
 </script>
 </body>
