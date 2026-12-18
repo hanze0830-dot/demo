@@ -840,28 +840,20 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 .sync-episode-heading { justify-content: space-between; }
 .sync-episode-actions .button { min-height: var(--ui-toolbar-button-height); }
 .sync-episode-count { color: var(--ui-text-secondary); font-size: var(--ui-font-size-compact); }
+.sync-flow .table-scroll { max-height: min(52dvh, 520px); }
 .sync-flow .table-scroll:focus-visible { outline-offset: -2px; }
-.media-action-dialog .dialog-body .sync-episode-table { min-width: 306px; table-layout: fixed; }
-.sync-episode-table th, .sync-episode-table td { height: auto; padding: 6px 12px; }
-.sync-episode-table tbody :is(th, td) { vertical-align: top; }
-.sync-episode-table [data-sync-row] td:first-child { padding-top: 13px; }
-.sync-episode-table th[scope="row"] { color: var(--ui-text-primary); font-weight: 500; padding-top: 13px; border-bottom: 1px solid var(--ui-border); }
-.sync-episode-table tr:last-child :is(th, td) { border-bottom: 0; }
-.sync-episode-table col:first-child { width: 58px; }
-.sync-episode-table col:nth-child(2) { width: 16%; }
-.sync-episode-table col:nth-child(3) { width: 30%; }
-.sync-episode-table select.control { height: var(--ui-toolbar-button-height); }
-.sync-episode-table .select-wrap .icon { top: 9px; }
+.media-action-dialog .dialog-body .sync-episode-table { min-width: 620px; }
+.sync-episode-table thead th { position: sticky; top: 0; z-index: var(--ui-z-table-header); }
+.sync-episode-table .sync-select-column { width: 58px; }
+.sync-episode-table .sync-source-column { width: 76px; }
+.sync-episode-table th[scope="row"] {
+  color: var(--ui-text-primary); font-weight: 500; padding: 8px 10px; vertical-align: top;
+  border-bottom: 1px solid var(--ui-border);
+}
+.sync-episode-table tr:last-child th { border-bottom: 0; }
 .sync-episode-table [type="checkbox"] { margin: 0; }
-.sync-reason-summary { display: flex; align-items: center; gap: 8px; min-height: var(--ui-toolbar-button-height); }
-.sync-reason-summary .link-button { flex: none; padding: 0; font-size: inherit; }
-.sync-reason-preview { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sync-reason-preview[data-empty] { color: var(--ui-text-muted); }
-.sync-episode-table .sync-reason-editor { padding: 12px; background: var(--ui-page-bg); }
-.sync-reason-editor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-.sync-reason-editor-head label { color: var(--ui-text-primary); font-weight: 550; }
 #subtitle-sync-batch-panel { margin: 0; }
-#subtitle-sync-row-reason, #subtitle-sync-batch-reason { height: 64px; }
+#subtitle-sync-batch-reason { height: 64px; }
 @media (max-width: 680px) {
   .desktop-workspace-tab, .side .nav-item[data-demo-page] { display: none; }
   .demo-route-tabs { display: inline-flex; overflow-x: auto; }
@@ -872,12 +864,6 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   .compose-workspace .media-filter-foot { gap: 6px; }
   .compose-workspace [data-compose-tool="columns"] { margin-left: 0; }
   .sync-flow-section { padding: 12px; }
-  .sync-episode-table th, .sync-episode-table td { padding-inline: 7px; }
-  .sync-episode-table col:first-child { width: 38px; }
-  .sync-episode-table col:nth-child(2) { width: 51px; }
-  .sync-episode-table col:nth-child(3) { width: 92px; }
-  .sync-episode-table select.control { padding-left: 6px; }
-  .sync-episode-table .select-wrap .icon { right: 6px; }
 }
 </style>
 </head>
@@ -2672,21 +2658,35 @@ ${escapeHTML(value)}</textarea>
     return !batchWithoutSubtitles && willReplaceBatchVideo(row);
   }
 
+  function chapterNumberEditor(id, value, label, dataName, rowID) {
+    return `<div class="batch-row-start">
+      <div class="batch-chapter">
+        <span aria-hidden="true">第</span>
+        <input class="control" id="${id}" data-${dataName}="${rowID}" type="text" inputmode="numeric"
+          aria-label="${escapeHTML(label)}" aria-describedby="${id}-error" value="${escapeHTML(value)}">
+        <span aria-hidden="true">集</span>
+      </div>
+    </div>
+    <p class="error" id="${id}-error" aria-live="polite"></p>`;
+  }
+
+  function chapterNumberError(chapter, occurrences) {
+    if (chapter === null) return "请输入正整数";
+    return occurrences > 1 ? "章节重复" : "";
+  }
+
+  function batchCoverageLabel(status) {
+    if (status === "replace") return `<span class="batch-coverage">${svg("alert")}覆盖</span>`;
+    const labels = {new: "新增", masked: "已屏蔽", invalid: "待确认"};
+    return statusLabel(labels[status], true);
+  }
+
   function renderBatchTable() {
     const rowStart = content => batchWithoutSubtitles ? content : `<div class="batch-row-start">${content}</div>`;
     $("#batch-list").innerHTML = batchRows.map((row, index) => {
       const chapterID = `batch-chapter-${row.id}`;
-      const chapter = batchWithoutSubtitles ? `第${row.chapter}集` : `
-        <div class="batch-row-start">
-          <div class="batch-chapter">
-            <span aria-hidden="true">第</span>
-            <input class="control" id="${chapterID}" data-batch-chapter="${row.id}"
-              type="text" inputmode="numeric" aria-label="第${index + 1}行的章节号"
-              aria-describedby="${chapterID}-error" value="${escapeHTML(row.chapterText)}">
-            <span aria-hidden="true">集</span>
-          </div>
-        </div>
-        <p class="error" id="${chapterID}-error" aria-live="polite"></p>`;
+      const chapter = batchWithoutSubtitles ? `第${row.chapter}集` :
+        chapterNumberEditor(chapterID, row.chapterText, `第${index + 1}行的章节号`, "batch-chapter", row.id);
       const mask = `<input type="checkbox" data-mask="${row.id}" aria-label="屏蔽第${index + 1}行" ${row.masked ? "checked" : ""}>`;
       return `<tr id="batch-row-${row.id}">
         <td>${rowStart(index + 1)}</td>
@@ -2709,11 +2709,7 @@ ${escapeHTML(value)}</textarea>
     }
 
     for (const row of batchRows) {
-      row.chapterError = "";
-      if (!row.masked) {
-        if (row.chapter === null) row.chapterError = "请输入正整数";
-        else if (occurrences.get(row.chapter) > 1) row.chapterError = "章节重复";
-      }
+      row.chapterError = row.masked ? "" : chapterNumberError(row.chapter, occurrences.get(row.chapter));
 
       const tableRow = document.getElementById(`batch-row-${row.id}`);
       const input = $("[data-batch-chapter]", tableRow);
@@ -2737,13 +2733,7 @@ ${escapeHTML(value)}</textarea>
         continue;
       }
 
-      const statuses = {
-        replace: `<span class="batch-coverage">${svg("alert")}覆盖</span>`,
-        new: statusLabel("新增", true),
-        masked: statusLabel("已屏蔽", true),
-        invalid: statusLabel("待确认", true)
-      };
-      coverage.innerHTML = statuses[status];
+      coverage.innerHTML = batchCoverageLabel(status);
       const reasonCell = $(".reason-cell", tableRow);
       if (status === "replace") {
         reasonCell.innerHTML = reasonEditor(`row-reason-${row.id}`, {
@@ -2945,12 +2935,12 @@ ${escapeHTML(value)}</textarea>
   ];
   const subtitleSyncTargets = [
     {id: "4200900210", name: "云端旧约（演示发布版）", alias: "A Promise in the Clouds", language: "英语", episodeNumbers: [1, 2, 3, 4, 5]},
-    {id: "4200900211", name: "云端旧约（演示校对版）", alias: "Cloudbound Promise", language: "英语", episodeNumbers: [1, 2, 4, 5, 6]},
+    {id: "4200900211", name: "云端旧约（演示校对版）", alias: "Cloudbound Promise", language: "英语", episodeNumbers: [1, 2, 4, 5, 6], emptyVideos: [6]},
     {id: "4200900212", name: "云端旧约（演示空集版）", alias: "Cloudbound Draft", language: "英语", episodeNumbers: []}
-  ].map(({episodeNumbers, ...target}) => ({
+  ].map(({episodeNumbers, emptyVideos = [], ...target}) => ({
     ...target,
     chapters: new Map(episodeNumbers.map(number => [
-      number, {filename: `video-${String(number).padStart(2, "0")}.mp4`}
+      number, {filename: emptyVideos.includes(number) ? "" : `video-${String(number).padStart(2, "0")}.mp4`}
     ]))
   }));
   const composeColumns = [
@@ -3144,11 +3134,9 @@ ${escapeHTML(value)}</textarea>
     const targetField = field(targetID, "需同步的短剧ID",
       `${textInput(targetID, "", {placeholder: "输入原始书库的短剧ID"})}
       <p class="error" id="${targetID}-error" aria-live="polite"></p>`, {required: true, wide: true});
-    const rowReasonID = "subtitle-sync-row-reason";
     const batchReasonID = "subtitle-sync-batch-reason";
     let target = null;
-    let editingSource = null;
-    const reasons = new Map();
+    let mappings = [];
 
     showMediaAction(opener, {
       title: "同步内容中台", label: "立即同步", compact: false,
@@ -3185,7 +3173,7 @@ ${escapeHTML(value)}</textarea>
             <div class="batch-panel-foot">
               <p class="batch-panel-note" id="subtitle-sync-batch-scope" role="status"></p>
               <button class="button" type="button" id="subtitle-sync-batch-cancel">取消填写</button>
-              <button class="button" type="button" id="subtitle-sync-batch-apply" disabled>应用到已选集</button>
+              <button class="button" type="button" id="subtitle-sync-batch-apply" disabled>应用到待替换行</button>
             </div>
           </section>
           <div id="subtitle-sync-options"></div>
@@ -3193,7 +3181,7 @@ ${escapeHTML(value)}</textarea>
       </div>`,
       onSubmit() {
         if (!target || mediaActionDialog.dataset.loading) return false;
-        const {selected, firstInvalid} = updateSelected();
+        const {selected, replacing, firstInvalid} = updateSelected();
         if (!selected.length) return false;
         if (firstInvalid) {
           firstInvalid.focus();
@@ -3204,10 +3192,9 @@ ${escapeHTML(value)}</textarea>
           batchInput.focus();
           return false;
         }
-        const invalidReason = selected.find(({reason}) => [...reason].length > MAX_REASON);
+        const invalidReason = replacing.map(({source}) => reasonInput(source)).find(editor => !validateReason(editor));
         if (invalidReason) {
-          if (!batchPanel.hidden) setBatchPanel(false, false);
-          showRowReason(invalidReason.source);
+          invalidReason.focus();
           return false;
         }
         const destination = target;
@@ -3216,13 +3203,14 @@ ${escapeHTML(value)}</textarea>
           const time = new Date(Date.UTC(2026, 10, 18, 11, ++composeSyncSequence)).toISOString().slice(0, 16);
           const updated = composeDisplayTime(time);
           for (const {source, chapter, reason} of selected) {
-            const video = destination.chapters.get(chapter);
+            const video = destination.chapters.get(chapter) || {};
             const filename = `compose-${row.key}-${String(source).padStart(2, "0")}.mp4`;
             if (video.filename) replacements.push({
               kind: "subtitle-sync", chapter, sourceChapter: source, dramaId: destination.id,
-              oldFile: video.filename, newFile: filename, reason, created: updated
+              oldFile: video.filename, newFile: filename, reason: reason.trim(), created: updated
             });
             Object.assign(video, {filename, updated});
+            destination.chapters.set(chapter, video);
           }
           row.sync = "已同步";
           row.updated = time;
@@ -3238,6 +3226,7 @@ ${escapeHTML(value)}</textarea>
 
     const foot = $("#media-action-foot");
     foot.insertAdjacentHTML("afterbegin", '<p id="subtitle-sync-feedback" class="dialog-message" role="status" hidden></p>');
+    const dialogFeedback = $("#subtitle-sync-feedback", foot);
     const save = $('button[type="submit"]', foot);
     save.id = "subtitle-sync-save";
     save.disabled = true;
@@ -3254,51 +3243,12 @@ ${escapeHTML(value)}</textarea>
     const batchOpen = $("#subtitle-sync-batch-open");
     const batchInput = $(`#${batchReasonID}`);
     const batchApply = $("#subtitle-sync-batch-apply");
-    const reasonButton = source => $(`[data-sync-reason="${source}"]`, options);
-
-    function updateReasonRow(source, checked) {
-      const reason = reasons.get(source)?.trim() || "";
-      const summary = $(`[data-sync-reason-preview="${source}"]`, options);
-      const button = reasonButton(source);
-      const label = reason ? "编辑原因" : "填写原因";
-      summary.textContent = reason || "未填写";
-      summary.title = reason;
-      summary.toggleAttribute("data-empty", !reason);
-      button.textContent = label;
-      button.setAttribute("aria-label", `源第${source}集${label}`);
-      button.disabled = !checked || !batchPanel.hidden;
-      const reasonError = $(`#subtitle-sync-reason-error-${source}`, options);
-      reasonError.textContent = checked && editingSource !== source && [...reason].length > MAX_REASON
-        ? `替换原因最多 ${MAX_REASON} 字` : "";
-    }
-
-    function showRowReason(source, moveFocus = true) {
-      const previous = reasonButton(editingSource);
-      const panel = $("#subtitle-sync-row-reason-panel", options);
-      if (previous) previous.setAttribute("aria-expanded", "false");
-      editingSource = source;
-      if (previous) updateReasonRow(Number(previous.dataset.syncReason), !previous.disabled);
-      if (source === null) {
-        if (panel) panel.hidden = true;
-        if (moveFocus && previous && !previous.disabled) previous.focus();
-        return;
-      }
-      const button = reasonButton(source);
-      button.closest("tr").after(panel);
-      button.setAttribute("aria-expanded", "true");
-      panel.hidden = false;
-      $("#subtitle-sync-row-reason-label", panel).textContent = `源第${source}集替换原因`;
-      const editor = $(`#${rowReasonID}`, panel);
-      editor.value = reasons.get(source) || "";
-      editor.setSelectionRange(editor.value.length, editor.value.length);
-      validateReason(editor);
-      updateReasonRow(source, true);
-      if (moveFocus) editor.focus();
-    }
+    const reasonID = source => `subtitle-sync-row-reason-${source}`;
+    const reasonInput = source => $(`#${reasonID(source)}`, options);
 
     function updateBatchScope(selected) {
       const count = selected.length;
-      const filled = selected.filter(({reason}) => Boolean(reason)).length;
+      const filled = selected.filter(({reason}) => Boolean(reason.trim())).length;
       const draft = batchInput.value.trim();
       batchOpen.disabled = count === 0 && batchPanel.hidden;
       batchApply.disabled = !count || !draft || [...draft].length > MAX_REASON;
@@ -3306,7 +3256,6 @@ ${escapeHTML(value)}</textarea>
     }
 
     function setBatchPanel(open, moveFocus = true) {
-      if (open && editingSource !== null) showRowReason(null, false);
       batchPanel.hidden = !open;
       batchOpen.setAttribute("aria-expanded", String(open));
       if (!open) {
@@ -3318,35 +3267,50 @@ ${escapeHTML(value)}</textarea>
     }
 
     function updateSelected() {
-      const rows = $$("[data-sync-episode]", options).map(box => {
-        const control = $("select", box.closest("tr"));
-        control.disabled = !box.checked;
-        if (box.checked) control.setAttribute("aria-required", "true");
-        else control.removeAttribute("aria-required");
-        const source = Number(box.value);
-        return {checked: box.checked, control, source, chapter: Number(control.value), reason: reasons.get(source)?.trim() || ""};
-      });
-      const selected = rows.filter(mapping => mapping.checked);
-      if (editingSource !== null && !selected.some(({source}) => source === editingSource)) showRowReason(null, false);
-      const count = selected.length;
+      const selected = mappings.filter(({element}) => $("[data-sync-episode]", element).checked);
       const countsByTarget = new Map();
       for (const {chapter} of selected) {
-        countsByTarget.set(chapter, (countsByTarget.get(chapter) || 0) + 1);
+        if (chapter !== null) countsByTarget.set(chapter, (countsByTarget.get(chapter) || 0) + 1);
       }
       let firstInvalid = null;
-      for (const {checked, chapter, source, control} of rows) {
-        updateReasonRow(source, checked);
-        let message = "";
-        if (checked && !target.chapters.has(chapter)) message = "请选择覆盖目标集";
-        else if (checked && countsByTarget.get(chapter) > 1) message = "该目标集已被其他源集选择";
+      const replacing = [];
+      for (const mapping of mappings) {
+        const {chapter, source, element, reason} = mapping;
+        const checked = $("[data-sync-episode]", element).checked;
+        const control = $("[data-sync-target]", element);
+        control.disabled = !checked;
+        if (checked) control.setAttribute("aria-required", "true");
+        else control.removeAttribute("aria-required");
+        const message = checked ? chapterNumberError(chapter, countsByTarget.get(chapter)) : "";
         if (!errorFor(control, message)) firstInvalid ||= control;
+        let status = "new";
+        if (message || chapter === null) status = "invalid";
+        else if (target.chapters.get(chapter)?.filename) status = "replace";
+        if (element.dataset.status !== status) {
+          element.dataset.status = status;
+          $("[data-sync-coverage]", element).innerHTML = batchCoverageLabel(status);
+        }
+        const canEdit = status === "replace" && checked;
+        if (canEdit) replacing.push(mapping);
+        const reasonState = canEdit ? String(chapter) : status;
+        if (element.dataset.reasonState === reasonState) continue;
+        element.dataset.reasonState = reasonState;
+        const cell = $(".reason-cell", element);
+        if (canEdit) {
+          cell.innerHTML = reasonEditor(reasonID(source), {value: reason, name: `目标第${chapter}集替换原因`, dense: true});
+          validateReason(reasonInput(source));
+        } else {
+          const hints = {replace: "勾选后填写", new: "新增视频，无需填写", invalid: "请确认章节后填写"};
+          cell.innerHTML = `<span class="center-text">${hints[status]}</span>`;
+        }
       }
+      const count = selected.length;
       $("#subtitle-sync-count").textContent = `已选择 ${count} 集`;
-      pickAll.disabled = count === rows.length;
+      pickAll.disabled = count === mappings.length;
       clear.disabled = count === 0;
       save.disabled = count === 0;
-      updateBatchScope(selected);
-      return {selected, firstInvalid};
+      updateBatchScope(replacing);
+      return {selected, replacing, firstInvalid};
     }
 
     function updateTarget() {
@@ -3355,58 +3319,38 @@ ${escapeHTML(value)}</textarea>
       if (match === target) return;
       if (!batchPanel.hidden) setBatchPanel(false, false);
       target = match;
-      reasons.clear();
-      editingSource = null;
+      dialogFeedback.hidden = true;
       preview.hidden = !target;
       selection.hidden = !target;
       preview.innerHTML = target ? [["name", "短剧名称"], ["alias", "短剧别名"], ["language", "语种"]].map(([key, label]) => {
         const id = `subtitle-sync-target-${key}`;
         return field(id, label, textInput(id, target[key], {readonly: true}));
       }).join("") : "";
-      const sourceEpisodes = row.episodes.filter(episode => episode.status === "成功");
-      const targetEpisodes = target ? [...target.chapters.keys()] : [];
-      if (sourceEpisodes.length && targetEpisodes.length) {
-        const choices = [["", "请选择"], ...targetEpisodes.map(number => [number, `第${number}集`])];
+      const sourceEpisodes = target ? row.episodes.filter(episode => episode.status === "成功") : [];
+      mappings = [];
+      if (sourceEpisodes.length) {
         options.innerHTML = `<div class="table-scroll" role="region" aria-label="同步集数" tabindex="0">
-          <table class="sync-episode-table" aria-labelledby="subtitle-sync-episode-title">
-            <colgroup><col><col><col><col></colgroup>
-            <thead><tr><th scope="col">选择</th><th scope="col" class="left">源集</th><th scope="col" class="left">覆盖目标集</th><th scope="col" class="left">替换原因</th></tr></thead>
+          <table class="batch-table batch-table-editable sync-episode-table" aria-labelledby="subtitle-sync-episode-title">
+            <colgroup><col class="sync-select-column"><col class="sync-source-column"><col class="batch-chapter-column"><col class="batch-coverage-column"><col></colgroup>
+            <thead><tr><th scope="col">选择</th><th scope="col">源集</th><th scope="col">目标集</th><th scope="col">覆盖</th><th scope="col" class="left">替换原因</th></tr></thead>
             <tbody>${sourceEpisodes.map(({number, name}) => {
               const id = `subtitle-sync-map-${number}`;
-              return `<tr data-sync-row>
-                <td><input type="checkbox" data-sync-episode value="${number}" aria-label="选择源${escapeHTML(name)}"></td>
-                <th class="left" scope="row">${escapeHTML(name)}</th>
-                <td class="left">${selectField(id, choices)}<p class="error" id="${id}-error" aria-live="polite"></p></td>
-                <td class="left">
-                  <div class="sync-reason-summary">
-                    <span class="sync-reason-preview" data-sync-reason-preview="${number}"></span>
-                    <button class="link-button" type="button" data-sync-reason="${number}" aria-expanded="false" aria-controls="subtitle-sync-row-reason-panel" aria-describedby="subtitle-sync-reason-error-${number}"></button>
-                  </div>
-                  <p class="error" id="subtitle-sync-reason-error-${number}"></p>
-                </td>
+              return `<tr data-sync-row="${number}">
+                <td><div class="batch-row-start"><input type="checkbox" data-sync-episode value="${number}" aria-label="选择源${escapeHTML(name)}"></div></td>
+                <th scope="row"><div class="batch-row-start">${escapeHTML(name)}</div></th>
+                <td class="chapter">${chapterNumberEditor(id, String(number), `源${name}的目标集号`, "sync-target", number)}</td>
+                <td><div class="batch-row-start" data-sync-coverage="${number}"></div></td>
+                <td class="left reason-cell"></td>
               </tr>`;
-            }).join("")}
-              <tr id="subtitle-sync-row-reason-panel" hidden>
-                <td class="left sync-reason-editor" colspan="4">
-                  <div class="sync-reason-editor-head">
-                    <label id="subtitle-sync-row-reason-label" for="${rowReasonID}"></label>
-                    <button class="link-button" id="subtitle-sync-row-reason-done" type="button">完成</button>
-                  </div>
-                  ${reasonEditor(rowReasonID)}
-                </td>
-              </tr>
-            </tbody>
+            }).join("")}</tbody>
           </table>
         </div>`;
-        for (const {number, name} of sourceEpisodes) {
-          const control = $(`#subtitle-sync-map-${number}`, options);
-          control.dataset.syncTarget = number;
-          control.setAttribute("aria-label", `源${name}的覆盖目标集`);
-          control.setAttribute("aria-describedby", `${control.id}-error`);
-          control.value = target.chapters.has(number) ? String(number) : "";
-        }
+        mappings = sourceEpisodes.map(({number}) => ({
+          source: number, chapter: number, chapterText: String(number), reason: "", reasonChapter: null,
+          element: $(`[data-sync-row="${number}"]`, options)
+        }));
       } else {
-        options.innerHTML = target ? '<p class="hint">该目标暂无可同步集数。</p>' : "";
+        options.innerHTML = target ? '<p class="hint">当前任务暂无可同步集数。</p>' : "";
       }
       updateSelected();
     }
@@ -3422,29 +3366,47 @@ ${escapeHTML(value)}</textarea>
       const id = input.value.trim();
       if (id && !target) errorFor(input, /^\d+$/.test(id) ? "未找到对应短剧，请核对短剧ID" : "请输入数字短剧ID");
     });
-    options.addEventListener("change", updateSelected);
-    options.addEventListener("click", event => {
-      const button = event.target.closest("[data-sync-reason]");
-      if (button) {
-        const source = Number(button.dataset.syncReason);
-        showRowReason(editingSource === source ? null : source);
-      }
-      if (event.target.closest("#subtitle-sync-row-reason-done")) showRowReason(null);
+    options.addEventListener("change", event => {
+      if (event.target.matches("[data-sync-episode]")) updateSelected();
+    });
+    options.addEventListener("keydown", event => {
+      if (event.key === "Enter" && event.target.matches("[data-sync-target]")) event.preventDefault();
     });
     options.addEventListener("input", event => {
-      if (event.target.id !== rowReasonID || editingSource === null) return;
-      reasons.set(editingSource, event.target.value);
-      updateReasonRow(editingSource, true);
+      const editor = event.target;
+      const element = editor.closest("[data-sync-row]");
+      const mapping = mappings.find(item => item.element === element);
+      if (!mapping) return;
+      if (editor.matches("[data-sync-target]")) {
+        const cleared = setBatchChapter(mapping, editor.value);
+        dialogFeedback.hidden = !cleared;
+        if (cleared) {
+          dialogFeedback.textContent = "该行的目标章节已更改，原替换原因已清空。";
+          dialogFeedback.className = "dialog-message feedback failure";
+        }
+        updateSelected();
+      } else if (editor.matches(".reason-input")) {
+        mapping.reason = editor.value;
+        mapping.reasonChapter = mapping.chapter;
+        updateSelected();
+      }
     });
     batchOpen.addEventListener("click", () => setBatchPanel(batchPanel.hidden));
     batchInput.addEventListener("input", updateSelected);
     $("#subtitle-sync-batch-cancel").addEventListener("click", () => setBatchPanel(false));
     batchApply.addEventListener("click", () => {
-      const {selected} = updateSelected();
-      if (!selected.length || !validateReason(batchInput, true)) return;
-      for (const {source} of selected) reasons.set(source, batchInput.value.trim());
+      const {replacing} = updateSelected();
+      if (!replacing.length || !validateReason(batchInput, true)) return;
+      const reason = batchInput.value.trim();
+      for (const mapping of replacing) {
+        mapping.reason = reason;
+        mapping.reasonChapter = mapping.chapter;
+        const editor = reasonInput(mapping.source);
+        editor.value = reason;
+        validateReason(editor);
+      }
       setBatchPanel(false);
-      showToast(`已填写 ${selected.length} 集替换原因，可逐集修改。`);
+      showToast(`已填写 ${replacing.length} 集替换原因，可逐集修改。`);
     });
     pickAll.addEventListener("click", () => setAll(true));
     clear.addEventListener("click", () => setAll(false));
