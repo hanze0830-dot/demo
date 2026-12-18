@@ -190,6 +190,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .nav-item > span, .nav-group > span { flex: 1; }
 .nav-item .arrow, .nav-group .arrow { width: 13px; height: 13px; }
+.sidebar :where(button, a.nav-leaf) {
+  width: 100%; border: 0; background: transparent; color: inherit; text-align: left; text-decoration: none;
+}
+.sidebar button[aria-expanded="true"] .arrow { transform: rotate(90deg); }
 .nav-item.active { background: var(--ui-on-dark-soft); color: var(--ui-surface); }
 .nav-item.active > .icon:first-child { color: var(--ui-primary); }
 .nav-group { min-height: 36px; padding-left: 24px; }
@@ -633,15 +637,41 @@ dialog .dropdown, dialog .calendar { z-index: var(--ui-z-dialog-popover); }
       <div><strong>内容中台</strong><small>演示账号</small></div>
     </div>
     <div class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-tools"/></svg><span>系统管理</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg></div>
-    <div class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>海外内容中台</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg></div>
-    <div class="nav-item active"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>海外版权中台</span><svg class="icon arrow" aria-hidden="true"><use href="#i-down"/></svg></div>
-    <div class="nav-group"><span>基础配置</span><svg class="icon arrow" aria-hidden="true"><use href="#i-down"/></svg></div>
-    <div class="nav-leaf active" aria-current="page">CP配置</div>
-    <div class="nav-leaf">合作方管理</div>
-    <div class="nav-leaf">版权合作平台-账号管理</div>
-    <div class="nav-group">内容审核</div>
-    <div class="nav-group">版权管理</div>
-    <div class="nav-group">合同管理</div>
+    <nav aria-label="工作台菜单">
+      <button class="nav-item" type="button" id="content-nav" aria-expanded="false" aria-controls="content-menu" data-menu-toggle><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>海外内容中台</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg></button>
+      <div id="content-menu" hidden>
+        <button class="nav-group" type="button" id="library-nav" aria-expanded="false" aria-controls="library-menu" data-menu-toggle><span>内容管理</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <div id="library-menu" hidden>
+          <a class="nav-leaf" href="#original-library" data-workspace-view="drama">原始片库</a>
+          <div class="nav-leaf">无字幕片库</div>
+          <div class="nav-leaf">字幕提取翻译</div>
+          <div class="nav-leaf">短剧资产库</div>
+          <div class="nav-leaf">字幕合成</div>
+          <div class="nav-leaf">内容安全审核</div>
+          <div class="nav-leaf">短剧预约管理</div>
+          <div class="nav-leaf">海外演员管理</div>
+          <div class="nav-leaf">剧本管理(新)</div>
+          <div class="nav-leaf">互动短剧片库</div>
+          <div class="nav-leaf">译配流程记录</div>
+        </div>
+        <div class="nav-group"><span>便捷工具</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg></div>
+        <div class="nav-group"><span>运营配置</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg></div>
+        <div class="nav-group"><span>系统设置</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg></div>
+        <div class="nav-group"><span>成本中心</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg></div>
+      </div>
+      <button class="nav-item active" type="button" id="copyright-nav" aria-expanded="true" aria-controls="copyright-menu" data-menu-toggle><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>海外版权中台</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg></button>
+      <div id="copyright-menu">
+        <button class="nav-group" type="button" id="config-nav" aria-expanded="true" aria-controls="config-menu" data-menu-toggle><span>基础配置</span><svg class="icon arrow" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <div id="config-menu">
+          <a class="nav-leaf active" href="#" data-workspace-view="cp" aria-current="page">CP配置</a>
+          <div class="nav-leaf">合作方管理</div>
+          <div class="nav-leaf">版权合作平台-账号管理</div>
+        </div>
+        <div class="nav-group">内容审核</div>
+        <div class="nav-group">版权管理</div>
+        <div class="nav-group">合同管理</div>
+      </div>
+    </nav>
   </aside>
   <div class="workspace">
     <header class="topbar">
@@ -1926,23 +1956,48 @@ $('toggle-drama-filters').addEventListener('click', event => {
 });
 
 const workspaceViews = [...document.querySelectorAll('[data-workspace-view]')];
+function setMenuExpanded(button, expanded) {
+  button.setAttribute('aria-expanded', String(expanded));
+  $(button.getAttribute('aria-controls')).hidden = !expanded;
+}
+for (const button of document.querySelectorAll('[data-menu-toggle]')) {
+  button.addEventListener('click', () => setMenuExpanded(button, button.getAttribute('aria-expanded') !== 'true'));
+}
+
 function showWorkspaceView() {
   const current = location.hash === '#original-library' ? 'drama' : 'cp';
-  for (const button of workspaceViews) {
-    const active = button.dataset.workspaceView === current;
-    button.classList.toggle('active', active);
-    if (active) button.setAttribute('aria-current', 'page');
-    else button.removeAttribute('aria-current');
-    $(button.getAttribute('aria-controls')).hidden = !active;
+  const showDrama = current === 'drama';
+  $('drama-view').hidden = !showDrama;
+  $('cp-view').hidden = showDrama;
+  for (const trigger of workspaceViews) {
+    const active = trigger.dataset.workspaceView === current;
+    trigger.classList.toggle('active', active);
+    if (active) trigger.setAttribute('aria-current', 'page');
+    else trigger.removeAttribute('aria-current');
   }
-  $('demo-description').textContent = current === 'drama'
+  for (const [module, group, active] of [
+    [$('content-nav'), $('library-nav'), showDrama],
+    [$('copyright-nav'), $('config-nav'), !showDrama]
+  ]) {
+    module.classList.toggle('active', active);
+    setMenuExpanded(module, active);
+    setMenuExpanded(group, active);
+  }
+  $('demo-description').textContent = showDrama
     ? '交互演示 · 仅演示原始片库相关字段，使用模拟数据，修改仅在当前页面生效'
     : '交互演示 · 模拟数据，修改仅在当前页面生效';
-  if (current === 'drama') renderDramas();
+  if (showDrama) renderDramas();
 }
-for (const button of workspaceViews) {
-  button.addEventListener('click', () => {
-    location.hash = button.dataset.workspaceView === 'drama' ? 'original-library' : '';
+for (const trigger of workspaceViews) {
+  trigger.addEventListener('click', event => {
+    event.preventDefault();
+    const hash = trigger.dataset.workspaceView === 'drama' ? '#original-library' : '';
+    if (location.hash === hash) showWorkspaceView();
+    else location.hash = hash;
+    if (trigger.closest('.sidebar') && narrow.matches) {
+      setSidebar(true);
+      $('nav-toggle').focus();
+    }
   });
 }
 window.addEventListener('hashchange', showWorkspaceView);
