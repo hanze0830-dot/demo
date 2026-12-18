@@ -366,6 +366,20 @@ textarea.control.batch-reason { height: 64px; }
 .batch-table .filename { color: var(--ui-text-primary); overflow-wrap: anywhere; max-width: 145px; }
 .batch-table .reason-cell { min-width: 245px; }
 .batch-table .row-reason textarea { height: 64px; }
+.row-reason-line {
+  display: flex; align-items: center; gap: 12px; min-height: var(--ui-filter-control-height);
+}
+.row-reason-preview { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-reason-preview[data-empty] { color: var(--ui-text-muted); }
+.row-reason-line .link-button { flex: none; padding: 0; font-size: inherit; }
+.batch-table .row-reason-panel td { padding-block: 12px; background: var(--ui-page-bg); }
+.row-reason-panel-content {
+  position: sticky; inset-inline-start: 20px; width: min(100%, calc(100cqw - 40px));
+  display: grid; gap: 8px;
+}
+.row-reason-panel-content label { color: var(--ui-text-primary); font-weight: 550; }
+.row-reason-panel-actions { display: flex; justify-content: flex-end; }
+.batch-grid, .sync-flow .table-scroll { container-type: inline-size; }
 .batch-empty { min-height: 110px; color: var(--ui-text-muted); text-align: center; display: grid; place-items: center; }
 .batch-panel {
   margin: 0 0 12px; padding: 12px; border: 1px solid var(--ui-border);
@@ -518,7 +532,8 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 }
 .batch-table-editable [data-mask] { margin: 0; }
 #batch-fields .batch-table th { position: sticky; top: 0; z-index: var(--ui-z-table-header); }
-#batch-fields .batch-table tbody tr:hover td { background: var(--ui-primary-soft); }
+#batch-fields .batch-table tbody tr:not(.row-reason-panel):hover td,
+.sync-episode-table tbody tr:not(.row-reason-panel):hover td { background: var(--ui-primary-soft); }
 #batch-fields .batch-empty { min-height: 156px; }
 #batch-fields .batch-source-controls {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
@@ -1109,13 +1124,111 @@ ${escapeHTML(value)}</textarea>
     return !message;
   }
 
+  function reasonLengthError(value) {
+    return [...value.trim()].length > MAX_REASON ? `替换原因最多 ${MAX_REASON} 字` : "";
+  }
+
   function validateReason(input, requireText = false) {
     const value = input.value.trim();
     const count = [...value].length;
     document.getElementById(`${input.id}-count`).textContent = `${count} / ${MAX_REASON}`;
-    if (count > MAX_REASON) return errorFor(input, `替换原因最多 ${MAX_REASON} 字`);
+    const lengthError = reasonLengthError(value);
+    if (lengthError) return errorFor(input, lengthError);
     if (requireText && !value) return errorFor(input, "请输入要批量填写的替换原因");
     return errorFor(input, "");
+  }
+
+  function createTableReasonEditor(container, onInput) {
+    const buttonSelector = "[data-row-reason-toggle]";
+    const bindings = new WeakMap();
+    let expanded = null;
+
+    function refresh(element) {
+      const button = $(buttonSelector, element);
+      if (!button) return;
+      const {row, name} = bindings.get(button);
+      const value = row.reason.trim();
+      const summary = $("[data-row-reason-preview]", element);
+      const label = value ? "编辑原因" : "填写原因";
+      summary.textContent = value || "未填写";
+      summary.title = value;
+      summary.toggleAttribute("data-empty", !value);
+      button.textContent = label;
+      button.setAttribute("aria-label", `${label}，${name}`);
+      $(".error", button.closest("td")).textContent = expanded?.button === button ? "" : reasonLengthError(value);
+    }
+
+    function close(restoreFocus = false) {
+      if (!expanded) return;
+      const {button, panel} = expanded;
+      expanded = null;
+      panel.remove();
+      button.setAttribute("aria-expanded", "false");
+      button.removeAttribute("aria-controls");
+      refresh(button.closest("td"));
+      if (restoreFocus) button.focus();
+    }
+
+    function render(cell, {row, id, name, hint}) {
+      if (expanded && expanded.button.closest("td") === cell) close();
+      if (!row) {
+        cell.innerHTML = `<span class="center-text">${escapeHTML(hint)}</span>`;
+        return;
+      }
+      cell.innerHTML = `<div class="row-reason-line">
+        <span class="row-reason-preview" data-row-reason-preview="${id}"></span>
+        <button class="link-button" type="button" data-row-reason-toggle="${id}" aria-expanded="false" aria-describedby="${id}-summary-error"></button>
+      </div><p class="error" id="${id}-summary-error"></p>`;
+      bindings.set($(buttonSelector, cell), {row, id, name});
+      refresh(cell);
+    }
+
+    function open(element) {
+      const button = $(buttonSelector, element);
+      if (!button) return;
+      if (expanded?.button === button) {
+        expanded.input.focus();
+        return;
+      }
+      close();
+      const {row, id, name} = bindings.get(button);
+      const tableRow = button.closest("tr");
+      const panel = document.createElement("tr");
+      panel.className = "row-reason-panel";
+      panel.id = `${id}-panel`;
+      panel.innerHTML = `<td class="left" colspan="${tableRow.cells.length}">
+        <div class="row-reason-panel-content">
+          <label for="${id}">${escapeHTML(name)}</label>
+          ${reasonEditor(id, {value: row.reason, dense: true})}
+          <div class="row-reason-panel-actions"><button class="button" type="button" data-row-reason-done>完成</button></div>
+        </div>
+      </td>`;
+      tableRow.after(panel);
+      const input = $(".reason-input", panel);
+      expanded = {button, panel, input};
+      button.setAttribute("aria-expanded", "true");
+      button.setAttribute("aria-controls", panel.id);
+      refresh(button.closest("td"));
+      validateReason(input);
+      input.setSelectionRange(input.value.length, input.value.length);
+      input.focus();
+      input.addEventListener("input", () => {
+        row.reason = input.value;
+        row.reasonChapter = row.chapter;
+        refresh(button.closest("td"));
+        onInput();
+      });
+    }
+
+    container.addEventListener("click", event => {
+      const button = event.target.closest(buttonSelector);
+      if (button) {
+        if (expanded?.button === button) close(true);
+        else open(button.closest("td"));
+      }
+      if (event.target.closest("[data-row-reason-done]")) close(true);
+    });
+    return {render, refresh, open, close};
   }
 
   function insertPhrase(button) {
@@ -1256,6 +1369,7 @@ ${escapeHTML(value)}</textarea>
   let singleEpisode = null;
   let singleVideo = null;
   let batchRows = [];
+  let batchReasonRows;
   let batchWithoutSubtitles = false;
   let batchArchive = null;
   let batchLoadedAddress = "";
@@ -2450,6 +2564,7 @@ ${escapeHTML(value)}</textarea>
     $("#batch-location").setAttribute("aria-describedby", "batch-location-error");
     $("#batch-address").setAttribute("aria-describedby", "batch-address-error");
     $("#batch-reason-editor").innerHTML = reasonEditor("batch-reason", {name: "批量替换原因", required: true});
+    batchReasonRows = createTableReasonEditor($("#batch-list"), updateBatchScope);
     $("#batch-location").addEventListener("change", () => {
       updateBatchLocation();
       invalidateBatchRows("上传位置已更改，请重新上传。");
@@ -2682,6 +2797,7 @@ ${escapeHTML(value)}</textarea>
   }
 
   function renderBatchTable() {
+    batchReasonRows.close();
     const rowStart = content => batchWithoutSubtitles ? content : `<div class="batch-row-start">${content}</div>`;
     $("#batch-list").innerHTML = batchRows.map((row, index) => {
       const chapterID = `batch-chapter-${row.id}`;
@@ -2736,13 +2852,12 @@ ${escapeHTML(value)}</textarea>
       coverage.innerHTML = batchCoverageLabel(status);
       const reasonCell = $(".reason-cell", tableRow);
       if (status === "replace") {
-        reasonCell.innerHTML = reasonEditor(`row-reason-${row.id}`, {
-          value: row.reason, name: `第${row.chapter}集替换原因`, dense: true
+        batchReasonRows.render(reasonCell, {
+          row, id: `row-reason-${row.id}`, name: `第${row.chapter}集替换原因`
         });
-        validateReason($(".reason-input", reasonCell));
       } else {
         const hints = {new: "新增视频，无需填写", masked: "已屏蔽", invalid: "请确认章节后填写"};
-        reasonCell.innerHTML = `<span class="center-text">${hints[status]}</span>`;
+        batchReasonRows.render(reasonCell, {hint: hints[status]});
       }
     }
     updateBatchScope();
@@ -2769,6 +2884,7 @@ ${escapeHTML(value)}</textarea>
   }
 
   function toggleBatchPanel(open) {
+    if (open) batchReasonRows.close();
     $("#batch-reason-panel").hidden = !open;
     $("#toggle-batch-reason").setAttribute("aria-expanded", String(open));
     const input = $("#batch-reason");
@@ -2829,13 +2945,6 @@ ${escapeHTML(value)}</textarea>
       updateBatchRows();
       if (cleared) showBatchFeedback("该行的目标章节已更改，原替换原因已清空。");
     }
-    if (input.id.startsWith("row-reason-")) {
-      const id = Number(input.id.replace("row-reason-", ""));
-      const row = batchRows.find(item => item.id === id);
-      row.reason = input.value;
-      row.reasonChapter = row.chapter;
-      updateBatchScope();
-    }
   });
 
   batchForm.addEventListener("keydown", event => {
@@ -2875,8 +2984,8 @@ ${escapeHTML(value)}</textarea>
       $("#batch-reason").focus();
       return;
     }
-    const firstError = $$("#batch-list .reason-input").filter(input => !validateReason(input))[0];
-    if (firstError) return firstError.focus();
+    const invalidReason = included.find(row => canSetReason(row) && reasonLengthError(row.reason));
+    if (invalidReason) return batchReasonRows.open($(`#batch-row-${invalidReason.id}`));
     const replacementCount = included.filter(willReplaceBatchVideo).length;
     const saved = included.map(row => ({
       chapter: row.chapter, filename: row.file.name, reason: canSetReason(row) ? row.reason.trim() : ""
@@ -3192,9 +3301,9 @@ ${escapeHTML(value)}</textarea>
           batchInput.focus();
           return false;
         }
-        const invalidReason = replacing.map(({source}) => reasonInput(source)).find(editor => !validateReason(editor));
+        const invalidReason = replacing.find(({reason}) => reasonLengthError(reason));
         if (invalidReason) {
-          invalidReason.focus();
+          syncReasonRows.open(invalidReason.element);
           return false;
         }
         const destination = target;
@@ -3243,8 +3352,7 @@ ${escapeHTML(value)}</textarea>
     const batchOpen = $("#subtitle-sync-batch-open");
     const batchInput = $(`#${batchReasonID}`);
     const batchApply = $("#subtitle-sync-batch-apply");
-    const reasonID = source => `subtitle-sync-row-reason-${source}`;
-    const reasonInput = source => $(`#${reasonID(source)}`, options);
+    const syncReasonRows = createTableReasonEditor(options, updateSelected);
 
     function updateBatchScope(selected) {
       const count = selected.length;
@@ -3256,6 +3364,7 @@ ${escapeHTML(value)}</textarea>
     }
 
     function setBatchPanel(open, moveFocus = true) {
+      if (open) syncReasonRows.close();
       batchPanel.hidden = !open;
       batchOpen.setAttribute("aria-expanded", String(open));
       if (!open) {
@@ -3275,7 +3384,7 @@ ${escapeHTML(value)}</textarea>
       let firstInvalid = null;
       const replacing = [];
       for (const mapping of mappings) {
-        const {chapter, source, element, reason} = mapping;
+        const {chapter, source, element} = mapping;
         const checked = $("[data-sync-episode]", element).checked;
         const control = $("[data-sync-target]", element);
         control.disabled = !checked;
@@ -3297,11 +3406,10 @@ ${escapeHTML(value)}</textarea>
         element.dataset.reasonState = reasonState;
         const cell = $(".reason-cell", element);
         if (canEdit) {
-          cell.innerHTML = reasonEditor(reasonID(source), {value: reason, name: `目标第${chapter}集替换原因`, dense: true});
-          validateReason(reasonInput(source));
+          syncReasonRows.render(cell, {row: mapping, id: `subtitle-sync-row-reason-${source}`, name: `目标第${chapter}集替换原因`});
         } else {
           const hints = {replace: "勾选后填写", new: "新增视频，无需填写", invalid: "请确认章节后填写"};
-          cell.innerHTML = `<span class="center-text">${hints[status]}</span>`;
+          syncReasonRows.render(cell, {hint: hints[status]});
         }
       }
       const count = selected.length;
@@ -3318,6 +3426,7 @@ ${escapeHTML(value)}</textarea>
       const match = subtitleSyncTargets.find(item => item.id === input.value.trim()) || null;
       if (match === target) return;
       if (!batchPanel.hidden) setBatchPanel(false, false);
+      syncReasonRows.close();
       target = match;
       dialogFeedback.hidden = true;
       preview.hidden = !target;
@@ -3385,10 +3494,6 @@ ${escapeHTML(value)}</textarea>
           dialogFeedback.className = "dialog-message feedback failure";
         }
         updateSelected();
-      } else if (editor.matches(".reason-input")) {
-        mapping.reason = editor.value;
-        mapping.reasonChapter = mapping.chapter;
-        updateSelected();
       }
     });
     batchOpen.addEventListener("click", () => setBatchPanel(batchPanel.hidden));
@@ -3397,13 +3502,12 @@ ${escapeHTML(value)}</textarea>
     batchApply.addEventListener("click", () => {
       const {replacing} = updateSelected();
       if (!replacing.length || !validateReason(batchInput, true)) return;
+      syncReasonRows.close();
       const reason = batchInput.value.trim();
       for (const mapping of replacing) {
         mapping.reason = reason;
         mapping.reasonChapter = mapping.chapter;
-        const editor = reasonInput(mapping.source);
-        editor.value = reason;
-        validateReason(editor);
+        syncReasonRows.refresh(mapping.element);
       }
       setBatchPanel(false);
       showToast(`已填写 ${replacing.length} 集替换原因，可逐集修改。`);
