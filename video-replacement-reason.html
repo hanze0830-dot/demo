@@ -388,6 +388,19 @@ textarea.control.batch-reason { height: 64px; }
 }
 .batch-panel h3 { font-size: 13px; font-weight: 550; color: var(--ui-text-primary); }
 .batch-panel .field-label { padding-top: 4px; }
+.batch-reason-scope { display: grid; gap: 6px; min-width: 0; }
+.batch-reason-scope-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.batch-reason-scope-head h4 { margin: 0; color: var(--ui-text-primary); font-size: var(--ui-font-size-body); font-weight: 550; }
+.batch-reason-scope-actions { display: flex; align-items: center; gap: 6px; }
+.batch-reason-scope-actions .button { min-height: 30px; }
+.batch-reason-episodes {
+  display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px; min-width: 0;
+  max-height: min(144px, 26dvh); overflow: auto; padding: 4px;
+  background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control);
+}
+.batch-reason-episodes .choice { min-width: 0; max-width: 100%; height: auto; min-height: var(--ui-choice-height); white-space: normal; }
+.batch-reason-episodes .choice span { min-width: 0; overflow-wrap: anywhere; }
+.batch-reason-episodes .hint { margin: 4px; }
 .batch-panel-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .batch-panel-note { color: var(--ui-text-secondary); margin-right: auto; font-size: 12px; }
 .feedback { padding: 9px 12px; border-radius: var(--ui-radius-status); font-size: 12px; }
@@ -1231,6 +1244,80 @@ ${escapeHTML(value)}</textarea>
     return {render, refresh, open, close};
   }
 
+  function batchReasonPickerMarkup(prefix) {
+    return `<div class="batch-reason-scope">
+      <div class="batch-reason-scope-head">
+        <h4 id="${prefix}-episodes-title">应用集数</h4>
+        <div class="batch-reason-scope-actions">
+          <button class="button" id="${prefix}-select-all" type="button" data-batch-reason-select-all aria-label="全选应用集数">全选</button>
+          <button class="button" id="${prefix}-clear" type="button" data-batch-reason-clear aria-label="清空应用集数">清空</button>
+        </div>
+      </div>
+      <div class="batch-reason-episodes" id="${prefix}-episodes" role="group" aria-labelledby="${prefix}-episodes-title" data-batch-reason-options></div>
+    </div>`;
+  }
+
+  function createBatchReasonPicker(panel) {
+    const options = $("[data-batch-reason-options]", panel);
+    const all = $("[data-batch-reason-select-all]", panel);
+    const clear = $("[data-batch-reason-clear]", panel);
+    const input = $("textarea", panel);
+    const scope = $(".batch-panel-note", panel);
+    const apply = $("[data-batch-reason-apply]", panel);
+    const optionSelector = "[data-batch-reason-episode]";
+    let candidates = [];
+    let selected = new Set();
+
+    function selectedRows() {
+      return candidates.filter(({key}) => selected.has(key)).map(({row}) => row);
+    }
+
+    function updateControls() {
+      const rows = selectedRows();
+      const filled = rows.filter(row => row.reason.trim()).length;
+      const draft = input.value.trim();
+      for (const option of $$(optionSelector, options)) option.checked = selected.has(option.dataset.batchReasonEpisode);
+      all.disabled = rows.length === candidates.length;
+      clear.disabled = rows.length === 0;
+      apply.disabled = rows.length === 0 || !draft || Boolean(reasonLengthError(draft));
+      const message = `已选 ${rows.length} 集，将覆盖 ${filled} 集已填原因`;
+      if (scope.textContent !== message) scope.textContent = message;
+    }
+
+    function update(choices, {selectAll = false} = {}) {
+      const keys = new Set(choices.map(({key}) => key));
+      selected = selectAll ? keys : new Set([...selected].filter(key => keys.has(key)));
+      if (!options.childElementCount || choices.length !== candidates.length ||
+        choices.some(({key}, index) => key !== candidates[index].key)) {
+        options.innerHTML = choices.length ? choices.map(({key, label, row}) => `<label class="choice">
+          <input type="checkbox" data-batch-reason-episode="${escapeHTML(key)}" value="${row.chapter}">
+          <span>${escapeHTML(label)}</span>
+        </label>`).join("") : '<p class="hint">暂无可填写替换原因的剧集</p>';
+      }
+      candidates = choices;
+      updateControls();
+    }
+
+    options.addEventListener("change", event => {
+      const option = event.target;
+      if (!option.matches(optionSelector)) return;
+      if (option.checked) selected.add(option.dataset.batchReasonEpisode);
+      else selected.delete(option.dataset.batchReasonEpisode);
+      updateControls();
+    });
+    all.addEventListener("click", () => {
+      selected = new Set(candidates.map(({key}) => key));
+      updateControls();
+      clear.focus();
+    });
+    clear.addEventListener("click", () => {
+      selected.clear();
+      updateControls();
+      all.focus();
+    });
+    return {update, selectedRows};
+  }
+
   function insertPhrase(button) {
     const input = document.getElementById(button.dataset.phraseTarget);
     const insertionPoint = positionedReasons.has(input) ? input.selectionStart : input.value.length;
@@ -1370,6 +1457,7 @@ ${escapeHTML(value)}</textarea>
   let singleVideo = null;
   let batchRows = [];
   let batchReasonRows;
+  let batchReasonPicker;
   let batchWithoutSubtitles = false;
   let batchArchive = null;
   let batchLoadedAddress = "";
@@ -2541,11 +2629,12 @@ ${escapeHTML(value)}</textarea>
         </header>
         <section class="batch-panel" id="batch-reason-panel" aria-labelledby="batch-panel-title" hidden>
           <h3 id="batch-panel-title">批量填写替换原因</h3>
+          ${batchReasonPickerMarkup("batch-reason")}
           <div id="batch-reason-editor"></div>
           <div class="batch-panel-foot">
             <p class="batch-panel-note" id="batch-scope" aria-live="polite"></p>
             <button class="button" id="batch-reason-cancel" type="button">取消填写</button>
-            <button class="button" id="batch-reason-apply" type="button" disabled>应用到待替换行</button>
+            <button class="button" id="batch-reason-apply" type="button" data-batch-reason-apply disabled>应用到所选集</button>
           </div>
         </section>
         <div class="table-scroll batch-grid" tabindex="0" aria-label="上传文件清单">
@@ -2565,6 +2654,7 @@ ${escapeHTML(value)}</textarea>
     $("#batch-address").setAttribute("aria-describedby", "batch-address-error");
     $("#batch-reason-editor").innerHTML = reasonEditor("batch-reason", {name: "批量替换原因", required: true});
     batchReasonRows = createTableReasonEditor($("#batch-list"), updateBatchScope);
+    batchReasonPicker = createBatchReasonPicker($("#batch-reason-panel"));
     $("#batch-location").addEventListener("change", () => {
       updateBatchLocation();
       invalidateBatchRows("上传位置已更改，请重新上传。");
@@ -2873,14 +2963,11 @@ ${escapeHTML(value)}</textarea>
     return cleared;
   }
 
-  function updateBatchScope() {
+  function updateBatchScope({selectAll = false} = {}) {
     const replacing = batchRows.filter(canSetReason);
-    const filled = replacing.filter(row => row.reason.trim()).length;
-    $("#toggle-batch-reason").disabled = !replacing.length;
+    $("#toggle-batch-reason").disabled = !replacing.length && $("#batch-reason-panel").hidden;
     $("#batch-selection").textContent = batchRows.length ? `待替换 ${replacing.length} 条` : "";
-    const draft = $("#batch-reason").value.trim();
-    $("#batch-reason-apply").disabled = !replacing.length || !draft || [...draft].length > MAX_REASON;
-    $("#batch-scope").textContent = `适用 ${replacing.length} 条，将覆盖 ${filled} 条已填原因`;
+    batchReasonPicker.update(replacing.map(row => ({key: `${row.id}:${row.chapter}`, label: `第${row.chapter}集`, row})), {selectAll});
   }
 
   function toggleBatchPanel(open) {
@@ -2890,15 +2977,16 @@ ${escapeHTML(value)}</textarea>
     const input = $("#batch-reason");
     input.value = "";
     validateReason(input);
-    updateBatchScope();
+    updateBatchScope({selectAll: open});
     if (open) input.focus();
     else if (!$("#toggle-batch-reason").disabled) $("#toggle-batch-reason").focus();
   }
 
   function applyBatchDraft() {
+    const replacing = batchReasonPicker.selectedRows();
+    if (!replacing.length) return;
     const input = $("#batch-reason");
     if (!validateReason(input, true)) return input.focus();
-    const replacing = batchRows.filter(canSetReason);
     for (const row of replacing) {
       row.reason = input.value.trim();
       row.reasonChapter = row.chapter;
@@ -3278,11 +3366,12 @@ ${escapeHTML(value)}</textarea>
           </div>
           <section class="batch-panel" id="subtitle-sync-batch-panel" aria-labelledby="subtitle-sync-batch-title" hidden>
             <h3 id="subtitle-sync-batch-title"><label for="${batchReasonID}">批量填写替换原因</label></h3>
+            ${batchReasonPickerMarkup("subtitle-sync-batch")}
             ${reasonEditor(batchReasonID, {required: true})}
             <div class="batch-panel-foot">
               <p class="batch-panel-note" id="subtitle-sync-batch-scope" role="status"></p>
               <button class="button" type="button" id="subtitle-sync-batch-cancel">取消填写</button>
-              <button class="button" type="button" id="subtitle-sync-batch-apply" disabled>应用到待替换行</button>
+              <button class="button" type="button" id="subtitle-sync-batch-apply" data-batch-reason-apply disabled>应用到所选集</button>
             </div>
           </section>
           <div id="subtitle-sync-options"></div>
@@ -3353,14 +3442,15 @@ ${escapeHTML(value)}</textarea>
     const batchInput = $(`#${batchReasonID}`);
     const batchApply = $("#subtitle-sync-batch-apply");
     const syncReasonRows = createTableReasonEditor(options, updateSelected);
+    const syncBatchPicker = createBatchReasonPicker(batchPanel);
 
-    function updateBatchScope(selected) {
-      const count = selected.length;
-      const filled = selected.filter(({reason}) => Boolean(reason.trim())).length;
-      const draft = batchInput.value.trim();
-      batchOpen.disabled = count === 0 && batchPanel.hidden;
-      batchApply.disabled = !count || !draft || [...draft].length > MAX_REASON;
-      $("#subtitle-sync-batch-scope").textContent = `适用 ${count} 集，将覆盖 ${filled} 集已填原因`;
+    function updateBatchScope(replacing, selectAll) {
+      batchOpen.disabled = replacing.length === 0 && batchPanel.hidden;
+      syncBatchPicker.update(replacing.map(row => ({
+        key: `${row.source}:${row.chapter}`,
+        label: row.source === row.chapter ? `第${row.chapter}集` : `源第${row.source}集 → 目标第${row.chapter}集`,
+        row
+      })), {selectAll});
     }
 
     function setBatchPanel(open, moveFocus = true) {
@@ -3371,11 +3461,11 @@ ${escapeHTML(value)}</textarea>
         batchInput.value = "";
         validateReason(batchInput);
       }
-      updateSelected();
+      updateSelected({selectAll: open});
       if (moveFocus) (open ? batchInput : batchOpen.disabled ? pickAll : batchOpen).focus();
     }
 
-    function updateSelected() {
+    function updateSelected({selectAll = false} = {}) {
       const selected = mappings.filter(({element}) => $("[data-sync-episode]", element).checked);
       const countsByTarget = new Map();
       for (const {chapter} of selected) {
@@ -3417,7 +3507,7 @@ ${escapeHTML(value)}</textarea>
       pickAll.disabled = count === mappings.length;
       clear.disabled = count === 0;
       save.disabled = count === 0;
-      updateBatchScope(replacing);
+      updateBatchScope(replacing, selectAll);
       return {selected, replacing, firstInvalid};
     }
 
@@ -3500,7 +3590,7 @@ ${escapeHTML(value)}</textarea>
     batchInput.addEventListener("input", updateSelected);
     $("#subtitle-sync-batch-cancel").addEventListener("click", () => setBatchPanel(false));
     batchApply.addEventListener("click", () => {
-      const {replacing} = updateSelected();
+      const replacing = syncBatchPicker.selectedRows();
       if (!replacing.length || !validateReason(batchInput, true)) return;
       syncReasonRows.close();
       const reason = batchInput.value.trim();
