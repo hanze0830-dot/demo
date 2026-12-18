@@ -840,9 +840,17 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 .sync-episode-heading { justify-content: space-between; }
 .sync-episode-actions .button { min-height: var(--ui-toolbar-button-height); }
 .sync-episode-count { color: var(--ui-text-secondary); font-size: var(--ui-font-size-compact); }
-.sync-episode-options { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.sync-episode-options .choice { justify-content: flex-start; }
-.sync-episode-options .choice:focus-within { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+.media-action-dialog .dialog-body .sync-episode-table { min-width: 0; table-layout: fixed; }
+.sync-episode-table th, .sync-episode-table td { height: auto; padding: 6px 12px; }
+.sync-episode-table tbody :is(th, td) { vertical-align: top; }
+.sync-episode-table td:first-child { padding-top: 13px; }
+.sync-episode-table th[scope="row"] { color: var(--ui-text-primary); font-weight: 500; padding-top: 13px; border-bottom: 1px solid var(--ui-border); }
+.sync-episode-table tr:last-child :is(th, td) { border-bottom: 0; }
+.sync-episode-table col:first-child { width: 58px; }
+.sync-episode-table col:nth-child(2) { width: 23%; }
+.sync-episode-table .control { height: var(--ui-toolbar-button-height); }
+.sync-episode-table .select-wrap .icon { top: 9px; }
+.sync-episode-table [type="checkbox"] { margin: 0; }
 #subtitle-sync-reason { height: 64px; }
 @media (max-width: 680px) {
   .desktop-workspace-tab, .side .nav-item[data-demo-page] { display: none; }
@@ -2920,12 +2928,12 @@ ${escapeHTML(value)}</textarea>
     }
   ];
   const subtitleSyncTargets = [
-    {id: "4200900210", name: "云端旧约（演示发布版）", alias: "A Promise in the Clouds", language: "英语"},
-    {id: "4200900211", name: "云端旧约（演示校对版）", alias: "Cloudbound Promise", language: "英语"},
-    {id: "4200900212", name: "云端旧约（演示空集版）", alias: "Cloudbound Draft", language: "英语", empty: true}
-  ].map(target => ({
+    {id: "4200900210", name: "云端旧约（演示发布版）", alias: "A Promise in the Clouds", language: "英语", episodeNumbers: [1, 2, 3, 4, 5]},
+    {id: "4200900211", name: "云端旧约（演示校对版）", alias: "Cloudbound Promise", language: "英语", episodeNumbers: [1, 2, 4, 5, 6]},
+    {id: "4200900212", name: "云端旧约（演示空集版）", alias: "Cloudbound Draft", language: "英语", episodeNumbers: []}
+  ].map(({episodeNumbers, ...target}) => ({
     ...target,
-    chapters: new Map(target.empty ? [] : composeEpisodes.map(({number}) => [
+    chapters: new Map(episodeNumbers.map(number => [
       number, {filename: `video-${String(number).padStart(2, "0")}.mp4`}
     ]))
   }));
@@ -3151,7 +3159,7 @@ ${escapeHTML(value)}</textarea>
               <button class="button" type="button" id="subtitle-sync-clear">清空</button>
             </div>
           </div>
-          <div class="sync-episode-options" id="subtitle-sync-options" role="group" aria-labelledby="subtitle-sync-episode-title"></div>
+          <div id="subtitle-sync-options"></div>
         </section>
         <section class="sync-flow-section" aria-labelledby="subtitle-sync-reason-title">
           <h3 id="subtitle-sync-reason-title"><label for="${reasonID}">替换原因</label></h3>
@@ -3160,8 +3168,12 @@ ${escapeHTML(value)}</textarea>
       </div>`,
       onSubmit() {
         if (!target || mediaActionDialog.dataset.loading) return false;
-        const selected = $$("[data-sync-episode]:checked").map(input => Number(input.value));
+        const {selected, firstInvalid} = updateSelected();
         if (!selected.length) return false;
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return false;
+        }
         const reason = document.getElementById(reasonID);
         if (!validateReason(reason)) {
           reason.focus();
@@ -3173,11 +3185,11 @@ ${escapeHTML(value)}</textarea>
         submitDemo(mediaActionDialog, $("#subtitle-sync-save"), () => {
           const time = new Date(Date.UTC(2026, 10, 18, 11, ++composeSyncSequence)).toISOString().slice(0, 16);
           const updated = composeDisplayTime(time);
-          for (const chapter of selected) {
+          for (const {source, chapter} of selected) {
             const video = destination.chapters.get(chapter);
-            const filename = `compose-${row.key}-${String(chapter).padStart(2, "0")}.mp4`;
+            const filename = `compose-${row.key}-${String(source).padStart(2, "0")}.mp4`;
             if (video.filename) replacements.push({
-              kind: "subtitle-sync", chapter, dramaId: destination.id,
+              kind: "subtitle-sync", chapter, sourceChapter: source, dramaId: destination.id,
               oldFile: video.filename, newFile: filename, reason: cause, created: updated
             });
             Object.assign(video, {filename, updated});
@@ -3186,7 +3198,7 @@ ${escapeHTML(value)}</textarea>
           row.updated = time;
           renderComposeRows();
           const feedback = $("#compose-feedback");
-          const names = selected.map(number => `第${number}集`);
+          const names = selected.map(({source, chapter}) => `源第${source}集 → 目标第${chapter}集`);
           feedback.textContent = `${message}（${names.join("、")}）。`;
           feedback.hidden = false;
         }, message, {busyLabel: "同步中…"});
@@ -3210,12 +3222,31 @@ ${escapeHTML(value)}</textarea>
     const clear = $("#subtitle-sync-clear");
 
     function updateSelected() {
-      const boxes = $$("[data-sync-episode]", options);
-      const count = boxes.filter(box => box.checked).length;
+      const rows = $$("[data-sync-episode]", options).map(box => {
+        const control = $("select", box.closest("tr"));
+        control.disabled = !box.checked;
+        if (box.checked) control.setAttribute("aria-required", "true");
+        else control.removeAttribute("aria-required");
+        return {checked: box.checked, control, source: Number(box.value), chapter: Number(control.value)};
+      });
+      const selected = rows.filter(mapping => mapping.checked);
+      const count = selected.length;
+      const countsByTarget = new Map();
+      for (const {chapter} of selected) {
+        countsByTarget.set(chapter, (countsByTarget.get(chapter) || 0) + 1);
+      }
+      let firstInvalid = null;
+      for (const {checked, chapter, control} of rows) {
+        let message = "";
+        if (checked && !target.chapters.has(chapter)) message = "请选择覆盖目标集";
+        else if (checked && countsByTarget.get(chapter) > 1) message = "该目标集已被其他源集选择";
+        if (!errorFor(control, message)) firstInvalid ||= control;
+      }
       $("#subtitle-sync-count").textContent = `已选择 ${count} 集`;
-      pickAll.disabled = !boxes.length || count === boxes.length;
+      pickAll.disabled = count === rows.length;
       clear.disabled = count === 0;
       save.disabled = count === 0;
+      return {selected, firstInvalid};
     }
 
     function updateTarget() {
@@ -3229,11 +3260,34 @@ ${escapeHTML(value)}</textarea>
         const id = `subtitle-sync-target-${key}`;
         return field(id, label, textInput(id, target[key], {readonly: true}));
       }).join("") : "";
-      const eligible = target ? row.episodes.filter(episode =>
-        episode.status === "成功" && target.chapters.has(episode.number)) : [];
-      options.innerHTML = eligible.length ? eligible.map(episode =>
-        `<label class="choice"><input type="checkbox" data-sync-episode value="${episode.number}">${escapeHTML(episode.name)}</label>`
-      ).join("") : '<p class="hint">该目标暂无可同步集数。</p>';
+      const sourceEpisodes = row.episodes.filter(episode => episode.status === "成功");
+      const targetEpisodes = target ? [...target.chapters.keys()] : [];
+      if (sourceEpisodes.length && targetEpisodes.length) {
+        const choices = [["", "请选择"], ...targetEpisodes.map(number => [number, `第${number}集`])];
+        options.innerHTML = `<div class="table-scroll">
+          <table class="sync-episode-table" aria-labelledby="subtitle-sync-episode-title">
+            <colgroup><col><col><col></colgroup>
+            <thead><tr><th scope="col">选择</th><th scope="col" class="left">源集</th><th scope="col" class="left">覆盖目标集</th></tr></thead>
+            <tbody>${sourceEpisodes.map(({number, name}) => {
+              const id = `subtitle-sync-map-${number}`;
+              return `<tr>
+                <td><input type="checkbox" data-sync-episode value="${number}" aria-label="选择源${escapeHTML(name)}"></td>
+                <th class="left" scope="row">${escapeHTML(name)}</th>
+                <td class="left">${selectField(id, choices)}<p class="error" id="${id}-error" aria-live="polite"></p></td>
+              </tr>`;
+            }).join("")}</tbody>
+          </table>
+        </div>`;
+        for (const {number, name} of sourceEpisodes) {
+          const control = $(`#subtitle-sync-map-${number}`, options);
+          control.dataset.syncTarget = number;
+          control.setAttribute("aria-label", `源${name}的覆盖目标集`);
+          control.setAttribute("aria-describedby", `${control.id}-error`);
+          control.value = target.chapters.has(number) ? String(number) : "";
+        }
+      } else {
+        options.innerHTML = target ? '<p class="hint">该目标暂无可同步集数。</p>' : "";
+      }
       updateSelected();
     }
 
