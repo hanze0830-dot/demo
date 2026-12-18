@@ -825,10 +825,10 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
   width: var(--ui-table-fixed-shadow-width); background: var(--ui-table-fixed-shadow-right); pointer-events: none;
 }
 .compose-table tr:hover td.compose-actions-cell { background: var(--ui-primary-soft); }
-.sync-flow { display: grid; gap: 14px; }
+.sync-flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .sync-flow .inline-demo { margin: 0; }
 .sync-flow-section {
-  display: grid; gap: 12px; padding: 14px 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px;
   border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card-form);
 }
 .sync-flow-section h3 {
@@ -840,6 +840,7 @@ select.control { appearance: none; padding-right: 36px; cursor: pointer; }
 .sync-episode-heading { justify-content: space-between; }
 .sync-episode-actions .button { min-height: var(--ui-toolbar-button-height); }
 .sync-episode-count { color: var(--ui-text-secondary); font-size: var(--ui-font-size-compact); }
+.sync-flow .table-scroll:focus-visible { outline-offset: -2px; }
 .media-action-dialog .dialog-body .sync-episode-table { min-width: 306px; table-layout: fixed; }
 .sync-episode-table th, .sync-episode-table td { height: auto; padding: 6px 12px; }
 .sync-episode-table tbody :is(th, td) { vertical-align: top; }
