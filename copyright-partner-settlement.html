@@ -332,6 +332,12 @@
       <a href="#internal-pane" id="show-internal">内容中台</a>
       <a href="#merchant-pane" id="show-merchant">版权合作平台</a>
     </nav>
+    <label class="demo-accounts" id="demo-operators">演示操作人
+      <select id="demo-operator">
+        <option>运营 A</option>
+        <option>财务 B</option>
+      </select>
+    </label>
     <label class="demo-accounts" id="demo-accounts" hidden>演示账号
       <select id="demo-account" aria-label="演示账号">
         <option value="partner-demo-a" data-merchant-name="星河阅读">合作方 A · 星河阅读</option>
@@ -358,14 +364,14 @@
     </div>
     <div class="settle-nav">
       <div class="settle-nav-group"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16m-11 5h4"/></svg>财务管理<svg class="settle-nav-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></div>
-      <div class="settle-nav-current" aria-current="page">结算单管理</div>
+      <div class="settle-nav-current" aria-current="page">引入剧结算数据-手动</div>
     </div>
   </aside>
 
   <div class="settle-workspace">
     <header class="settle-topbar">
-      <span class="settle-tab">结算单管理</span>
-      <span class="settle-operator"><span class="settle-avatar" aria-hidden="true">财</span>财务运营</span>
+      <span class="settle-tab">引入剧结算数据-手动</span>
+      <span class="settle-operator"><span class="settle-avatar" id="settle-operator-avatar" aria-hidden="true">运</span><span id="settle-operator-name">运营 A</span></span>
     </header>
     <main class="settle-main">
       <section class="settle-card" aria-label="筛选条件">
@@ -400,14 +406,14 @@
 
       <section class="settle-card settle-results" aria-labelledby="settle-title">
         <header class="settle-toolbar">
-          <h1 id="settle-title">结算单管理</h1>
+          <h1 id="settle-title">引入剧结算数据-手动</h1>
           <button type="button" class="settle-btn settle-primary" id="settle-import">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>导入原始数据
           </button>
         </header>
         <div class="settle-table-wrap">
           <table class="settle-table settle-batch-table">
-            <thead><tr><th scope="col">结算周期</th><th scope="col">批次</th><th scope="col">明细条数</th><th scope="col">合作方账号数</th><th scope="col">锁账状态</th><th scope="col">导入时间</th><th scope="col">锁账时间</th><th scope="col">操作</th></tr></thead>
+            <thead><tr><th scope="col">结算周期</th><th scope="col">批次</th><th scope="col">明细条数</th><th scope="col">合作方账号数</th><th scope="col">锁账状态</th><th scope="col">导入时间</th><th scope="col">锁账时间</th><th scope="col">操作人</th><th scope="col">操作</th></tr></thead>
             <tbody id="settle-rows"></tbody>
           </table>
         </div>
@@ -567,7 +573,13 @@
   .internal-pane .settle-table .settle-name { color: var(--ui-text-primary); font-weight: 550; }
   .internal-pane .settle-table .settle-text-left { text-align: left; }
   .internal-pane .settle-table .settle-mono { font: 11px/1.65 var(--ui-font-mono); }
-  .internal-pane .settle-batch-table { min-width: 940px; }
+  .internal-pane .settle-batch-table { min-width: 1040px; }
+  .internal-pane .settle-batch-operators {
+    display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 8px;
+    width: max-content; min-width: 90px; max-width: 160px; margin: 0 auto; text-align: left;
+  }
+  .internal-pane .settle-batch-operators dd { margin: 0; color: var(--ui-text-primary); font-weight: 500; overflow-wrap: anywhere; }
+  .internal-pane .settle-batch-operators dd[data-missing] { color: var(--ui-text-muted); font-weight: 400; }
   .internal-pane .settle-link.settle-danger:hover:not(:disabled) { color: var(--ui-danger); }
   .internal-pane .settle-action-group { display: flex; justify-content: center; gap: 12px; }
   .internal-pane .settle-status { display: inline-flex; align-items: center; gap: 6px; height: var(--ui-status-height); padding: 3px 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-status); background: var(--ui-page-bg); color: var(--ui-text-secondary); font-size: 11px; line-height: 18px; white-space: nowrap; }
@@ -655,6 +667,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const privatePane = document.getElementById("internal-pane");
   const get = (id) => privatePane.querySelector("#settle-" + id);
   const app = window.settlementDemo;
+  const operatorSelect = document.getElementById("demo-operator");
+
+  function renderOperator() {
+    get("operator-name").textContent = operatorSelect.value;
+    get("operator-avatar").textContent = operatorSelect.value.charAt(0);
+  }
+
+  operatorSelect.addEventListener("change", renderOperator);
+  renderOperator();
   const headers = ["书籍id", "cpid", "结算金额", "币种", "结算周期", "合作方名称", "cp名称", "合作方账号"];
   // ISO 4217 Currency and Funds codes, SIX List One dated 2026-09-17. Excludes testing and no-currency markers.
   const currencyCodes = new Set(`
@@ -936,6 +957,23 @@ document.addEventListener("DOMContentLoaded", () => {
     renderBatches();
   });
 
+  function batchOperators(batch) {
+    const cell = node("td");
+    const people = node("dl", undefined, "settle-batch-operators");
+    const locked = batch.status === "locked";
+    const operations = [
+      ["导入人", batch.importedBy, "未记录"],
+      ["锁账人", locked ? batch.lockedBy : null, locked ? "未记录" : "—"]
+    ];
+    for (const [label, person, empty] of operations) {
+      const value = node("dd", person || empty);
+      if (!person) value.dataset.missing = "";
+      people.append(node("dt", label), value);
+    }
+    cell.append(people);
+    return cell;
+  }
+
   function renderBatches() {
     const batches = Object.entries(app.getPeriods()).sort(([aId, a], [bId, b]) =>
       batchPeriod(bId, b).localeCompare(batchPeriod(aId, a)) || batchNumber(a) - batchNumber(b)
@@ -952,7 +990,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!visible.length) {
       const row = node("tr");
       const cell = node("td", undefined, "settle-empty");
-      cell.colSpan = 8;
+      cell.colSpan = 9;
       cell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h3"/></svg>';
       const title = batches.length ? "没有匹配的结算单" : "暂无结算单";
       const detail = batches.length ? "可调整筛选条件后重新搜索。" : "点击「导入原始数据」创建待锁账批次。";
@@ -990,6 +1028,7 @@ document.addEventListener("DOMContentLoaded", () => {
         status,
         node("td", timeLabel(batch.importedAt)),
         node("td", timeLabel(batch.lockedAt)),
+        batchOperators(batch),
         actions
       );
       body.append(row);
@@ -1083,7 +1122,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     get("lock-submit").disabled = true;
     try {
-      app.setPeriod(batchId, { ...batch, period, batchNo: batchNumber(batch), status: "locked", lockedAt: new Date().toISOString() });
+      app.setPeriod(batchId, {
+        ...batch, period, batchNo: batchNumber(batch), status: "locked",
+        lockedAt: new Date().toISOString(), lockedBy: operatorSelect.value
+      });
       get("lock-dialog").close();
       showNotice(batchLabel(batchId, batch) + " 已锁账，合作方可查看结算单。");
     } catch {
@@ -1489,7 +1531,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const batchNo = supplementTarget
       ? 1 + Object.entries(batches).reduce((max, [id, batch]) => batchPeriod(id, batch) === period ? Math.max(max, batchNumber(batch)) : max, 1)
       : existing ? batchNumber(existing) : 1;
-    const entry = { period, batchNo, status: "draft", rows, importedAt: new Date().toISOString(), lockedAt: null };
+    const entry = {
+      period, batchNo, status: "draft", rows,
+      importedAt: new Date().toISOString(), importedBy: operatorSelect.value,
+      lockedAt: null, lockedBy: null
+    };
     submit.disabled = true;
     try {
       app.setPeriod(batchId, entry);
@@ -1619,6 +1665,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const internal = document.getElementById('internal-pane');
     const merchant = document.getElementById('merchant-pane');
     const demoAccounts = document.getElementById('demo-accounts');
+    const demoOperators = document.getElementById('demo-operators');
     const accountSelect = document.getElementById('demo-account');
     const merchantName = document.getElementById('merchant-account-name');
     const modes = [...document.querySelectorAll('input[name="merchant-mode"]')];
@@ -1902,7 +1949,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "2001": { bookName: "山间邮局", cpId: "402", partnerName: "青禾文化", cpName: "青禾文化书库", account: "partner-demo-b" },
     "3001": { bookName: "云端来信", cpId: "403", partnerName: "云帆文化", cpName: "云帆文化书库", account: "partner-demo-c" }
   };
-  // These months, publication dates and amounts belong to the demo fixture.
+  // These dates, amounts, and operators belong to the demo fixture.
   const history = [
     { period: "2025-11", reviewMonth: "2025-12", books: [["1001", "99.80", "USD"], ["2001", "108.40", "USD"]] },
     { period: "2025-12", reviewMonth: "2026-01", books: [["1001", "121.50", "USD"], ["1002", "140.90", "CNY"], ["3001", "254.30", "USD"]] },
@@ -1920,7 +1967,9 @@ document.addEventListener("DOMContentLoaded", () => {
       batchNo: 1,
       status: "locked",
       importedAt: reviewMonth + "-04T02:00:00.000Z",
+      importedBy: "运营 A",
       lockedAt: reviewMonth + "-05T02:00:00.000Z",
+      lockedBy: "财务 B",
       rows: books.map(([bookId, amount, currency]) => ({ ...catalog[bookId], bookId, amount, currency, period, rawPeriod: period }))
     };
     added += 1;
@@ -1935,6 +1984,7 @@ document.addEventListener("DOMContentLoaded", () => {
       internal.hidden = merchantView;
       merchant.hidden = !merchantView;
       demoAccounts.hidden = !merchantView;
+      demoOperators.hidden = merchantView;
       historyButton.hidden = !merchantView;
       historyStatus.hidden = !merchantView || !historyStatus.textContent;
       document.getElementById('show-internal').setAttribute('aria-current', merchantView ? 'false' : 'page');
