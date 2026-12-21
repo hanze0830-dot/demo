@@ -338,7 +338,7 @@
           </button>
         </header>
         <div class="settle-table-wrap">
-          <table class="settle-table">
+          <table class="settle-table settle-batch-table">
             <thead><tr><th scope="col">结算周期</th><th scope="col">明细条数</th><th scope="col">合作方账号数</th><th scope="col">锁账状态</th><th scope="col">导入时间</th><th scope="col">锁账时间</th><th scope="col">操作</th></tr></thead>
             <tbody id="settle-rows"></tbody>
           </table>
@@ -367,7 +367,7 @@
       <button type="button" class="settle-close" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </header>
     <div class="settle-dialog-body">
-      <p class="settle-dialog-intro">一份文件对应一个结算周期。导入后需确认锁账，合作方才能查看。</p>
+      <p class="settle-dialog-intro" id="settle-import-intro">一份文件对应一个结算周期。导入后需确认锁账，合作方才能查看。</p>
       <div class="settle-target-period">
         <label for="settle-import-period"><span aria-hidden="true">*</span> 结算周期</label>
         <div>
@@ -415,6 +415,19 @@
       <div class="settle-feedback settle-error" id="settle-lock-error" role="alert" hidden></div>
     </div>
     <footer><button type="button" class="settle-btn" data-close autofocus>取消</button><button type="button" class="settle-btn settle-primary" id="settle-lock-submit">确认锁账</button></footer>
+  </dialog>
+
+  <dialog class="settle-dialog" id="settle-delete-dialog" aria-labelledby="settle-delete-title">
+    <header>
+      <h2 id="settle-delete-title">删除草稿</h2>
+      <button type="button" class="settle-close" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="settle-dialog-body">
+      <p class="settle-dialog-intro" id="settle-delete-summary"></p>
+      <div class="settle-feedback settle-warning">删除后，该周期草稿及全部明细将从列表移除。需要重新结算时，可再次导入完整数据。</div>
+      <div class="settle-feedback settle-error" id="settle-delete-error" role="alert" hidden></div>
+    </div>
+    <footer><button type="button" class="settle-btn" data-close autofocus>取消</button><button type="button" class="settle-btn settle-primary" id="settle-delete-submit">确认删除</button></footer>
   </dialog>
 </section>
 
@@ -486,6 +499,8 @@
   .internal-pane .settle-table .settle-name { color: var(--ui-text-primary); font-weight: 550; }
   .internal-pane .settle-table .settle-text-left { text-align: left; }
   .internal-pane .settle-table .settle-mono { font: 11px/1.65 var(--ui-font-mono); }
+  .internal-pane .settle-batch-table { min-width: 890px; }
+  .internal-pane .settle-link.settle-danger:hover:not(:disabled) { color: var(--ui-danger); }
   .internal-pane .settle-action-group { display: flex; justify-content: center; gap: 12px; }
   .internal-pane .settle-status { display: inline-flex; align-items: center; gap: 6px; height: var(--ui-status-height); padding: 3px 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-status); background: var(--ui-page-bg); color: var(--ui-text-secondary); font-size: 11px; line-height: 18px; white-space: nowrap; }
   .internal-pane .settle-status::before { width: 5px; height: 5px; border-radius: 50%; background: var(--ui-text-muted); content: ""; }
@@ -518,6 +533,8 @@
   .internal-pane .settle-target-period input { width: 100%; min-width: 0; min-height: var(--ui-form-control-height); padding: 0 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-primary); font: 13px/1.5 var(--ui-font-sans); }
   .internal-pane .settle-target-period input:focus { border-color: var(--ui-primary); outline: none; box-shadow: 0 0 0 3px var(--ui-focus-color); }
   .internal-pane .settle-target-period input[aria-invalid="true"] { border-color: var(--ui-danger); }
+  .internal-pane .settle-target-period input[readonly] { background: var(--ui-page-bg); }
+  .internal-pane .settle-target-period input[readonly]::-webkit-calendar-picker-indicator { display: none; }
   .internal-pane .settle-target-period .settle-hint { margin: 5px 0 0; font-size: 11px; }
   .internal-pane .settle-drop { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px; border: 1px dashed var(--ui-border); border-radius: 6px; background: var(--ui-page-bg); }
   .internal-pane .settle-drop.is-over { border-color: var(--ui-primary); background: var(--ui-primary-soft); }
@@ -601,7 +618,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedFile = null;
   let selectedCsv = null;
   let importConfirmation = null;
+  let replaceTarget = null;
   let lockTarget = null;
+  let deleteTarget = null;
   let noticeTimer;
 
   const node = (tag, value, className) => {
@@ -617,6 +636,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return el;
   };
   const countAccounts = (rows) => new Set(rows.map((row) => row.account)).size;
+  const matchesDraft = (batch, importedAt) => batch?.status === "draft" && batch.importedAt === importedAt;
   const timeLabel = (time) => time ? dateFormat.format(new Date(time)) : "—";
   const statusTag = (status) => {
     const el = node("span", statusNames[status], "settle-status");
@@ -815,7 +835,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const actionGroup = node("div", undefined, "settle-action-group");
       actionGroup.append(button("查看明细", (event) => showDetails(period, batch, event.currentTarget), "settle-link"));
       if (batch.status === "draft") {
-        actionGroup.append(button("确认锁账", (event) => showLock(period, batch, event.currentTarget), "settle-link"));
+        actionGroup.append(
+          button("替换数据", (event) => showImport(event.currentTarget, { period, importedAt: batch.importedAt }), "settle-link"),
+          button("删除草稿", (event) => showDelete(period, batch, event.currentTarget), "settle-link settle-danger"),
+          button("确认锁账", (event) => showLock(period, batch, event.currentTarget), "settle-link")
+        );
       }
       actions.append(actionGroup);
       row.append(
@@ -900,7 +924,7 @@ document.addEventListener("DOMContentLoaded", () => {
       get("lock-error").textContent = message;
       get("lock-error").hidden = false;
     };
-    if (!batch || batch.status !== "draft" || batch.importedAt !== importedAt) {
+    if (!matchesDraft(batch, importedAt)) {
       indicate("当前批次已变更。请关闭弹窗并查看最新批次。");
       get("lock-submit").disabled = true;
       return;
@@ -913,6 +937,40 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch {
       get("lock-submit").disabled = false;
       indicate("锁账失败，数据仍为待锁账。请重试。");
+    }
+  });
+
+  function showDelete(period, batch, trigger) {
+    deleteTarget = { period, importedAt: batch.importedAt };
+    get("delete-summary").textContent = "删除 " + period + " 的待锁账草稿？该草稿包含 " + batch.rows.length + " 条明细。";
+    get("delete-error").hidden = true;
+    get("delete-submit").disabled = false;
+    openDialog(get("delete-dialog"), trigger);
+  }
+
+  get("delete-submit").addEventListener("click", () => {
+    const { period, importedAt } = deleteTarget;
+    const submit = get("delete-submit");
+    const indicate = (message) => {
+      get("delete-error").textContent = message;
+      get("delete-error").hidden = false;
+    };
+    const staleMessage = "当前批次已变更。请关闭弹窗并查看最新批次。";
+    submit.disabled = true;
+    if (!matchesDraft(app.getPeriods()[period], importedAt)) {
+      indicate(staleMessage);
+      return;
+    }
+    try {
+      if (!app.deletePeriod(period, importedAt)) {
+        indicate(staleMessage);
+        return;
+      }
+      get("delete-dialog").close();
+      showNotice(period + " 已删除草稿，可重新导入。");
+    } catch {
+      submit.disabled = false;
+      indicate("删除失败，草稿已保留。请重试。");
     }
   });
 
@@ -1038,6 +1096,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function importButtonLabel() {
+    return replaceTarget ? "继续替换" : "确认导入";
+  }
+
   function resetImport() {
     fileVersion += 1;
     selectedFile = null;
@@ -1051,7 +1113,7 @@ document.addEventListener("DOMContentLoaded", () => {
     get("file-remove").hidden = true;
     get("import-preview").hidden = true;
     get("import-preview").replaceChildren();
-    get("import-submit").textContent = "确认导入";
+    get("import-submit").textContent = importButtonLabel();
     get("import-submit").disabled = true;
     get("import-submit").removeAttribute("aria-busy");
     fileFeedback("");
@@ -1062,7 +1124,7 @@ document.addEventListener("DOMContentLoaded", () => {
     selectedFile = null;
     importConfirmation = null;
     get("import-preview").hidden = true;
-    get("import-submit").textContent = "确认导入";
+    get("import-submit").textContent = importButtonLabel();
     get("import-submit").disabled = true;
     get("file-pick").removeAttribute("aria-invalid");
     const monthInput = get("import-period");
@@ -1073,15 +1135,19 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     monthInput.removeAttribute("aria-invalid");
+    const existing = app.getPeriods()[targetPeriod];
+    if (replaceTarget && (targetPeriod !== replaceTarget.period || !matchesDraft(existing, replaceTarget.importedAt))) {
+      fileFeedback("当前草稿已变更，请关闭弹窗并查看最新批次。", "error");
+      return;
+    }
     const candidate = validateCsv(text, targetPeriod);
-    const existing = candidate.period && app.getPeriods()[candidate.period];
     if (candidate.errors || existing?.status === "locked") {
       get("file-pick").setAttribute("aria-invalid", "true");
       const errors = candidate.errors ?? [candidate.period + " 已锁账，无法导入覆盖。"];
       fileFeedback("文件未通过校验，本次未导入任何记录。", "error", errors);
       return;
     }
-    selectedFile = candidate;
+    selectedFile = { ...candidate, draftVersion: existing?.importedAt ?? null };
     if (existing?.status === "draft") {
       fileFeedback(candidate.period + " 已有待锁账批次，提交时需确认替换。", "warning");
     } else {
@@ -1126,16 +1192,28 @@ document.addEventListener("DOMContentLoaded", () => {
     } finally {
       if (version === fileVersion) {
         get("import-submit").removeAttribute("aria-busy");
-        get("import-submit").textContent = "确认导入";
+        get("import-submit").textContent = importButtonLabel();
       }
     }
   }
 
-  get("import").addEventListener("click", (event) => {
+  function showImport(trigger, target = null) {
+    replaceTarget = target;
     resetImport();
-    get("import-period").value = "";
-    openDialog(get("import-dialog"), event.currentTarget);
-  });
+    const monthInput = get("import-period");
+    monthInput.value = target?.period ?? "";
+    monthInput.readOnly = Boolean(target);
+    get("import-title").textContent = target ? "替换数据" : "导入原始数据";
+    get("import-intro").textContent = target
+      ? "上传该周期的完整修正版。替换后，以新文件中的明细为准。"
+      : "一份文件对应一个结算周期。导入后需确认锁账，合作方才能查看。";
+    get("period-hint").textContent = target
+      ? "仅可替换此周期的草稿。"
+      : "请选择年份和月份。源表若为「12月」，将按所选周期校验。";
+    openDialog(get("import-dialog"), trigger);
+  }
+
+  get("import").addEventListener("click", (event) => showImport(event.currentTarget));
   const revalidatePeriod = () => {
     if (selectedCsv !== null) loadParsedCsv(selectedCsv);
   };
@@ -1182,11 +1260,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   get("import-submit").addEventListener("click", () => {
     if (!selectedFile) return;
-    const { period, rows } = selectedFile;
+    const { period, rows, draftVersion } = selectedFile;
     const existing = app.getPeriods()[period];
     if (existing?.status === "locked") {
       get("import-submit").disabled = true;
       fileFeedback(period + " 已锁账，本次未导入任何记录。", "error");
+      return;
+    }
+    const draftChanged = draftVersion === null ? Boolean(existing) : !matchesDraft(existing, draftVersion);
+    if (draftChanged || (replaceTarget && !matchesDraft(existing, replaceTarget.importedAt))) {
+      get("import-submit").disabled = true;
+      fileFeedback("当前草稿已变更，请关闭弹窗并查看最新批次。", "error");
       return;
     }
     if (existing?.status === "draft" && importConfirmation !== existing.importedAt) {
@@ -1290,6 +1374,14 @@ document.addEventListener("DOMContentLoaded", () => {
       getPeriods,
       setPeriod(period, entry) {
         savePeriods({ ...getPeriods(), [period]: entry });
+      },
+      deletePeriod(period, expectedImportedAt) {
+        const periods = getPeriods();
+        const batch = periods[period];
+        if (batch?.status !== 'draft' || batch.importedAt !== expectedImportedAt) return false;
+        delete periods[period];
+        savePeriods(periods);
+        return true;
       }
     };
 
