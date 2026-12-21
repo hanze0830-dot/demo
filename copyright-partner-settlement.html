@@ -157,7 +157,11 @@
     .demo-switch a { padding: 5px 11px; color: #c9d5e4; border-radius: 4px; text-decoration: none; font-size: 12px; }
     .demo-switch a[aria-current="page"] { color: #1b2534; background: #ffffff; font-weight: 650; }
     .demo-accounts { display: flex; gap: 7px; align-items: center; font-size: 12px; color: #e4eaf2; }
-    .demo-accounts select { min-height: 32px; padding: 3px 9px; color: #ffffff; background: #313e50; border: 1px solid #5b6a7c; border-radius: 5px; }
+    .demo-accounts select, .demo-history { min-height: 32px; padding: 3px 9px; color: #ffffff; background: #313e50; border: 1px solid #5b6a7c; border-radius: 5px; }
+    .demo-history { font-size: 12px; cursor: pointer; }
+    .demo-history:hover { background: #405068; }
+    .demo-history-status { font-size: 12px; color: #c9d5e4; }
+    .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .demo-reset { margin-left: auto; color: #d8e2ee; background: transparent; border: 0; border-radius: 4px; min-height: 32px; padding: 4px; cursor: pointer; font-size: 12px; }
     .demo-reset:hover { color: #fff; text-decoration: underline; }
     .demo-bar :focus-visible { outline: 2px solid #9fcdff; outline-offset: 2px; }
@@ -218,19 +222,37 @@
       display: flex; flex-direction: column; border-radius: 5px; background: #fff;
       box-shadow: 0 2px 12px #303a601a;
     }
-    .merchant-card h1 { font-size: 22px; line-height: 30px; color: #111; margin: 0 0 27px; }
-    .merchant-period { display: flex; align-items: center; gap: 12px; color: #606266; margin-bottom: 18px; }
-    .merchant-period select {
-      color: var(--merchant-fg); border: 1px solid #dcdfe6; background: #fff; width: 192px;
-      min-height: 32px; border-radius: 4px; padding: 3px 10px; font-size: 13px;
-    }
-    .merchant-period select:disabled { opacity: 1; color: #777c85; background: #f5f7fa; cursor: not-allowed; }
-    .merchant-results { flex: 1; border-top: 1px solid var(--merchant-line); border-bottom: 1px solid var(--merchant-line); min-height: 240px; display: flex; flex-direction: column; }
+    .merchant-content { width: min(100%, 720px); margin: 0 auto; display: flex; flex: 1; flex-direction: column; min-width: 0; }
+    .merchant-card h1 { font-size: 22px; line-height: 30px; color: #111; margin: 0 0 24px; }
+    .merchant-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 12px; margin-bottom: 20px; color: #606266; }
+    .merchant-filter-label { white-space: nowrap; font-size: 13px; }
+    .merchant-modes { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid #ebeef5; border-radius: 6px; background: #f5f7fa; }
+    .merchant-modes label { position: relative; cursor: pointer; }
+    .merchant-modes label span { display: block; padding: 5px 11px; font-size: 13px; white-space: nowrap; border-radius: 4px; }
+    .merchant-modes input:checked + span { color: #cb174c; font-weight: 650; background: #fff; box-shadow: 0 1px 3px #26354716; }
+    .merchant-modes input:focus-visible + span { outline: 2px solid var(--merchant-pink); outline-offset: 1px; }
+    .merchant-modes input:disabled + span { color: #909399; cursor: not-allowed; }
+    .merchant-picker { position: relative; max-width: 100%; }
+    .merchant-picker summary { list-style: none; min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 10px; min-width: 130px; color: var(--merchant-fg); border: 1px solid #dcdfe6; border-radius: 5px; background: #fff; font-size: 13px; cursor: pointer; }
+    .merchant-picker summary::-webkit-details-marker { display: none; }
+    .merchant-picker[open] summary { border-color: var(--merchant-pink); }
+    .merchant-picker[open] summary svg { transform: rotate(180deg); }
+    .merchant-picker summary svg { width: 14px; height: 14px; }
+    .merchant-picker-menu { z-index: 2; position: absolute; top: calc(100% + 6px); left: 0; width: min(224px, 100vw - 88px); background: white; border: 1px solid #ebeef5; border-radius: 7px; box-shadow: 0 5px 22px #303a6020; }
+    .merchant-options { padding: 5px; max-height: 214px; overflow-y: auto; }
+    .merchant-option { display: flex; align-items: center; gap: 8px; min-height: 33px; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+    .merchant-option:hover { background: #fff3f6; }
+    .merchant-option input { width: 15px; height: 15px; margin: 0; accent-color: #cb174c; }
+    .merchant-picker-footer { display: flex; justify-content: flex-end; padding: 4px 8px; border-top: 1px solid var(--merchant-line); }
+    .merchant-picker-footer button { color: #cb174c; border: 0; border-radius: 3px; background: transparent; font-size: 12px; min-height: 26px; }
+    .merchant-picker-footer button:disabled { color: var(--merchant-muted); cursor: default; }
+    .merchant-results { flex: 1; border-top: 1px solid var(--merchant-line); border-bottom: 1px solid var(--merchant-line); min-height: 230px; display: flex; flex-direction: column; }
     .merchant-results table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
-    .merchant-results th, .merchant-results td { height: 48px; text-align: left; border-bottom: 1px solid var(--merchant-line); padding: 8px 10px; overflow-wrap: anywhere; }
-    .merchant-results th { height: 40px; color: var(--merchant-muted); font-size: 12px; font-weight: 700; }
-    .merchant-results th:last-child, .merchant-results td:last-child { width: 35%; text-align: right; padding-right: 20px; font-variant-numeric: tabular-nums; }
-    .merchant-results tbody tr:hover { background: #f5f7fa; }
+    .merchant-results th, .merchant-results td { height: 46px; text-align: left; border-bottom: 1px solid var(--merchant-line); padding: 8px 12px; overflow-wrap: anywhere; }
+    .merchant-results thead th { height: 40px; color: #686e77; font-size: 12px; font-weight: 650; }
+    .merchant-results thead th:last-child, .merchant-results td:last-child { width: 39%; text-align: right; font-variant-numeric: tabular-nums; }
+    .merchant-period-row th { height: 32px; padding-block: 5px; background: #f5f7fa; color: #555e69; font-size: 12px; font-weight: 650; }
+    .merchant-results tbody tr:not(.merchant-period-row):hover { background: #fff8fa; }
     .merchant-empty { flex: 1; min-height: 180px; display: grid; place-items: center; color: var(--merchant-muted); font-size: 13px; margin: 0; }
     .merchant-page { min-height: 60px; display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: 13px; color: #606266; }
     .merchant-page button { border: 0; background: transparent; padding: 6px; min-width: 26px; line-height: 1; color: #606266; border-radius: 4px; }
@@ -247,16 +269,20 @@
       .merchant-main { padding: 12px; }
       .merchant-card { padding: 22px 16px 8px; min-height: 400px; }
       .merchant-card h1 { margin-bottom: 19px; }
-      .merchant-period select { width: min(164px, 100%); flex: 1; }
-      .merchant-period label { flex: none; }
+      .merchant-picker-menu { right: 0; left: auto; }
+    }
+    @media (max-width: 560px) {
+      .merchant-picker { width: 100%; }
+      .merchant-picker summary { width: fit-content; }
+      .merchant-picker-menu { right: auto; left: 0; }
     }
     @media (max-width: 460px) {
       .merchant-brand { font-size: 13px; gap: 6px; }
       .merchant-logo { width: 28px; height: 28px; }
       .merchant-logo svg { width: 21px; height: 21px; }
       .merchant-account { font-size: 11px; }
-      .merchant-results th:last-child, .merchant-results td:last-child { width: 40%; padding-right: 8px; }
-      .demo-accounts { order: 2; }
+      .merchant-modes label span { padding-inline: 8px; }
+      .demo-accounts, .demo-history, .demo-history-status { order: 2; }
     }
   </style>
 </head>
@@ -274,6 +300,8 @@
         <option value="partner-demo-c" data-merchant-name="云帆文化">合作方 C · 云帆文化</option>
       </select>
     </label>
+    <button type="button" class="demo-history" id="demo-history" hidden>载入多账期样例</button>
+    <span class="demo-history-status" id="demo-history-status" role="status" hidden></span>
     <button type="button" class="demo-reset" id="demo-reset">重置演示</button>
   </header>
   <dialog class="demo-reset-dialog" id="demo-reset-dialog" aria-labelledby="demo-reset-title">
@@ -1446,24 +1474,36 @@ document.addEventListener("DOMContentLoaded", () => {
       </aside>
       <main class="merchant-main">
         <section class="merchant-card" aria-labelledby="merchant-title">
-          <h1 id="merchant-title">结算单</h1>
-          <div class="merchant-period">
-            <label for="merchant-period">结算周期</label>
-            <select id="merchant-period" disabled></select>
+          <div class="merchant-content">
+            <h1 id="merchant-title">结算单</h1>
+            <div class="merchant-filter" aria-label="结算周期筛选">
+              <span class="merchant-filter-label" id="merchant-filter-label">结算周期</span>
+              <div class="merchant-modes" role="radiogroup" aria-labelledby="merchant-filter-label">
+                <label><input class="visually-hidden" type="radio" name="merchant-mode" value="all" checked><span>全部</span></label>
+                <label><input class="visually-hidden" type="radio" name="merchant-mode" value="year"><span>按年份</span></label>
+                <label><input class="visually-hidden" type="radio" name="merchant-mode" value="month"><span>按月份</span></label>
+              </div>
+              <details class="merchant-picker" id="merchant-picker" hidden>
+                <summary><span id="merchant-picker-label"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <div class="merchant-picker-menu">
+                  <div class="merchant-options" id="merchant-options" role="group" aria-labelledby="merchant-picker-label"></div>
+                  <div class="merchant-picker-footer"><button type="button" id="merchant-clear">清空选择</button></div>
+                </div>
+              </details>
+            </div>
+            <div class="merchant-results">
+              <table id="merchant-table" aria-label="结算明细">
+                <thead><tr><th scope="col">书籍名</th><th scope="col">结算金额</th></tr></thead>
+              </table>
+              <p class="merchant-empty" id="merchant-empty" role="status">暂无结算数据</p>
+            </div>
+            <nav class="merchant-page" aria-label="结算明细分页">
+              <span id="merchant-total" role="status">共 0 条</span>
+              <button type="button" id="merchant-prev" aria-label="上一页" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+              <span id="merchant-page" aria-current="page">1</span>
+              <button type="button" id="merchant-next" aria-label="下一页" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+            </nav>
           </div>
-          <div class="merchant-results">
-            <table aria-label="结算明细">
-              <thead><tr><th scope="col">书籍名</th><th scope="col">结算金额</th></tr></thead>
-              <tbody id="merchant-rows"></tbody>
-            </table>
-            <p class="merchant-empty" id="merchant-empty" role="status">暂无结算数据</p>
-          </div>
-          <nav class="merchant-page" aria-label="结算明细分页">
-            <span id="merchant-total" role="status">共 0 条</span>
-            <button type="button" id="merchant-prev" aria-label="上一页" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
-            <span id="merchant-page" aria-current="page">1</span>
-            <button type="button" id="merchant-next" aria-label="下一页" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
-          </nav>
         </section>
       </main>
     </div>
@@ -1516,8 +1556,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const demoAccounts = document.getElementById('demo-accounts');
     const accountSelect = document.getElementById('demo-account');
     const merchantName = document.getElementById('merchant-account-name');
-    const periodSelect = document.getElementById('merchant-period');
-    const merchantRows = document.getElementById('merchant-rows');
+    const modes = [...document.querySelectorAll('input[name="merchant-mode"]')];
+    const picker = document.getElementById('merchant-picker');
+    const pickerLabel = document.getElementById('merchant-picker-label');
+    const filterOptions = document.getElementById('merchant-options');
+    const clearOptions = document.getElementById('merchant-clear');
+    const merchantTable = document.getElementById('merchant-table');
+    const historyButton = document.getElementById('demo-history');
+    const historyStatus = document.getElementById('demo-history-status');
     const emptyMessage = document.getElementById('merchant-empty');
     const total = document.getElementById('merchant-total');
     const pageNumber = document.getElementById('merchant-page');
@@ -1526,6 +1572,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const navToggle = document.getElementById('merchant-nav-toggle');
     const resetDialog = document.getElementById('demo-reset-dialog');
     const pageSize = 20;
+    const selectedPeriods = new Set();
+    let mode = 'all';
+    let currentOptionKey = '';
     let page = 1;
 
     function visibleSettlement() {
@@ -1546,46 +1595,154 @@ document.addEventListener("DOMContentLoaded", () => {
       return visible;
     }
 
-    function renderMerchant(useLatest = false) {
+    function periodLabel(period) {
+      const [year, month] = period.split('-');
+      return month ? `${year}年${Number(month)}月` : `${year}年`;
+    }
+
+    function showMode(nextMode) {
+      mode = nextMode;
+      selectedPeriods.clear();
+      picker.open = false;
+      page = 1;
+    }
+
+    function renderOptions(available) {
+      if (!available.length && mode !== 'all') showMode('all');
+      for (const radio of modes) {
+        radio.checked = radio.value === mode;
+        radio.disabled = radio.value !== 'all' && !available.length;
+      }
+      picker.hidden = mode === 'all';
+      if (mode === 'all') return;
+
+      const qualifier = mode === 'year' ? '年份' : '月份';
+      const values = mode === 'year'
+        ? [...new Set(available.map(period => period.slice(0, 4)))]
+        : available;
+      const allowed = new Set(values);
+      for (const value of selectedPeriods) {
+        if (!allowed.has(value)) selectedPeriods.delete(value);
+      }
+      if (selectedPeriods.size === 1) pickerLabel.textContent = periodLabel([...selectedPeriods][0]);
+      else pickerLabel.textContent = selectedPeriods.size
+        ? `已选 ${selectedPeriods.size} 个${qualifier}`
+        : `选择${qualifier}`;
+      clearOptions.disabled = selectedPeriods.size === 0;
+
+      const key = mode + ':' + values.join(',');
+      if (currentOptionKey !== key) {
+        currentOptionKey = key;
+        const options = values.map(value => {
+          const label = document.createElement('label');
+          label.className = 'merchant-option';
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.value = value;
+          label.append(input, document.createTextNode(periodLabel(value)));
+          return label;
+        });
+        filterOptions.replaceChildren(...options);
+      }
+      for (const input of filterOptions.querySelectorAll('input')) {
+        input.checked = selectedPeriods.has(input.value);
+      }
+    }
+
+    function renderRows(rows) {
+      for (const body of [...merchantTable.tBodies]) body.remove();
+      let group;
+      let periodInGroup;
+      for (const {period, bookName, amount} of rows) {
+        if (period !== periodInGroup) {
+          periodInGroup = period;
+          group = merchantTable.createTBody();
+          const heading = group.insertRow();
+          heading.className = 'merchant-period-row';
+          const label = document.createElement('th');
+          label.scope = 'rowgroup';
+          label.colSpan = 2;
+          label.textContent = periodLabel(period);
+          heading.append(label);
+        }
+        const row = group.insertRow();
+        row.insertCell().textContent = bookName;
+        row.insertCell().textContent = amount;
+      }
+    }
+
+    function renderMerchant() {
       const visible = visibleSettlement();
-      const prior = periodSelect.value;
-      const periods = [...visible.keys()];
-      const period = !useLatest && visible.has(prior) ? prior : periods[0];
-      if (period !== prior || useLatest) page = 1;
-      periodSelect.replaceChildren(...(periods.length
-        ? periods.map(value => new Option(value, value))
-        : [new Option('暂无可选周期', '')]));
-      periodSelect.value = period || '';
-      periodSelect.disabled = !period;
-      const rows = visible.get(period) || [];
+      renderOptions([...visible.keys()]);
+      const rows = [...visible].flatMap(([period, entries]) => {
+        const filterValue = mode === 'year' ? period.slice(0, 4) : period;
+        return mode === 'all' || selectedPeriods.has(filterValue)
+          ? entries.map(entry => ({ period, ...entry }))
+          : [];
+      });
       const lastPage = Math.max(1, Math.ceil(rows.length / pageSize));
       page = Math.min(page, lastPage);
       const start = (page - 1) * pageSize;
-      const nodes = rows.slice(start, start + pageSize).map(({bookName, amount}) => {
-        const tr = document.createElement('tr');
-        const name = tr.insertCell();
-        name.textContent = bookName;
-        const money = tr.insertCell();
-        money.textContent = amount;
-        return tr;
-      });
-      merchantRows.replaceChildren(...nodes);
+      renderRows(rows.slice(start, start + pageSize));
       merchantName.textContent = accountSelect.selectedOptions[0].dataset.merchantName;
       emptyMessage.hidden = rows.length > 0;
+      if (!visible.size) emptyMessage.textContent = '暂无结算数据';
+      else if (!selectedPeriods.size && mode !== 'all') {
+        emptyMessage.textContent = mode === 'year' ? '请选择要查看的年份' : '请选择要查看的月份';
+      } else emptyMessage.textContent = '暂无符合条件的结算数据';
       total.textContent = `共 ${rows.length} 条`;
       pageNumber.textContent = String(page);
       previous.disabled = page === 1;
       next.disabled = page === lastPage;
     }
 
+    function loadMerchantHistory() {
+  const existing = getPeriods();
+  const occupied = new Set(Object.entries(existing).map(([batchId, batch]) => batch.period ?? batchId.split("#", 1)[0]));
+  const catalog = {
+    "1001": { bookName: "纸上微光", cpId: "401", partnerName: "星河阅读", cpName: "星河阅读书库", account: "partner-demo-a" },
+    "1002": { bookName: "海风来信", cpId: "401", partnerName: "星河阅读", cpName: "星河阅读书库", account: "partner-demo-a" },
+    "2001": { bookName: "山间邮局", cpId: "402", partnerName: "青禾文化", cpName: "青禾文化书库", account: "partner-demo-b" },
+    "3001": { bookName: "云端来信", cpId: "403", partnerName: "云帆文化", cpName: "云帆文化书库", account: "partner-demo-c" }
+  };
+  // These months, publication dates and amounts belong to the demo fixture.
+  const history = [
+    { period: "2025-11", reviewMonth: "2025-12", books: [["1001", "99.80"], ["2001", "108.40"]] },
+    { period: "2025-12", reviewMonth: "2026-01", books: [["1001", "121.50"], ["1002", "140.90"], ["3001", "254.30"]] },
+    { period: "2026-01", reviewMonth: "2026-02", books: [["1002", "149.60"], ["2001", "172.80"]] },
+    { period: "2026-11", reviewMonth: "2026-12", books: [["1001", "206.90"], ["1002", "125.60"], ["3001", "282.10"]] }
+  ];
+  const updated = { ...existing };
+  let added = 0;
+
+  for (const { period, reviewMonth, books } of history) {
+    if (occupied.has(period)) continue;
+    updated[period] = {
+      period,
+      batchNo: 1,
+      status: "locked",
+      importedAt: reviewMonth + "-04T02:00:00.000Z",
+      lockedAt: reviewMonth + "-05T02:00:00.000Z",
+      rows: books.map(([bookId, amount]) => ({ ...catalog[bookId], bookId, amount, period, rawPeriod: period }))
+    };
+    added += 1;
+  }
+
+  if (added) savePeriods(updated);
+  return added;
+}
+
     function renderView() {
       const merchantView = location.hash === '#merchant-pane';
       internal.hidden = merchantView;
       merchant.hidden = !merchantView;
       demoAccounts.hidden = !merchantView;
+      historyButton.hidden = !merchantView;
+      historyStatus.hidden = !merchantView || !historyStatus.textContent;
       document.getElementById('show-internal').setAttribute('aria-current', merchantView ? 'false' : 'page');
       document.getElementById('show-merchant').setAttribute('aria-current', merchantView ? 'page' : 'false');
-      if (merchantView) renderMerchant(true);
+      if (merchantView) renderMerchant();
+      else picker.open = false;
     }
 
     for (const link of document.querySelectorAll('.demo-switch a')) {
@@ -1599,10 +1756,45 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    accountSelect.addEventListener('change', () => renderMerchant(true));
-    periodSelect.addEventListener('change', () => {
+    accountSelect.addEventListener('change', () => {
+      showMode('all');
+      renderMerchant();
+    });
+    for (const radio of modes) {
+      radio.addEventListener('change', () => {
+        if (!radio.checked) return;
+        showMode(radio.value);
+        renderMerchant();
+        if (mode !== 'all') picker.open = true;
+      });
+    }
+    filterOptions.addEventListener('change', event => {
+      const input = event.target;
+      if (input.checked) selectedPeriods.add(input.value);
+      else selectedPeriods.delete(input.value);
       page = 1;
       renderMerchant();
+    });
+    clearOptions.addEventListener('click', () => {
+      selectedPeriods.clear();
+      page = 1;
+      renderMerchant();
+      filterOptions.querySelector('input')?.focus();
+    });
+    document.addEventListener('click', event => {
+      if (picker.open && !event.target.closest('.merchant-picker, .merchant-modes')) picker.open = false;
+    });
+    document.querySelector('.merchant-filter').addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !picker.open) return;
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    });
+    historyButton.addEventListener('click', () => {
+      showMode('all');
+      const count = loadMerchantHistory();
+      historyStatus.textContent = count ? `已载入 ${count} 个演示账期` : '多账期样例已载入';
+      historyStatus.hidden = false;
+      if (!count) renderMerchant();
     });
     previous.addEventListener('click', () => {
       page -= 1;
@@ -1622,7 +1814,11 @@ document.addEventListener("DOMContentLoaded", () => {
       resetDialog.showModal();
     });
     resetDialog.addEventListener('close', () => {
-      if (resetDialog.returnValue === 'reset') savePeriods({});
+      if (resetDialog.returnValue !== 'reset') return;
+      historyStatus.textContent = '';
+      historyStatus.hidden = true;
+      showMode('all');
+      savePeriods({});
     });
     window.addEventListener('hashchange', renderView);
     window.addEventListener('settlementchange', () => renderMerchant());
