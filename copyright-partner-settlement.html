@@ -269,8 +269,9 @@
     </nav>
     <label class="demo-accounts" id="demo-accounts" hidden>演示账号
       <select id="demo-account" aria-label="演示账号">
-        <option value="partner-demo-a">合作方 A · 星河阅读</option>
-        <option value="partner-demo-b">合作方 B · 青禾文化</option>
+        <option value="partner-demo-a" data-merchant-name="星河阅读">合作方 A · 星河阅读</option>
+        <option value="partner-demo-b" data-merchant-name="青禾文化">合作方 B · 青禾文化</option>
+        <option value="partner-demo-c" data-merchant-name="云帆文化">合作方 C · 云帆文化</option>
       </select>
     </label>
     <button type="button" class="demo-reset" id="demo-reset">重置演示</button>
@@ -339,7 +340,7 @@
         </header>
         <div class="settle-table-wrap">
           <table class="settle-table settle-batch-table">
-            <thead><tr><th scope="col">结算周期</th><th scope="col">明细条数</th><th scope="col">合作方账号数</th><th scope="col">锁账状态</th><th scope="col">导入时间</th><th scope="col">锁账时间</th><th scope="col">操作</th></tr></thead>
+            <thead><tr><th scope="col">结算周期</th><th scope="col">批次</th><th scope="col">明细条数</th><th scope="col">合作方账号数</th><th scope="col">锁账状态</th><th scope="col">导入时间</th><th scope="col">锁账时间</th><th scope="col">操作</th></tr></thead>
             <tbody id="settle-rows"></tbody>
           </table>
         </div>
@@ -411,7 +412,7 @@
     </header>
     <div class="settle-dialog-body">
       <p class="settle-dialog-intro" id="settle-lock-summary"></p>
-      <div class="settle-feedback settle-warning">锁账后，合作方账号即可查看本账号的结算明细。本周期数据将不可再导入覆盖。</div>
+      <div class="settle-feedback settle-warning">锁账后，涉及的合作方账号即可查看本账号在本批次的明细。本批次将不能再替换或删除。</div>
       <div class="settle-feedback settle-error" id="settle-lock-error" role="alert" hidden></div>
     </div>
     <footer><button type="button" class="settle-btn" data-close autofocus>取消</button><button type="button" class="settle-btn settle-primary" id="settle-lock-submit">确认锁账</button></footer>
@@ -424,7 +425,7 @@
     </header>
     <div class="settle-dialog-body">
       <p class="settle-dialog-intro" id="settle-delete-summary"></p>
-      <div class="settle-feedback settle-warning">删除后，该周期草稿及全部明细将从列表移除。需要重新结算时，可再次导入完整数据。</div>
+      <div class="settle-feedback settle-warning">删除后，本批次草稿及其明细将从列表移除。需要重新录入时，可再次提交相应数据。</div>
       <div class="settle-feedback settle-error" id="settle-delete-error" role="alert" hidden></div>
     </div>
     <footer><button type="button" class="settle-btn" data-close autofocus>取消</button><button type="button" class="settle-btn settle-primary" id="settle-delete-submit">确认删除</button></footer>
@@ -499,7 +500,7 @@
   .internal-pane .settle-table .settle-name { color: var(--ui-text-primary); font-weight: 550; }
   .internal-pane .settle-table .settle-text-left { text-align: left; }
   .internal-pane .settle-table .settle-mono { font: 11px/1.65 var(--ui-font-mono); }
-  .internal-pane .settle-batch-table { min-width: 890px; }
+  .internal-pane .settle-batch-table { min-width: 940px; }
   .internal-pane .settle-link.settle-danger:hover:not(:disabled) { color: var(--ui-danger); }
   .internal-pane .settle-action-group { display: flex; justify-content: center; gap: 12px; }
   .internal-pane .settle-status { display: inline-flex; align-items: center; gap: 6px; height: var(--ui-status-height); padding: 3px 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-status); background: var(--ui-page-bg); color: var(--ui-text-secondary); font-size: 11px; line-height: 18px; white-space: nowrap; }
@@ -593,17 +594,26 @@ document.addEventListener("DOMContentLoaded", () => {
     ["1002", "401", "136.20", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"],
     ["2001", "402", "312.80", "2026-12", "青禾文化", "青禾文化书库", "partner-demo-b"]
   ];
-  const sampleName = "结算数据演示样例.csv";
-  function sampleCsv(period) {
-    const records = sampleRecords.map((row) => row.map((value, index) => index === 3 ? period : value));
+  const supplementSamples = [
+    [
+      ["3001", "403", "268.60", "2026-12", "云帆文化", "云帆文化书库", "partner-demo-c"],
+      ["1003", "401", "158.40", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"]
+    ],
+    [["2002", "402", "146.20", "2026-12", "青禾文化", "青禾文化书库", "partner-demo-b"]]
+  ];
+  function sampleCsv(period, sourceRows) {
+    const records = sourceRows.map((row) => row.map((value, index) => index === 3 ? period : value));
     return [headers, ...records].map((row) => row.join(",")).join("\r\n");
   }
   const books = new Map([
     ["1001", { name: "纸上微光", cpId: "401" }],
     ["1002", { name: "海风来信", cpId: "401" }],
-    ["2001", { name: "山间邮局", cpId: "402" }]
+    ["1003", { name: "白昼来信", cpId: "401" }],
+    ["2001", { name: "山间邮局", cpId: "402" }],
+    ["2002", { name: "北岸书简", cpId: "402" }],
+    ["3001", { name: "云端来信", cpId: "403" }]
   ]);
-  const accountCps = new Map([["partner-demo-a", "401"], ["partner-demo-b", "402"]]);
+  const accountCps = new Map([["partner-demo-a", "401"], ["partner-demo-b", "402"], ["partner-demo-c", "403"]]);
   const periodFormat = /^\d{4}-(0[1-9]|1[0-2])$/;
   const dateFormat = new Intl.DateTimeFormat("zh-CN", {
     year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
@@ -619,6 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedCsv = null;
   let importConfirmation = null;
   let replaceTarget = null;
+  let supplementTarget = null;
   let lockTarget = null;
   let deleteTarget = null;
   let noticeTimer;
@@ -637,12 +648,53 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const countAccounts = (rows) => new Set(rows.map((row) => row.account)).size;
   const matchesDraft = (batch, importedAt) => batch?.status === "draft" && batch.importedAt === importedAt;
+  const batchPeriod = (id, batch) => batch.period ?? id.split("#", 1)[0];
+  const batchNumber = (batch) => batch.batchNo ?? 1;
+  const batchName = (batch) => batchNumber(batch) === 1 ? "首批" : "补录 " + (batchNumber(batch) - 1);
+  const batchLabel = (id, batch) => batchPeriod(id, batch) + " · " + batchName(batch);
+  const rowKey = (account, bookId) => JSON.stringify([account, bookId]);
   const timeLabel = (time) => time ? dateFormat.format(new Date(time)) : "—";
   const statusTag = (status) => {
     const el = node("span", statusNames[status], "settle-status");
     el.dataset.status = status;
     return el;
   };
+
+  function knownPeriods() {
+    return [...new Set(Object.entries(app.getPeriods()).map(([id, batch]) => batchPeriod(id, batch)))].sort().reverse();
+  }
+
+  function periodRowKeys(batches, period, excludedId) {
+    const keys = new Map();
+    for (const [id, batch] of Object.entries(batches)) {
+      if (id === excludedId || batchPeriod(id, batch) !== period) continue;
+      if (batch.status !== "draft" && batch.status !== "locked") continue;
+      for (const row of batch.rows) keys.set(rowKey(row.account, row.bookId), batchName(batch));
+    }
+    return keys;
+  }
+
+  function conflictingRows(rows, batches, period, excludedId) {
+    const prior = periodRowKeys(batches, period, excludedId);
+    const errors = [];
+    for (const row of rows) {
+      const existingBatch = prior.get(rowKey(row.account, row.bookId));
+      if (!existingBatch) continue;
+      const line = row.sourceLine ? "第 " + row.sourceLine + " 行 · " : "";
+      errors.push(line + row.account + " 的书籍id " + row.bookId + " 已存在于本周期的「" + existingBatch + "」。");
+    }
+    return errors;
+  }
+
+  function supplementalImport() {
+    return Boolean(supplementTarget || (replaceTarget && replaceTarget.batchId !== replaceTarget.period));
+  }
+
+  function validSupplementBase(base) {
+    return base?.status === "locked" &&
+      base.importedAt === supplementTarget.importedAt &&
+      base.lockedAt === supplementTarget.lockedAt;
+  }
 
   function openDialog(dialog, trigger) {
     const originalOverflow = document.body.style.overflow;
@@ -669,7 +721,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function selectOptions(key) {
     if (key === "status") return [["", "全部"], ...Object.entries(statusNames)];
-    return [["", "全部"], ...Object.keys(app.getPeriods()).sort().reverse().map((period) => [period, period])];
+    return [["", "全部"], ...knownPeriods().map((period) => [period, period])];
   }
 
   function closeSelect(control, restoreFocus = false) {
@@ -805,9 +857,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   function renderBatches() {
-    const periods = Object.entries(app.getPeriods()).sort(([a], [b]) => b.localeCompare(a));
-    const visible = periods.filter(([period, batch]) =>
-      (!activeFilters.period || period === activeFilters.period) &&
+    const batches = Object.entries(app.getPeriods()).sort(([aId, a], [bId, b]) =>
+      batchPeriod(bId, b).localeCompare(batchPeriod(aId, a)) || batchNumber(a) - batchNumber(b)
+    );
+    const visible = batches.filter(([id, batch]) =>
+      (!activeFilters.period || batchPeriod(id, batch) === activeFilters.period) &&
       (!activeFilters.status || batch.status === activeFilters.status)
     );
     const pageCount = Math.max(1, Math.ceil(visible.length / perPage));
@@ -818,32 +872,39 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!visible.length) {
       const row = node("tr");
       const cell = node("td", undefined, "settle-empty");
-      cell.colSpan = 7;
+      cell.colSpan = 8;
       cell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h3"/></svg>';
-      const title = periods.length ? "没有匹配的结算单" : "暂无结算单";
-      const detail = periods.length ? "可调整筛选条件后重新搜索。" : "点击「导入原始数据」创建待锁账批次。";
+      const title = batches.length ? "没有匹配的结算单" : "暂无结算单";
+      const detail = batches.length ? "可调整筛选条件后重新搜索。" : "点击「导入原始数据」创建待锁账批次。";
       cell.append(node("strong", title), node("span", detail));
       row.append(cell);
       body.append(row);
     }
 
-    for (const [period, batch] of visible.slice((page - 1) * perPage, page * perPage)) {
+    for (const [batchId, batch] of visible.slice((page - 1) * perPage, page * perPage)) {
+      const period = batchPeriod(batchId, batch);
       const row = node("tr");
+      row.dataset.batchId = batchId;
       const status = node("td");
       status.append(statusTag(batch.status));
       const actions = node("td");
       const actionGroup = node("div", undefined, "settle-action-group");
-      actionGroup.append(button("查看明细", (event) => showDetails(period, batch, event.currentTarget), "settle-link"));
+      actionGroup.append(button("查看明细", (event) => showDetails(batchId, batch, event.currentTarget), "settle-link"));
       if (batch.status === "draft") {
         actionGroup.append(
-          button("替换数据", (event) => showImport(event.currentTarget, { period, importedAt: batch.importedAt }), "settle-link"),
-          button("删除草稿", (event) => showDelete(period, batch, event.currentTarget), "settle-link settle-danger"),
-          button("确认锁账", (event) => showLock(period, batch, event.currentTarget), "settle-link")
+          button("替换数据", (event) => showImport(event.currentTarget, { kind: "replace", period, batchId, importedAt: batch.importedAt, label: batchLabel(batchId, batch) }), "settle-link"),
+          button("删除草稿", (event) => showDelete(batchId, batch, event.currentTarget), "settle-link settle-danger"),
+          button("确认锁账", (event) => showLock(batchId, batch, event.currentTarget), "settle-link")
         );
+      } else if (batchId === period && batch.status === "locked") {
+        actionGroup.append(button("补录结算单", (event) => showImport(event.currentTarget, {
+          kind: "supplement", period, importedAt: batch.importedAt, lockedAt: batch.lockedAt
+        }), "settle-link"));
       }
       actions.append(actionGroup);
       row.append(
         node("td", period, "settle-name"),
+        node("td", batchName(batch)),
         node("td", batch.rows.length),
         node("td", countAccounts(batch.rows)),
         status,
@@ -902,24 +963,25 @@ document.addEventListener("DOMContentLoaded", () => {
     return wrap;
   }
 
-  function showDetails(period, batch, trigger) {
+  function showDetails(batchId, batch, trigger) {
     const summary = node("div", undefined, "settle-preview-head");
-    summary.append(node("strong", period), statusTag(batch.status), node("span", batch.rows.length + " 条明细 · " + countAccounts(batch.rows) + " 个合作方账号"));
+    summary.append(node("strong", batchLabel(batchId, batch)), statusTag(batch.status), node("span", batch.rows.length + " 条明细 · " + countAccounts(batch.rows) + " 个合作方账号"));
     get("detail-body").replaceChildren(summary, detailTable(batch.rows));
     openDialog(get("detail-dialog"), trigger);
   }
 
-  function showLock(period, batch, trigger) {
-    lockTarget = { period, importedAt: batch.importedAt };
-    get("lock-summary").textContent = "拟锁账周期 " + period + "，共 " + batch.rows.length + " 条明细，涉及 " + countAccounts(batch.rows) + " 个合作方账号。";
+  function showLock(batchId, batch, trigger) {
+    lockTarget = { batchId, importedAt: batch.importedAt };
+    get("lock-summary").textContent = "拟锁账批次 " + batchLabel(batchId, batch) + "，共 " + batch.rows.length + " 条明细，涉及 " + countAccounts(batch.rows) + " 个合作方账号。";
     get("lock-error").hidden = true;
     get("lock-submit").disabled = false;
     openDialog(get("lock-dialog"), trigger);
   }
 
   get("lock-submit").addEventListener("click", () => {
-    const { period, importedAt } = lockTarget;
-    const batch = app.getPeriods()[period];
+    const { batchId, importedAt } = lockTarget;
+    const batches = app.getPeriods();
+    const batch = batches[batchId];
     const indicate = (message) => {
       get("lock-error").textContent = message;
       get("lock-error").hidden = false;
@@ -929,27 +991,34 @@ document.addEventListener("DOMContentLoaded", () => {
       get("lock-submit").disabled = true;
       return;
     }
+    const period = batchPeriod(batchId, batch);
+    const conflicts = conflictingRows(batch.rows, batches, period, batchId);
+    if (conflicts.length) {
+      indicate("明细与本周期其他批次重复，无法锁账。 " + conflicts[0]);
+      return;
+    }
     get("lock-submit").disabled = true;
     try {
-      app.setPeriod(period, { ...batch, status: "locked", lockedAt: new Date().toISOString() });
+      app.setPeriod(batchId, { ...batch, period, batchNo: batchNumber(batch), status: "locked", lockedAt: new Date().toISOString() });
       get("lock-dialog").close();
-      showNotice(period + " 已锁账，合作方可查看结算单。");
+      showNotice(batchLabel(batchId, batch) + " 已锁账，合作方可查看结算单。");
     } catch {
       get("lock-submit").disabled = false;
       indicate("锁账失败，数据仍为待锁账。请重试。");
     }
   });
 
-  function showDelete(period, batch, trigger) {
-    deleteTarget = { period, importedAt: batch.importedAt };
-    get("delete-summary").textContent = "删除 " + period + " 的待锁账草稿？该草稿包含 " + batch.rows.length + " 条明细。";
+  function showDelete(batchId, batch, trigger) {
+    const label = batchLabel(batchId, batch);
+    deleteTarget = { batchId, label, importedAt: batch.importedAt };
+    get("delete-summary").textContent = "删除 " + label + " 的待锁账草稿？该草稿包含 " + batch.rows.length + " 条明细。";
     get("delete-error").hidden = true;
     get("delete-submit").disabled = false;
     openDialog(get("delete-dialog"), trigger);
   }
 
   get("delete-submit").addEventListener("click", () => {
-    const { period, importedAt } = deleteTarget;
+    const { batchId, label, importedAt } = deleteTarget;
     const submit = get("delete-submit");
     const indicate = (message) => {
       get("delete-error").textContent = message;
@@ -957,17 +1026,17 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const staleMessage = "当前批次已变更。请关闭弹窗并查看最新批次。";
     submit.disabled = true;
-    if (!matchesDraft(app.getPeriods()[period], importedAt)) {
+    if (!matchesDraft(app.getPeriods()[batchId], importedAt)) {
       indicate(staleMessage);
       return;
     }
     try {
-      if (!app.deletePeriod(period, importedAt)) {
+      if (!app.deletePeriod(batchId, importedAt)) {
         indicate(staleMessage);
         return;
       }
       get("delete-dialog").close();
-      showNotice(period + " 已删除草稿，可重新导入。");
+      showNotice(label + " 已删除草稿，可重新录入。");
     } catch {
       submit.disabled = false;
       indicate("删除失败，草稿已保留。请重试。");
@@ -1071,12 +1140,12 @@ document.addEventListener("DOMContentLoaded", () => {
         lineError("文件结算周期与所选周期 " + targetPeriod + " 不一致。");
       }
       if (!/^-?\d+(\.\d{1,2})?$/.test(amountValue)) lineError("结算金额须为数字，最多两位小数。");
-      const key = JSON.stringify([targetPeriod, account, cpId, bookId]);
-      if (lineKeys.has(key)) lineError("与第 " + lineKeys.get(key) + " 行的周期、账号、cpid 和书籍id 重复。");
+      const key = rowKey(account, bookId);
+      if (lineKeys.has(key)) lineError("与第 " + lineKeys.get(key) + " 行的账号和书籍id 重复。");
       else lineKeys.set(key, line);
       const [amountUnits, amountCents = ""] = amountValue.split(".");
       const amount = amountUnits + "." + amountCents.padEnd(2, "0");
-      rows.push({ bookId, bookName: book?.name, cpId, amount, period: targetPeriod, rawPeriod, partnerName, cpName, account });
+      rows.push({ bookId, bookName: book?.name, cpId, amount, period: targetPeriod, rawPeriod, partnerName, cpName, account, sourceLine: line });
     }
     if (errors.length) return { errors };
     return { rows, period: targetPeriod };
@@ -1097,7 +1166,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function importButtonLabel() {
-    return replaceTarget ? "继续替换" : "确认导入";
+    if (replaceTarget) return "继续替换";
+    return supplementTarget ? "确认补录" : "确认导入";
   }
 
   function resetImport() {
@@ -1135,27 +1205,39 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     monthInput.removeAttribute("aria-invalid");
-    const existing = app.getPeriods()[targetPeriod];
+    const batches = app.getPeriods();
+    const batchId = replaceTarget?.batchId ?? targetPeriod;
+    const existing = supplementTarget ? undefined : batches[batchId];
     if (replaceTarget && (targetPeriod !== replaceTarget.period || !matchesDraft(existing, replaceTarget.importedAt))) {
       fileFeedback("当前草稿已变更，请关闭弹窗并查看最新批次。", "error");
+      return;
+    }
+    if (supplementTarget && (targetPeriod !== supplementTarget.period || !validSupplementBase(batches[targetPeriod]))) {
+      fileFeedback("首批已变更，请关闭弹窗并从最新的首批重新发起补录。", "error");
       return;
     }
     const candidate = validateCsv(text, targetPeriod);
     if (candidate.errors || existing?.status === "locked") {
       get("file-pick").setAttribute("aria-invalid", "true");
-      const errors = candidate.errors ?? [candidate.period + " 已锁账，无法导入覆盖。"];
+      const errors = candidate.errors ?? [targetPeriod + " 已锁账。新增明细可从首批发起「补录结算单」。"];
       fileFeedback("文件未通过校验，本次未导入任何记录。", "error", errors);
+      return;
+    }
+    const conflicts = conflictingRows(candidate.rows, batches, targetPeriod, supplementTarget ? null : batchId);
+    if (conflicts.length) {
+      get("file-pick").setAttribute("aria-invalid", "true");
+      fileFeedback("明细与本周期其他批次重复，请删除这些行后重新提交。", "error", conflicts);
       return;
     }
     selectedFile = { ...candidate, draftVersion: existing?.importedAt ?? null };
     if (existing?.status === "draft") {
-      fileFeedback(candidate.period + " 已有待锁账批次，提交时需确认替换。", "warning");
+      fileFeedback(batchLabel(batchId, existing) + " 已有待锁账草稿，提交时需确认替换。", "warning");
     } else {
       fileFeedback("");
     }
     const summary = node("div", undefined, "settle-preview-head");
     const visibleRows = candidate.rows.slice(0, 4);
-    summary.append(node("strong", "校验通过"), node("span", candidate.period + " · " + candidate.rows.length + " 条明细 · " + countAccounts(candidate.rows) + " 个合作方账号"));
+    summary.append(node("strong", "校验通过"), node("span", (replaceTarget?.label ?? candidate.period) + " · " + candidate.rows.length + " 条明细 · " + countAccounts(candidate.rows) + " 个合作方账号"));
     if (candidate.rows.length > visibleRows.length) summary.append(node("span", "预览前 " + visibleRows.length + " 条"));
     const preview = get("import-preview");
     preview.replaceChildren(summary, detailTable(visibleRows, true));
@@ -1198,18 +1280,27 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showImport(trigger, target = null) {
-    replaceTarget = target;
+    replaceTarget = target?.kind === "replace" ? target : null;
+    supplementTarget = target?.kind === "supplement" ? target : null;
     resetImport();
     const monthInput = get("import-period");
     monthInput.value = target?.period ?? "";
     monthInput.readOnly = Boolean(target);
-    get("import-title").textContent = target ? "替换数据" : "导入原始数据";
-    get("import-intro").textContent = target
-      ? "上传该周期的完整修正版。替换后，以新文件中的明细为准。"
-      : "一份文件对应一个结算周期。导入后需确认锁账，合作方才能查看。";
-    get("period-hint").textContent = target
-      ? "仅可替换此周期的草稿。"
-      : "请选择年份和月份。源表若为「12月」，将按所选周期校验。";
+    let title = "导入原始数据";
+    let intro = "一份文件对应一个结算周期。导入后需确认锁账，合作方才能查看。";
+    let hint = "请选择年份和月份。源表若为「12月」，将按所选周期校验。";
+    if (replaceTarget) {
+      title = "替换数据";
+      intro = "上传该批次的完整修正版。替换后，以新文件中的明细为准。";
+      hint = "仅替换「" + target.label + "」的草稿。";
+    } else if (supplementTarget) {
+      title = "补录结算单";
+      intro = "上传本周期需补录的明细。可新增合作方或为已有合作方补录尚未录入的书籍。";
+      hint = "补录将生成独立批次，需要单独确认锁账。";
+    }
+    get("import-title").textContent = title;
+    get("import-intro").textContent = intro;
+    get("period-hint").textContent = hint;
     openDialog(get("import-dialog"), trigger);
   }
 
@@ -1226,19 +1317,34 @@ document.addEventListener("DOMContentLoaded", () => {
     resetImport();
     get("file-pick").focus();
   });
+  function chooseSample(period) {
+    if (!supplementalImport()) return { name: "结算数据演示样例.csv", text: sampleCsv(period, sampleRecords) };
+    const priorKeys = periodRowKeys(app.getPeriods(), period, replaceTarget?.batchId);
+    for (const group of supplementSamples) {
+      const available = group.filter((row) => !priorKeys.has(rowKey(row[6], row[0])));
+      if (available.length) return { name: "补录结算演示样例.csv", text: sampleCsv(period, available) };
+    }
+    fileFeedback("本周期的补录样例已全部使用。", "warning");
+    return null;
+  }
+
   get("sample-load").addEventListener("click", () => {
     const monthInput = get("import-period");
     if (!monthInput.value) monthInput.value = "2026-12";
-    prepareFile(sampleName);
-    loadParsedCsv(sampleCsv(monthInput.value));
+    const sample = chooseSample(monthInput.value);
+    if (!sample) return;
+    prepareFile(sample.name);
+    loadParsedCsv(sample.text);
   });
   get("sample-download").addEventListener("click", () => {
-    const download = node("a");
     const monthInput = get("import-period");
     const period = monthInput.validity.valid ? monthInput.value : "2026-12";
-    const url = URL.createObjectURL(new Blob(["\uFEFF", sampleCsv(period)], { type: "text/csv;charset=utf-8" }));
+    const sample = chooseSample(period);
+    if (!sample) return;
+    const download = node("a");
+    const url = URL.createObjectURL(new Blob(["\uFEFF", sample.text], { type: "text/csv;charset=utf-8" }));
     download.href = url;
-    download.download = sampleName;
+    download.download = sample.name;
     download.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
@@ -1261,38 +1367,58 @@ document.addEventListener("DOMContentLoaded", () => {
   get("import-submit").addEventListener("click", () => {
     if (!selectedFile) return;
     const { period, rows, draftVersion } = selectedFile;
-    const existing = app.getPeriods()[period];
+    const batches = app.getPeriods();
+    const targetId = replaceTarget?.batchId ?? period;
+    const existing = supplementTarget ? undefined : batches[targetId];
+    const submit = get("import-submit");
+    const block = (message, details) => {
+      submit.disabled = true;
+      fileFeedback(message, "error", details);
+    };
+    if (supplementTarget && !validSupplementBase(batches[period])) {
+      block("首批已变更，请关闭弹窗并从最新的首批重新发起补录。");
+      return;
+    }
     if (existing?.status === "locked") {
-      get("import-submit").disabled = true;
-      fileFeedback(period + " 已锁账，本次未导入任何记录。", "error");
+      block(period + " 已锁账。新增明细可从首批发起「补录结算单」。");
       return;
     }
     const draftChanged = draftVersion === null ? Boolean(existing) : !matchesDraft(existing, draftVersion);
     if (draftChanged || (replaceTarget && !matchesDraft(existing, replaceTarget.importedAt))) {
-      get("import-submit").disabled = true;
-      fileFeedback("当前草稿已变更，请关闭弹窗并查看最新批次。", "error");
+      block("当前草稿已变更，请关闭弹窗并查看最新批次。");
+      return;
+    }
+    const conflicts = conflictingRows(rows, batches, period, supplementTarget ? null : targetId);
+    if (conflicts.length) {
+      block("明细与本周期其他批次重复，请删除这些行后重新提交。", conflicts);
       return;
     }
     if (existing?.status === "draft" && importConfirmation !== existing.importedAt) {
       importConfirmation = existing.importedAt;
-      get("import-submit").textContent = "确认替换并导入";
-      fileFeedback("将全量替换 " + period + " 当前待锁账批次的 " + existing.rows.length + " 条明细。取消可保留原批次。", "warning");
+      submit.textContent = "确认替换并导入";
+      fileFeedback("将全量替换「" + batchLabel(targetId, existing) + "」的 " + existing.rows.length + " 条明细。取消可保留原批次。", "warning");
       return;
     }
-    get("import-submit").disabled = true;
+    const batchId = supplementTarget ? period + "#" + crypto.randomUUID() : targetId;
+    const batchNo = supplementTarget
+      ? 1 + Object.entries(batches).reduce((max, [id, batch]) => batchPeriod(id, batch) === period ? Math.max(max, batchNumber(batch)) : max, 1)
+      : existing ? batchNumber(existing) : 1;
+    const entry = { period, batchNo, status: "draft", rows, importedAt: new Date().toISOString(), lockedAt: null };
+    submit.disabled = true;
     try {
-      app.setPeriod(period, { status: "draft", rows, importedAt: new Date().toISOString(), lockedAt: null });
+      app.setPeriod(batchId, entry);
       get("import-dialog").close();
-      showNotice(period + " 导入成功，状态为待锁账。");
+      showNotice(batchLabel(batchId, entry) + " 导入成功，状态为待锁账。");
     } catch {
-      get("import-submit").disabled = false;
-      fileFeedback("导入失败，原批次保持原状。请重试。", "error");
+      submit.disabled = false;
+      fileFeedback("导入失败，请重试。", "error");
     }
   });
 
   window.addEventListener("settlementchange", () => {
-    if (pendingFilters.period && !app.getPeriods()[pendingFilters.period]) pendingFilters.period = "";
-    if (activeFilters.period && !app.getPeriods()[activeFilters.period]) activeFilters.period = "";
+    const periods = knownPeriods();
+    if (pendingFilters.period && !periods.includes(pendingFilters.period)) pendingFilters.period = "";
+    if (activeFilters.period && !periods.includes(activeFilters.period)) activeFilters.period = "";
     updateFilterValues();
     renderBatches();
   });
@@ -1372,14 +1498,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.settlementDemo = {
       getPeriods,
-      setPeriod(period, entry) {
-        savePeriods({ ...getPeriods(), [period]: entry });
+      setPeriod(batchId, entry) {
+        savePeriods({ ...getPeriods(), [batchId]: entry });
       },
-      deletePeriod(period, expectedImportedAt) {
+      deletePeriod(batchId, expectedImportedAt) {
         const periods = getPeriods();
-        const batch = periods[period];
+        const batch = periods[batchId];
         if (batch?.status !== 'draft' || batch.importedAt !== expectedImportedAt) return false;
-        delete periods[period];
+        delete periods[batchId];
         savePeriods(periods);
         return true;
       }
@@ -1405,13 +1531,17 @@ document.addEventListener("DOMContentLoaded", () => {
     function visibleSettlement() {
       const account = accountSelect.value;
       const visible = new Map();
-      const periods = Object.entries(getPeriods()).sort(([a], [b]) => b.localeCompare(a));
-      for (const [period, batch] of periods) {
-        if (batch.status !== 'locked') continue;
+      const batches = Object.entries(getPeriods())
+        .map(([id, batch]) => ({ ...batch, period: batch.period ?? id }))
+        .filter(batch => batch.status === 'locked')
+        .sort((a, b) => b.period.localeCompare(a.period) || (a.batchNo ?? 1) - (b.batchNo ?? 1));
+      for (const batch of batches) {
         const rows = batch.rows
           .filter(row => row.account === account)
           .map(({ bookName, amount }) => ({ bookName, amount }));
-        if (rows.length) visible.set(period, rows);
+        if (!rows.length) continue;
+        if (!visible.has(batch.period)) visible.set(batch.period, []);
+        visible.get(batch.period).push(...rows);
       }
       return visible;
     }
@@ -1440,7 +1570,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return tr;
       });
       merchantRows.replaceChildren(...nodes);
-      merchantName.textContent = accountSelect.value === 'partner-demo-a' ? '星河阅读' : '青禾文化';
+      merchantName.textContent = accountSelect.selectedOptions[0].dataset.merchantName;
       emptyMessage.hidden = rows.length > 0;
       total.textContent = `共 ${rows.length} 条`;
       pageNumber.textContent = String(page);
