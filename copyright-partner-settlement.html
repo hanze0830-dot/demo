@@ -1,0 +1,1413 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>版权合作平台结算单 · 交互 Demo</title>
+  <style>
+/* 内容中台 UI tokens · V1.6 · 2026-12-17
+   共用语义颜色与组件参数；规则见内容中台UI设计规范.md。 */
+:root {
+
+  /* 颜色 · 已实现 */
+  --ui-primary: #0da3a0;
+  --ui-primary-hover: #098e8b;
+  --ui-primary-soft: #edf8f6;
+  --ui-text-primary: #304d63;
+  --ui-text-secondary: #536c7c;
+  --ui-text-muted: #94a3b2;
+  --ui-page-bg: #f2f5f8;
+  --ui-surface: #ffffff;
+  --ui-border: #dbe4ed;
+  --ui-sidebar-bg: #293446;
+  --ui-success: #348c70;
+  --ui-gold: #b0914e;
+  --ui-gold-bg: #faf5e9;
+  --ui-danger: #b45e65;
+  --ui-danger-bg: #fcf0f0;
+  --ui-focus-color: rgba(13, 163, 160, .12);
+  --ui-primary-dark-surface-hover: rgba(13, 163, 160, .20);
+  --ui-shadow-soft-color: rgba(41, 52, 70, .03);
+  --ui-shadow-float-color: rgba(41, 52, 70, .12);
+  --ui-shadow-modal-color: rgba(41, 52, 70, .20);
+  --ui-overlay-color: rgba(41, 52, 70, .27);
+  --ui-on-dark-soft: rgba(255, 255, 255, .08);
+  --ui-surface-translucent: rgba(255, 255, 255, .75);
+
+  /* 字体 · 已实现 */
+  --ui-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --ui-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ui-font-size-section: 16px;
+  --ui-line-height-section: 26px;
+  --ui-font-size-page-title: 14px;
+  --ui-line-height-page-title: 21px;
+  --ui-font-size-dialog: 17px;
+  --ui-line-height-dialog: 26px;
+  --ui-font-size-body: 13px;
+  --ui-line-height-body: 1.5;
+  --ui-font-size-compact: 12px;
+  --ui-line-height-table: 1.65;
+  --ui-font-size-auxiliary: 11px;
+  --ui-line-height-hint: 1.7;
+
+  /* 尺寸 · 已实现 */
+  --ui-sidebar-width: 200px;
+  --ui-sidebar-width-small: 184px;
+  --ui-topbar-height: 48px;
+  --ui-filter-width: 100%;
+  --ui-form-max-width: 1240px;
+  --ui-form-label-width: 112px;
+  --ui-form-label-width-small: 108px;
+  --ui-form-column-gap: 36px;
+  --ui-form-column-gap-small: 26px;
+  --ui-form-field-gap: 12px;
+  --ui-form-control-width: 100%;
+  --ui-form-control-max-width: none;
+  --ui-form-row-gap: 20px;
+  --ui-form-control-height: 40px;
+  --ui-filter-control-height: 34px;
+  --ui-choice-height: 36px;
+  --ui-toolbar-button-height: 34px;
+  --ui-toolbar-height: 64px;
+  --ui-form-footer-height: 66px;
+  --ui-table-head-height: 44px;
+  --ui-table-row-css-height: 72px;
+  --ui-row-action-height: 26px;
+  --ui-status-height: 26px;
+  --ui-grade-size: 27px;
+
+  /* 圆角与层级 · 已实现 */
+  --ui-radius-control: 5px;
+  --ui-radius-button-toolbar: 6px;
+  --ui-radius-card-list: 10px;
+  --ui-radius-card-form: 9px;
+  --ui-radius-popover: 8px;
+  --ui-radius-dialog: 12px;
+  --ui-radius-status: 5px;
+  --ui-radius-grade: 6px;
+  --ui-shadow-list: 0 2px 8px var(--ui-shadow-soft-color);
+  --ui-shadow-form: 0 2px 5px var(--ui-shadow-soft-color);
+  --ui-shadow-popover: 0 8px 28px var(--ui-shadow-float-color);
+  --ui-shadow-dialog: 0 18px 64px var(--ui-shadow-modal-color);
+  --ui-z-table-action: 1;
+  --ui-z-table-header: 2;
+  --ui-z-table-action-header: 3;
+  --ui-z-section-nav: 5;
+  --ui-z-filter-collapsed: 6;
+  --ui-z-editor: 9;
+  --ui-z-demo-bar: 20;
+  --ui-z-toast: 90;
+  --ui-z-select-menu: 100;
+  --ui-z-dialog: 110;
+
+  /* 顶部筛选 · V1.4 */
+  --ui-filter-header-height: 50px;
+  --ui-filter-card-gap: 14px;
+  --ui-filter-header-padding-x: 20px;
+  --ui-filter-content-padding: 16px 20px 20px;
+  --ui-filter-grid-columns: 6;
+  --ui-filter-grid-columns-medium: 5;
+  --ui-filter-grid-columns-small: 4;
+  --ui-filter-row-gap: 12px;
+  --ui-filter-column-gap: 16px;
+  --ui-filter-field-gap: 6px;
+  --ui-filter-tools-gap: 18px;
+  --ui-filter-toggle-height: 28px;
+  --ui-filter-action-span: 2;
+  --ui-filter-content-max-height: max(124px, calc(100vh - 430px));
+  --ui-list-result-min-height: 280px;
+
+  /* 固定列分隔 · V1.5 */
+  --ui-table-fixed-shadow-width: 12px;
+  --ui-table-fixed-shadow-right: linear-gradient(to right, transparent, var(--ui-shadow-float-color));
+  --ui-table-fixed-shadow-left: linear-gradient(to left, transparent, var(--ui-shadow-float-color));
+
+  /* 组件尺寸与状态 */
+  --ui-modal-form-width: 1040px;
+  --ui-modal-form-max-height: 1160px;
+  --ui-modal-padding: 24px;
+  --ui-modal-button-height: 36px;
+  --ui-modal-button-min-width: 76px;
+  --ui-modal-button-gap: 8px;
+  --ui-popover-gap: 6px;
+  --ui-viewport-gutter: 12px;
+  --ui-select-option-height: 34px;
+  --ui-select-search-height: 34px;
+  --ui-select-list-max-height: 218px;
+  --ui-calendar-width: 292px;
+  --ui-calendar-day-height: 32px;
+  --ui-calendar-week-height: 28px;
+  --ui-range-index-width: 28px;
+  --ui-range-separator-width: 24px;
+  --ui-range-action-width: 28px;
+  --ui-range-gap: 8px;
+  --ui-disabled-opacity: .45;
+  --ui-focus-outline-width: 2px;
+  --ui-z-dialog-popover: 210;
+  --ui-z-dialog-toast: 200;
+}
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.5 var(--ui-font-sans); color: #263445; }
+    button, select, input { font: inherit; }
+    [hidden] { display: none !important; }
+    .demo-bar { min-height: 60px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 9px 20px; background: #1b2534; color: #fff; border-bottom: 1px solid #394657; }
+    .demo-name { display: flex; align-items: baseline; gap: 8px; font-weight: 650; }
+    .demo-name small { font-weight: 400; font-size: 11px; color: #bfcbd9; }
+    .demo-switch { display: flex; padding: 2px; gap: 2px; border: 1px solid #465364; border-radius: 7px; }
+    .demo-switch a { padding: 5px 11px; color: #c9d5e4; border-radius: 4px; text-decoration: none; font-size: 12px; }
+    .demo-switch a[aria-current="page"] { color: #1b2534; background: #ffffff; font-weight: 650; }
+    .demo-accounts { display: flex; gap: 7px; align-items: center; font-size: 12px; color: #e4eaf2; }
+    .demo-accounts select { min-height: 32px; padding: 3px 9px; color: #ffffff; background: #313e50; border: 1px solid #5b6a7c; border-radius: 5px; }
+    .demo-reset { margin-left: auto; color: #d8e2ee; background: transparent; border: 0; border-radius: 4px; min-height: 32px; padding: 4px; cursor: pointer; font-size: 12px; }
+    .demo-reset:hover { color: #fff; text-decoration: underline; }
+    .demo-bar :focus-visible { outline: 2px solid #9fcdff; outline-offset: 2px; }
+    .demo-reset-dialog { width: min(440px, calc(100% - 32px)); padding: 23px; border: 1px solid #cad3df; border-radius: 12px; color: #263445; }
+    .demo-reset-dialog::backdrop { background: #1b25346b; }
+    .demo-reset-dialog h2 { margin: 0 0 12px; font-size: 18px; }
+    .demo-reset-dialog p { margin: 0 0 20px; }
+    .demo-reset-dialog div { display: flex; justify-content: flex-end; gap: 8px; }
+    .demo-reset-dialog button { padding: 6px 15px; border: 1px solid #b8c6d5; border-radius: 5px; background: white; cursor: pointer; }
+    .demo-reset-dialog button[value="reset"] { border-color: #1b2534; color: white; background: #1b2534; }
+
+    .merchant-pane {
+      --merchant-pink: #ff175d;
+      --merchant-pink-soft: #fff3f6;
+      --merchant-line: #ebeef5;
+      --merchant-muted: #909399;
+      --merchant-fg: #303133;
+      --merchant-sidebar: 200px;
+      min-height: calc(100dvh - 60px);
+      background: radial-gradient(ellipse at 0 100%, #e7f5fb 0, transparent 38%),
+        radial-gradient(ellipse at 100% 8%, #edf4fc 0, transparent 54%), #f0f1f7;
+      color: var(--merchant-fg);
+    }
+    .merchant-pane svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .merchant-pane button { cursor: pointer; }
+    .merchant-pane :focus-visible { outline: 2px solid var(--merchant-pink); outline-offset: 2px; }
+    .merchant-topbar {
+      min-height: 60px; padding: 8px 28px; display: flex; justify-content: space-between;
+      align-items: center; gap: 14px; background: linear-gradient(90deg, #f8f9fcbd, #edf2fa73, #f7faffab);
+    }
+    .merchant-brand { display: flex; align-items: center; gap: 10px; color: #1b222b; font-weight: 700; font-size: 16px; }
+    .merchant-logo { width: 36px; height: 36px; flex: none; display: grid; place-items: center; background: linear-gradient(135deg, #ffae60 0%, #fa5e4d 32%, #e72059 68%, #ff4783 100%); border-radius: 9px; color: white; }
+    .merchant-logo svg { width: 26px; height: 26px; stroke-width: 2.6; }
+    .merchant-account { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+    .merchant-avatar { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #dff4f5; color: #437d91; }
+    .merchant-layout { display: grid; grid-template-columns: var(--merchant-sidebar) minmax(0, 1fr); min-height: calc(100dvh - 120px); }
+    .merchant-pane.is-collapsed { --merchant-sidebar: 56px; }
+    .merchant-sidebar { position: relative; min-width: 0; background: #ffffff52; box-shadow: 1px 2px 12px #1f30500c; }
+    .merchant-nav { display: grid; align-content: start; }
+    .merchant-nav > * {
+      min-height: 56px; padding: 0 24px; border-radius: 4px; display: flex; align-items: center; gap: 10px;
+      color: #303133; font-size: 14px; text-decoration: none; white-space: nowrap;
+    }
+    .merchant-nav svg { color: #8b8f96; }
+    .merchant-nav [aria-current="page"] { color: var(--merchant-pink); background: var(--merchant-pink-soft); font-weight: 700; }
+    .merchant-nav [aria-current="page"] svg { color: inherit; }
+    .merchant-nav-toggle {
+      position: absolute; top: 21px; right: -11px; z-index: 1; width: 22px; height: 22px; padding: 0;
+      border: 0; border-radius: 50%; background: #a0a7bf; color: #fff; display: grid; place-items: center;
+    }
+    .merchant-nav-toggle svg { width: 12px; height: 12px; }
+    .is-collapsed .merchant-nav > * { padding: 0; justify-content: center; }
+    .is-collapsed .merchant-nav .merchant-nav-label { display: none; }
+    .is-collapsed .merchant-nav-toggle svg { transform: rotate(180deg); }
+    .merchant-main { padding: 16px 20px 20px; min-width: 0; }
+    .merchant-card {
+      min-height: calc(100dvh - 156px); padding: 38px 40px 28px;
+      display: flex; flex-direction: column; border-radius: 5px; background: #fff;
+      box-shadow: 0 2px 12px #303a601a;
+    }
+    .merchant-card h1 { font-size: 22px; line-height: 30px; color: #111; margin: 0 0 27px; }
+    .merchant-period { display: flex; align-items: center; gap: 12px; color: #606266; margin-bottom: 18px; }
+    .merchant-period select {
+      color: var(--merchant-fg); border: 1px solid #dcdfe6; background: #fff; width: 192px;
+      min-height: 32px; border-radius: 4px; padding: 3px 10px; font-size: 13px;
+    }
+    .merchant-period select:disabled { opacity: 1; color: #777c85; background: #f5f7fa; cursor: not-allowed; }
+    .merchant-results { flex: 1; border-top: 1px solid var(--merchant-line); border-bottom: 1px solid var(--merchant-line); min-height: 240px; display: flex; flex-direction: column; }
+    .merchant-results table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+    .merchant-results th, .merchant-results td { height: 48px; text-align: left; border-bottom: 1px solid var(--merchant-line); padding: 8px 10px; overflow-wrap: anywhere; }
+    .merchant-results th { height: 40px; color: var(--merchant-muted); font-size: 12px; font-weight: 700; }
+    .merchant-results th:last-child, .merchant-results td:last-child { width: 35%; text-align: right; padding-right: 20px; font-variant-numeric: tabular-nums; }
+    .merchant-results tbody tr:hover { background: #f5f7fa; }
+    .merchant-empty { flex: 1; min-height: 180px; display: grid; place-items: center; color: var(--merchant-muted); font-size: 13px; margin: 0; }
+    .merchant-page { min-height: 60px; display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: 13px; color: #606266; }
+    .merchant-page button { border: 0; background: transparent; padding: 6px; min-width: 26px; line-height: 1; color: #606266; border-radius: 4px; }
+    .merchant-page button:hover:enabled { color: var(--merchant-pink); background: var(--merchant-pink-soft); }
+    .merchant-page button:disabled { color: #b7bac1; cursor: default; }
+    .merchant-page [aria-current="page"] { color: var(--merchant-pink); min-width: 18px; text-align: center; }
+
+    @media (max-width: 760px) {
+      .demo-bar { gap: 9px 13px; padding: 9px 12px; }
+      .merchant-topbar { padding: 8px 16px; }
+      .merchant-layout { grid-template-columns: 56px minmax(0, 1fr); }
+      .merchant-nav > * { padding: 0; justify-content: center; }
+      .merchant-nav .merchant-nav-label, .merchant-nav-toggle { display: none; }
+      .merchant-main { padding: 12px; }
+      .merchant-card { padding: 22px 16px 8px; min-height: 400px; }
+      .merchant-card h1 { margin-bottom: 19px; }
+      .merchant-period select { width: min(164px, 100%); flex: 1; }
+      .merchant-period label { flex: none; }
+    }
+    @media (max-width: 460px) {
+      .merchant-brand { font-size: 13px; gap: 6px; }
+      .merchant-logo { width: 28px; height: 28px; }
+      .merchant-logo svg { width: 21px; height: 21px; }
+      .merchant-account { font-size: 11px; }
+      .merchant-results th:last-child, .merchant-results td:last-child { width: 40%; padding-right: 8px; }
+      .demo-accounts { order: 2; }
+    }
+  </style>
+</head>
+<body>
+  <header class="demo-bar">
+    <div class="demo-name">结算单 Demo <small>合成数据</small></div>
+    <nav class="demo-switch" aria-label="演示视角">
+      <a href="#internal-pane" id="show-internal">内容中台</a>
+      <a href="#merchant-pane" id="show-merchant">版权合作平台</a>
+    </nav>
+    <label class="demo-accounts" id="demo-accounts" hidden>演示账号
+      <select id="demo-account" aria-label="演示账号">
+        <option value="partner-demo-a">合作方 A · 星河阅读</option>
+        <option value="partner-demo-b">合作方 B · 青禾文化</option>
+      </select>
+    </label>
+    <button type="button" class="demo-reset" id="demo-reset">重置演示</button>
+  </header>
+  <dialog class="demo-reset-dialog" id="demo-reset-dialog" aria-labelledby="demo-reset-title">
+    <form method="dialog">
+      <h2 id="demo-reset-title">重置演示</h2>
+      <p>清除本浏览器中的演示导入和锁账记录。</p>
+      <div><button value="cancel" autofocus>取消</button><button value="reset">确认重置</button></div>
+    </form>
+  </dialog>
+  <section class="internal-pane" id="internal-pane" aria-label="内容中台">
+  <aside class="settle-side" aria-label="内容中台导航">
+    <div class="settle-brand">
+      <span class="settle-brand-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3ZM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/></svg></span>
+      <strong>内容中台</strong>
+    </div>
+    <div class="settle-nav">
+      <div class="settle-nav-group"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16m-11 5h4"/></svg>财务管理<svg class="settle-nav-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></div>
+      <div class="settle-nav-current" aria-current="page">结算单管理</div>
+    </div>
+  </aside>
+
+  <div class="settle-workspace">
+    <header class="settle-topbar">
+      <span class="settle-tab">结算单管理</span>
+      <span class="settle-operator"><span class="settle-avatar" aria-hidden="true">财</span>财务运营</span>
+    </header>
+    <main class="settle-main">
+      <section class="settle-card" aria-label="筛选条件">
+        <div class="settle-filter-head">
+          <div class="settle-filter-title"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>筛选条件<span class="settle-count" id="settle-filter-count" hidden></span></div>
+          <div class="settle-filter-tools">
+            <button type="button" class="settle-link" id="settle-configure">自定义</button>
+            <button type="button" class="settle-link" id="settle-collapse" aria-controls="settle-filters" aria-expanded="true">收起<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+          </div>
+        </div>
+        <form class="settle-filters" id="settle-filters">
+          <div class="settle-filter-field" data-filter="period">
+            <label id="settle-period-label">结算周期</label>
+            <div class="settle-select" data-select="period">
+              <button type="button" class="settle-select-trigger" id="settle-period-filter" aria-haspopup="listbox" aria-expanded="false" aria-controls="settle-period-options" aria-labelledby="settle-period-label settle-period-value"><span id="settle-period-value">全部</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="settle-options" id="settle-period-options" role="listbox" aria-labelledby="settle-period-label" hidden></div>
+            </div>
+          </div>
+          <div class="settle-filter-field" data-filter="status">
+            <label id="settle-status-label">锁账状态</label>
+            <div class="settle-select" data-select="status">
+              <button type="button" class="settle-select-trigger" id="settle-status-filter" aria-haspopup="listbox" aria-expanded="false" aria-controls="settle-status-options" aria-labelledby="settle-status-label settle-status-value"><span id="settle-status-value">全部</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="settle-options" id="settle-status-options" role="listbox" aria-labelledby="settle-status-label" hidden></div>
+            </div>
+          </div>
+          <div class="settle-filter-actions">
+            <button type="button" class="settle-btn" id="settle-reset-filters">清空搜索</button>
+            <button type="submit" class="settle-btn settle-primary">搜索</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="settle-card settle-results" aria-labelledby="settle-title">
+        <header class="settle-toolbar">
+          <h1 id="settle-title">结算单管理</h1>
+          <button type="button" class="settle-btn settle-primary" id="settle-import">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>导入原始数据
+          </button>
+        </header>
+        <div class="settle-table-wrap">
+          <table class="settle-table">
+            <thead><tr><th scope="col">结算周期</th><th scope="col">明细条数</th><th scope="col">合作方账号数</th><th scope="col">锁账状态</th><th scope="col">导入时间</th><th scope="col">锁账时间</th><th scope="col">操作</th></tr></thead>
+            <tbody id="settle-rows"></tbody>
+          </table>
+        </div>
+        <div class="settle-pagination" id="settle-pagination" aria-label="结算单分页"></div>
+      </section>
+      <div class="settle-notice" id="settle-notice" role="status" hidden></div>
+    </main>
+  </div>
+
+  <dialog class="settle-dialog" id="settle-filter-dialog" aria-labelledby="settle-filter-dialog-title">
+    <header><h2 id="settle-filter-dialog-title">自定义筛选条件</h2><button type="button" class="settle-close" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+    <div class="settle-dialog-body">
+      <p class="settle-hint">至少保留一项筛选条件。</p>
+      <div class="settle-options-grid">
+        <label><input type="checkbox" id="settle-configure-period">结算周期</label>
+        <label><input type="checkbox" id="settle-configure-status">锁账状态</label>
+      </div>
+    </div>
+    <footer><button type="button" class="settle-btn" data-close>取消</button><button type="button" class="settle-btn settle-primary" id="settle-filter-apply">应用设置</button></footer>
+  </dialog>
+
+  <dialog class="settle-dialog settle-dialog-import" id="settle-import-dialog" aria-labelledby="settle-import-title">
+    <header>
+      <h2 id="settle-import-title">导入原始数据</h2>
+      <button type="button" class="settle-close" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="settle-dialog-body">
+      <p class="settle-dialog-intro">一份文件对应一个结算周期。导入后需确认锁账，合作方才能查看。</p>
+      <div class="settle-target-period">
+        <label for="settle-import-period"><span aria-hidden="true">*</span> 结算周期</label>
+        <div>
+          <input type="month" id="settle-import-period" required min="0001-01" max="9999-12" aria-describedby="settle-period-hint">
+          <p class="settle-hint" id="settle-period-hint">请选择年份和月份。源表若为「12月」，将按所选周期校验。</p>
+        </div>
+      </div>
+      <div class="settle-drop" id="settle-drop">
+        <span class="settle-upload-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3h6l4 4v14H6V5a2 2 0 0 1 2-2Zm6 0v5h5m-7 9v-5m-2 2 2-2 2 2"/></svg></span>
+        <div class="settle-file-info"><strong id="settle-file-name">选择或拖入结算数据文件</strong><span>Demo 支持 UTF-8 CSV。请使用合成样例。</span></div>
+        <button type="button" class="settle-btn" id="settle-file-pick" aria-describedby="settle-file-feedback">选择文件</button>
+        <input id="settle-file" type="file" accept=".csv,text/csv" hidden>
+      </div>
+      <div class="settle-sample-actions">
+        <button type="button" class="settle-link" id="settle-sample-load">载入演示样例</button>
+        <button type="button" class="settle-link" id="settle-sample-download">下载 CSV 样例</button>
+        <button type="button" class="settle-link" id="settle-file-remove" hidden>移除文件</button>
+      </div>
+      <div class="settle-feedback" id="settle-file-feedback" role="alert" tabindex="-1" hidden></div>
+      <div class="settle-preview" id="settle-import-preview" hidden></div>
+    </div>
+    <footer>
+      <button type="button" class="settle-btn" data-close>取消</button>
+      <button type="button" class="settle-btn settle-primary" id="settle-import-submit" disabled>确认导入</button>
+    </footer>
+  </dialog>
+
+  <dialog class="settle-dialog settle-dialog-detail" id="settle-detail-dialog" aria-labelledby="settle-detail-title">
+    <header>
+      <h2 id="settle-detail-title">结算明细</h2>
+      <button type="button" class="settle-close" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="settle-dialog-body" id="settle-detail-body"></div>
+    <footer><button type="button" class="settle-btn" data-close>关闭</button></footer>
+  </dialog>
+
+  <dialog class="settle-dialog" id="settle-lock-dialog" aria-labelledby="settle-lock-title">
+    <header>
+      <h2 id="settle-lock-title">确认锁账</h2>
+      <button type="button" class="settle-close" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="settle-dialog-body">
+      <p class="settle-dialog-intro" id="settle-lock-summary"></p>
+      <div class="settle-feedback settle-warning">锁账后，合作方账号即可查看本账号的结算明细。本周期数据将不可再导入覆盖。</div>
+      <div class="settle-feedback settle-error" id="settle-lock-error" role="alert" hidden></div>
+    </div>
+    <footer><button type="button" class="settle-btn" data-close autofocus>取消</button><button type="button" class="settle-btn settle-primary" id="settle-lock-submit">确认锁账</button></footer>
+  </dialog>
+</section>
+
+<style>
+  .internal-pane { display: grid; grid-template-columns: var(--ui-sidebar-width) minmax(0, 1fr); min-height: calc(100dvh - 60px); background: var(--ui-page-bg); color: var(--ui-text-secondary); font: 13px/1.5 var(--ui-font-sans); }
+  .internal-pane[hidden], .internal-pane [hidden] { display: none !important; }
+  .internal-pane svg { width: 16px; height: 16px; flex: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .internal-pane button { font: inherit; cursor: pointer; }
+  .internal-pane button:focus-visible, .internal-pane input:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+  .internal-pane button:disabled { cursor: default; opacity: var(--ui-disabled-opacity); }
+  .internal-pane .settle-side { padding: 0 10px 16px; background: var(--ui-sidebar-bg); color: var(--ui-text-muted); }
+  .internal-pane .settle-brand { display: flex; align-items: center; gap: 10px; height: 82px; padding: 0 8px; color: var(--ui-surface); font-size: 15px; }
+  .internal-pane .settle-brand-icon, .internal-pane .settle-avatar { display: grid; place-items: center; border-radius: 10px; }
+  .internal-pane .settle-brand-icon { width: 35px; height: 35px; background: var(--ui-primary); }
+  .internal-pane .settle-brand-icon svg { width: 21px; height: 21px; }
+  .internal-pane .settle-nav { display: grid; gap: 4px; }
+  .internal-pane .settle-nav-group { display: flex; align-items: center; height: 38px; gap: 10px; padding: 0 10px; border-radius: 7px; background: var(--ui-on-dark-soft); color: var(--ui-surface); font-size: 12px; }
+  .internal-pane .settle-nav-group svg:first-child { color: var(--ui-primary); }
+  .internal-pane .settle-nav-arrow { margin-left: auto; width: 14px; height: 14px; }
+  .internal-pane .settle-nav-current { display: flex; align-items: center; gap: 8px; height: 30px; padding-left: 26px; border-radius: 5px; background: var(--ui-focus-color); color: var(--ui-surface); font-size: 12px; font-weight: 550; }
+  .internal-pane .settle-nav-current::before { display: block; width: 4px; height: 4px; content: ""; border-radius: 50%; background: var(--ui-primary); }
+  .internal-pane .settle-workspace { min-width: 0; }
+  .internal-pane .settle-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: var(--ui-topbar-height); padding: 0 16px; border-bottom: 1px solid var(--ui-border); background: var(--ui-surface); font-size: 12px; }
+  .internal-pane .settle-tab { display: flex; align-items: center; height: 29px; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 500; }
+  .internal-pane .settle-operator { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .internal-pane .settle-avatar { width: 26px; height: 26px; background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 550; font-size: 11px; }
+  .internal-pane .settle-main { display: grid; align-content: start; gap: var(--ui-filter-card-gap); min-width: 0; padding: 20px; }
+  .internal-pane .settle-card { min-width: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card-list); background: var(--ui-surface); box-shadow: var(--ui-shadow-list); }
+  .internal-pane .settle-filter-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--ui-filter-header-height); gap: 12px; padding: 0 var(--ui-filter-header-padding-x); }
+  .internal-pane .settle-filter-title, .internal-pane .settle-filter-tools { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+  .internal-pane .settle-filter-title svg { width: 14px; height: 14px; }
+  .internal-pane .settle-filter-tools { gap: var(--ui-filter-tools-gap); }
+  .internal-pane .settle-count { min-width: 16px; padding: 0 4px; border-radius: 4px; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 10px; line-height: 17px; text-align: center; }
+  .internal-pane .settle-link { display: inline-flex; align-items: center; gap: 4px; min-height: var(--ui-row-action-height); padding: 0; border: 0; background: transparent; color: var(--ui-primary); font-size: 12px; white-space: nowrap; }
+  .internal-pane .settle-link:hover:not(:disabled) { color: var(--ui-primary-hover); text-decoration: underline; }
+  .internal-pane .settle-filter-tools .settle-link { min-height: var(--ui-filter-toggle-height); font-size: 11px; }
+  .internal-pane .settle-filter-tools svg { width: 13px; height: 13px; }
+  .internal-pane .settle-filter-tools [aria-expanded="false"] svg { transform: rotate(180deg); }
+  .internal-pane .settle-filters { display: grid; grid-template-columns: repeat(var(--ui-filter-grid-columns), minmax(0, 1fr)); align-items: end; column-gap: var(--ui-filter-column-gap); row-gap: var(--ui-filter-row-gap); padding: var(--ui-filter-content-padding); border-top: 1px solid var(--ui-border); }
+  .internal-pane .settle-filter-field { min-width: 0; display: grid; gap: var(--ui-filter-field-gap); }
+  .internal-pane .settle-filter-field label { font-size: 11px; line-height: 18px; }
+  .internal-pane .settle-select { position: relative; min-width: 0; }
+  .internal-pane .settle-select-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--ui-filter-control-height); gap: 6px; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-primary); font-size: 12px; text-align: left; }
+  .internal-pane .settle-select-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .internal-pane .settle-select-trigger svg { width: 13px; height: 13px; color: var(--ui-text-muted); }
+  .internal-pane .settle-select-trigger[aria-expanded="true"] { border-color: var(--ui-primary); box-shadow: 0 0 0 2px var(--ui-focus-color); }
+  .internal-pane .settle-options { position: absolute; z-index: var(--ui-z-select-menu); top: calc(100% + var(--ui-popover-gap)); left: 0; width: 100%; min-width: 132px; max-height: var(--ui-select-list-max-height); padding: 5px; overflow: auto; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-popover); background: var(--ui-surface); box-shadow: var(--ui-shadow-popover); }
+  .internal-pane .settle-options button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--ui-select-option-height); padding: 7px 10px; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-secondary); text-align: left; font-size: 12px; }
+  .internal-pane .settle-options button[aria-selected="true"], .internal-pane .settle-options button:is(:hover, :focus-visible) { background: var(--ui-primary-soft); color: var(--ui-primary-hover); }
+  .internal-pane .settle-options button:focus-visible { outline-offset: -2px; }
+  .internal-pane .settle-filter-actions { grid-column: -3 / -1; display: flex; justify-content: flex-end; gap: 8px; }
+  .internal-pane .settle-filter-actions .settle-btn { padding: 0 16px; }
+  .internal-pane .settle-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--ui-toolbar-button-height); padding: 0 9px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-button-toolbar); background: var(--ui-surface); color: var(--ui-text-secondary); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .internal-pane .settle-btn svg { width: 14px; height: 14px; }
+  .internal-pane .settle-btn:hover:not(:disabled) { background: var(--ui-primary-soft); color: var(--ui-primary-hover); }
+  .internal-pane .settle-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-surface); }
+  .internal-pane .settle-primary:hover:not(:disabled) { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); color: var(--ui-surface); }
+  .internal-pane .settle-toolbar { display: flex; align-items: center; justify-content: space-between; min-height: var(--ui-toolbar-height); gap: 12px; padding: 14px 16px; }
+  .internal-pane .settle-toolbar h1 { margin: 0; color: var(--ui-text-primary); font-size: var(--ui-font-size-section); line-height: var(--ui-line-height-section); font-weight: 600; }
+  .internal-pane .settle-table-wrap { overflow: auto; }
+  .internal-pane .settle-table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; font-size: 12px; line-height: var(--ui-line-height-table); }
+  .internal-pane .settle-table th, .internal-pane .settle-table td { padding: 11px 14px; border-bottom: 1px solid var(--ui-border); text-align: center; vertical-align: middle; }
+  .internal-pane .settle-table th { position: sticky; top: 0; z-index: var(--ui-z-table-header); height: var(--ui-table-head-height); padding: 10px 14px; background: var(--ui-page-bg); font-weight: 550; line-height: 20px; white-space: nowrap; }
+  .internal-pane .settle-table td { height: var(--ui-table-row-css-height); background: var(--ui-surface); font-variant-numeric: tabular-nums; }
+  .internal-pane .settle-table tr:hover td { background: var(--ui-primary-soft); }
+  .internal-pane .settle-table .settle-empty { height: 180px; color: var(--ui-text-muted); background: var(--ui-surface); }
+  .internal-pane .settle-empty strong { display: block; margin-bottom: 4px; color: var(--ui-text-secondary); font-size: 13px; font-weight: 550; }
+  .internal-pane .settle-empty svg { display: block; width: 26px; height: 26px; margin: 0 auto 8px; color: var(--ui-text-muted); }
+  .internal-pane .settle-table .settle-name { color: var(--ui-text-primary); font-weight: 550; }
+  .internal-pane .settle-table .settle-text-left { text-align: left; }
+  .internal-pane .settle-table .settle-mono { font: 11px/1.65 var(--ui-font-mono); }
+  .internal-pane .settle-action-group { display: flex; justify-content: center; gap: 12px; }
+  .internal-pane .settle-status { display: inline-flex; align-items: center; gap: 6px; height: var(--ui-status-height); padding: 3px 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-status); background: var(--ui-page-bg); color: var(--ui-text-secondary); font-size: 11px; line-height: 18px; white-space: nowrap; }
+  .internal-pane .settle-status::before { width: 5px; height: 5px; border-radius: 50%; background: var(--ui-text-muted); content: ""; }
+  .internal-pane .settle-status[data-status="locked"] { background: var(--ui-primary-soft); color: var(--ui-success); }
+  .internal-pane .settle-status[data-status="locked"]::before { background: var(--ui-success); }
+  .internal-pane .settle-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 58px; padding: 13px 16px; color: var(--ui-text-muted); font-size: 11px; }
+  .internal-pane .settle-page-number { display: grid; place-items: center; min-width: 29px; height: 29px; border: 1px solid var(--ui-border); border-radius: 5px; background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 600; }
+  .internal-pane .settle-pagination .settle-btn { min-height: 29px; padding: 0 8px; font-size: 11px; }
+  .internal-pane .settle-dialog { width: min(550px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-dialog); background: var(--ui-surface); color: var(--ui-text-secondary); box-shadow: var(--ui-shadow-dialog); }
+  .internal-pane .settle-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .internal-pane .settle-dialog::backdrop { background: var(--ui-overlay-color); }
+  .internal-pane .settle-dialog-import { width: min(780px, calc(100vw - 48px)); }
+  .internal-pane .settle-dialog-detail { width: min(var(--ui-modal-form-width), calc(100vw - 48px)); }
+  .internal-pane .settle-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 23px 24px 18px; border-bottom: 1px solid var(--ui-border); }
+  .internal-pane .settle-dialog h2 { margin: 0; color: var(--ui-text-primary); font: 600 var(--ui-font-size-dialog)/var(--ui-line-height-dialog) var(--ui-font-sans); }
+  .internal-pane .settle-close { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--ui-radius-control); background: transparent; color: var(--ui-text-secondary); }
+  .internal-pane .settle-close:hover { background: var(--ui-primary-soft); color: var(--ui-primary-hover); }
+  .internal-pane .settle-dialog-body { padding: 16px 24px 20px; overflow: auto; }
+  .internal-pane .settle-dialog > footer { display: flex; justify-content: flex-end; gap: var(--ui-modal-button-gap); padding: 16px 24px; border-top: 1px solid var(--ui-border); }
+  .internal-pane .settle-dialog > footer .settle-btn { min-width: var(--ui-modal-button-min-width); min-height: var(--ui-modal-button-height); padding: 0 12px; border-radius: var(--ui-radius-control); }
+  .internal-pane .settle-hint, .internal-pane .settle-dialog-intro { margin: 0 0 12px; font-size: 12px; line-height: 1.8; }
+  .internal-pane .settle-hint { color: var(--ui-text-muted); }
+  .internal-pane .settle-options-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  .internal-pane .settle-options-grid label { display: flex; align-items: center; gap: 8px; min-height: 37px; padding: 7px 10px; border: 1px solid var(--ui-border); border-radius: 6px; font-size: 12px; cursor: pointer; }
+  .internal-pane .settle-options-grid label:has(input:checked) { background: var(--ui-primary-soft); color: var(--ui-primary); }
+  .internal-pane .settle-options-grid input { margin: 0; accent-color: var(--ui-primary); }
+  .internal-pane .settle-target-period { display: grid; grid-template-columns: var(--ui-form-label-width) minmax(0, 1fr); gap: var(--ui-form-field-gap); align-items: start; margin-bottom: 12px; }
+  .internal-pane .settle-target-period label { padding-top: 10px; font-size: 13px; font-weight: 500; }
+  .internal-pane .settle-target-period label span { color: var(--ui-danger); }
+  .internal-pane .settle-target-period input { width: 100%; min-width: 0; min-height: var(--ui-form-control-height); padding: 0 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-primary); font: 13px/1.5 var(--ui-font-sans); }
+  .internal-pane .settle-target-period input:focus { border-color: var(--ui-primary); outline: none; box-shadow: 0 0 0 3px var(--ui-focus-color); }
+  .internal-pane .settle-target-period input[aria-invalid="true"] { border-color: var(--ui-danger); }
+  .internal-pane .settle-target-period .settle-hint { margin: 5px 0 0; font-size: 11px; }
+  .internal-pane .settle-drop { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px; border: 1px dashed var(--ui-border); border-radius: 6px; background: var(--ui-page-bg); }
+  .internal-pane .settle-drop.is-over { border-color: var(--ui-primary); background: var(--ui-primary-soft); }
+  .internal-pane .settle-upload-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-surface); color: var(--ui-primary); }
+  .internal-pane .settle-upload-icon svg { width: 19px; height: 19px; }
+  .internal-pane .settle-file-info { flex: 1; min-width: 0; }
+  .internal-pane .settle-file-info strong, .internal-pane .settle-file-info span { display: block; }
+  .internal-pane .settle-file-info strong { color: var(--ui-text-primary); font-size: 13px; font-weight: 550; overflow-wrap: anywhere; }
+  .internal-pane .settle-file-info span { color: var(--ui-text-muted); font-size: 11px; margin-top: 2px; }
+  .internal-pane .settle-sample-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
+  .internal-pane .settle-feedback { padding: 10px 12px; margin-top: 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-page-bg); font-size: 12px; }
+  .internal-pane .settle-error { background: var(--ui-danger-bg); color: var(--ui-danger); }
+  .internal-pane .settle-warning { background: var(--ui-gold-bg); color: var(--ui-text-secondary); }
+  .internal-pane .settle-feedback ul { margin: 6px 0 0; padding-left: 18px; }
+  .internal-pane .settle-feedback p { margin: 0; }
+  .internal-pane .settle-preview { margin-top: 16px; }
+  .internal-pane .settle-preview-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 10px; font-size: 12px; }
+  .internal-pane .settle-preview-head strong { color: var(--ui-text-primary); font-weight: 550; }
+  .internal-pane .settle-preview .settle-table-wrap, .internal-pane .settle-dialog-detail .settle-table-wrap { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); }
+  .internal-pane .settle-preview .settle-table { min-width: 550px; }
+  .internal-pane .settle-dialog .settle-table td { height: 48px; }
+  .internal-pane .settle-dialog .settle-table tr:last-child td { border-bottom: 0; }
+  .internal-pane .settle-notice { position: fixed; z-index: var(--ui-z-toast); left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 80vw; padding: 11px 18px; border-radius: 7px; background: var(--ui-sidebar-bg); color: var(--ui-surface); font-size: 12px; }
+  @media (max-width: 1279px) { .internal-pane .settle-filters { grid-template-columns: repeat(var(--ui-filter-grid-columns-medium), minmax(0, 1fr)); } }
+  @media (max-width: 1150px) { .internal-pane { grid-template-columns: var(--ui-sidebar-width-small) minmax(0, 1fr); } }
+  @media (max-width: 1099px) { .internal-pane .settle-filters { grid-template-columns: repeat(var(--ui-filter-grid-columns-small), minmax(0, 1fr)); } }
+  @media (max-width: 899px) {
+    .internal-pane .settle-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .internal-pane .settle-dialog { max-width: calc(100vw - 32px); }
+  }
+  @media (max-width: 640px) {
+    .internal-pane { display: block; }
+    .internal-pane .settle-side { display: none; }
+    .internal-pane .settle-main { padding: 14px; }
+  }
+  @media (max-width: 520px) {
+    .internal-pane .settle-dialog { width: calc(100vw - 24px); max-width: calc(100vw - 24px); }
+    .internal-pane .settle-dialog > header, .internal-pane .settle-dialog > footer, .internal-pane .settle-dialog-body { padding: 16px; }
+    .internal-pane .settle-options-grid, .internal-pane .settle-target-period { grid-template-columns: 1fr; }
+    .internal-pane .settle-target-period { gap: 5px; }
+    .internal-pane .settle-target-period label { padding-top: 0; }
+    .internal-pane .settle-drop { align-items: start; flex-wrap: wrap; }
+    .internal-pane .settle-file-info { flex: 1 1 calc(100% - 52px); }
+  }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const privatePane = document.getElementById("internal-pane");
+  const get = (id) => privatePane.querySelector("#settle-" + id);
+  const app = window.settlementDemo;
+  const headers = ["书籍id", "cpid", "结算金额", "结算周期", "合作方名称", "cp名称", "合作方账号"];
+  const fields = ["bookId", "cpId", "amount", "period", "partnerName", "cpName", "account"];
+  const sampleRecords = [
+    ["1001", "401", "248.50", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"],
+    ["1002", "401", "136.20", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"],
+    ["2001", "402", "312.80", "2026-12", "青禾文化", "青禾文化书库", "partner-demo-b"]
+  ];
+  const sampleName = "结算数据演示样例.csv";
+  function sampleCsv(period) {
+    const records = sampleRecords.map((row) => row.map((value, index) => index === 3 ? period : value));
+    return [headers, ...records].map((row) => row.join(",")).join("\r\n");
+  }
+  const books = new Map([
+    ["1001", { name: "纸上微光", cpId: "401" }],
+    ["1002", { name: "海风来信", cpId: "401" }],
+    ["2001", { name: "山间邮局", cpId: "402" }]
+  ]);
+  const accountCps = new Map([["partner-demo-a", "401"], ["partner-demo-b", "402"]]);
+  const periodFormat = /^\d{4}-(0[1-9]|1[0-2])$/;
+  const dateFormat = new Intl.DateTimeFormat("zh-CN", {
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  });
+  const statusNames = { draft: "待锁账", locked: "已锁账" };
+  const pendingFilters = { period: "", status: "" };
+  const activeFilters = { period: "", status: "" };
+  const filterEnabled = { period: true, status: true };
+  const perPage = 10;
+  let page = 1;
+  let fileVersion = 0;
+  let selectedFile = null;
+  let selectedCsv = null;
+  let importConfirmation = null;
+  let lockTarget = null;
+  let noticeTimer;
+
+  const node = (tag, value, className) => {
+    const el = document.createElement(tag);
+    if (value !== undefined) el.textContent = value;
+    if (className) el.className = className;
+    return el;
+  };
+  const button = (label, handler, className = "settle-btn") => {
+    const el = node("button", label, className);
+    el.type = "button";
+    el.addEventListener("click", handler);
+    return el;
+  };
+  const countAccounts = (rows) => new Set(rows.map((row) => row.account)).size;
+  const timeLabel = (time) => time ? dateFormat.format(new Date(time)) : "—";
+  const statusTag = (status) => {
+    const el = node("span", statusNames[status], "settle-status");
+    el.dataset.status = status;
+    return el;
+  };
+
+  function openDialog(dialog, trigger) {
+    const originalOverflow = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = "hidden";
+    dialog.addEventListener("close", () => {
+      document.body.style.overflow = originalOverflow;
+      const focusTarget = trigger.isConnected ? trigger : get("import");
+      focusTarget.focus({ preventScroll: true });
+    }, { once: true });
+  }
+
+  privatePane.querySelectorAll("[data-close]").forEach((control) => {
+    control.addEventListener("click", () => control.closest("dialog").close());
+  });
+
+  function showNotice(message) {
+    const notice = get("notice");
+    notice.textContent = message;
+    notice.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { notice.hidden = true; }, 4000);
+  }
+
+  function selectOptions(key) {
+    if (key === "status") return [["", "全部"], ...Object.entries(statusNames)];
+    return [["", "全部"], ...Object.keys(app.getPeriods()).sort().reverse().map((period) => [period, period])];
+  }
+
+  function closeSelect(control, restoreFocus = false) {
+    control.querySelector(".settle-options").hidden = true;
+    const trigger = control.querySelector(".settle-select-trigger");
+    trigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus) trigger.focus();
+  }
+
+  function closeAllSelects() {
+    privatePane.querySelectorAll(".settle-select").forEach((control) => closeSelect(control));
+  }
+
+  function updateFilterValues() {
+    for (const key of Object.keys(pendingFilters)) {
+      const option = selectOptions(key).find(([value]) => value === pendingFilters[key]);
+      get(key + "-value").textContent = option?.[1] ?? "全部";
+    }
+    const count = Object.values(activeFilters).filter(Boolean).length;
+    get("filter-count").textContent = count;
+    get("filter-count").hidden = !count;
+    get("filter-count").setAttribute("aria-label", "已生效 " + count + " 项");
+  }
+
+  function openSelect(control, focusLast = false) {
+    closeAllSelects();
+    const key = control.dataset.select;
+    const trigger = control.querySelector(".settle-select-trigger");
+    const list = control.querySelector(".settle-options");
+    const options = selectOptions(key).map(([value, label]) => {
+      const option = button(label, () => {
+        pendingFilters[key] = value;
+        updateFilterValues();
+        closeSelect(control, true);
+      });
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", String(value === pendingFilters[key]));
+      option.tabIndex = -1;
+      if (value === pendingFilters[key]) {
+        const mark = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        mark.setAttribute("viewBox", "0 0 24 24");
+        mark.setAttribute("fill", "none");
+        mark.setAttribute("aria-hidden", "true");
+        const tick = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        tick.setAttribute("d", "m5 12 4 4L19 6");
+        mark.append(tick);
+        option.append(mark);
+      }
+      return option;
+    });
+    list.replaceChildren(...options);
+    list.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    const initial = focusLast ? options.at(-1) : list.querySelector('[aria-selected="true"]') || options[0];
+    initial.focus({ preventScroll: true });
+  }
+
+  privatePane.querySelectorAll(".settle-select").forEach((control) => {
+    const trigger = control.querySelector(".settle-select-trigger");
+    const list = control.querySelector(".settle-options");
+    trigger.addEventListener("click", () => {
+      if (list.hidden) openSelect(control);
+      else closeSelect(control);
+    });
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      openSelect(control, event.key === "ArrowUp");
+    });
+    list.addEventListener("keydown", (event) => {
+      const options = [...list.querySelectorAll('[role="option"]')];
+      const current = options.indexOf(document.activeElement);
+      if (event.key === "Escape" || event.key === "Tab") {
+        closeSelect(control, true);
+        if (event.key === "Escape") event.preventDefault();
+        return;
+      }
+      const indexByKey = { ArrowUp: Math.max(0, current - 1), ArrowDown: Math.min(options.length - 1, current + 1), Home: 0, End: options.length - 1 };
+      if (Object.hasOwn(indexByKey, event.key)) {
+        event.preventDefault();
+        options[indexByKey[event.key]].focus();
+      }
+    });
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!event.target.closest(".internal-pane .settle-select")) closeAllSelects();
+  });
+  window.addEventListener("resize", closeAllSelects);
+
+  get("collapse").addEventListener("click", () => {
+    closeAllSelects();
+    const filters = get("filters");
+    filters.hidden = !filters.hidden;
+    get("collapse").setAttribute("aria-expanded", String(!filters.hidden));
+    get("collapse").firstChild.nodeValue = filters.hidden ? "展开" : "收起";
+  });
+
+  get("configure").addEventListener("click", (event) => {
+    for (const key of Object.keys(filterEnabled)) get("configure-" + key).checked = filterEnabled[key];
+    get("filter-apply").disabled = false;
+    openDialog(get("filter-dialog"), event.currentTarget);
+  });
+
+  get("filter-dialog").addEventListener("change", () => {
+    get("filter-apply").disabled = !get("configure-period").checked && !get("configure-status").checked;
+  });
+
+  get("filter-apply").addEventListener("click", () => {
+    for (const key of Object.keys(filterEnabled)) {
+      filterEnabled[key] = get("configure-" + key).checked;
+      privatePane.querySelector('[data-filter="' + key + '"]').hidden = !filterEnabled[key];
+      if (!filterEnabled[key]) pendingFilters[key] = activeFilters[key] = "";
+    }
+    page = 1;
+    updateFilterValues();
+    renderBatches();
+    get("filter-dialog").close();
+  });
+
+  get("filters").addEventListener("submit", (event) => {
+    event.preventDefault();
+    Object.assign(activeFilters, pendingFilters);
+    page = 1;
+    updateFilterValues();
+    renderBatches();
+  });
+
+  get("reset-filters").addEventListener("click", () => {
+    for (const key of Object.keys(pendingFilters)) pendingFilters[key] = activeFilters[key] = "";
+    page = 1;
+    updateFilterValues();
+    renderBatches();
+  });
+
+  function renderBatches() {
+    const periods = Object.entries(app.getPeriods()).sort(([a], [b]) => b.localeCompare(a));
+    const visible = periods.filter(([period, batch]) =>
+      (!activeFilters.period || period === activeFilters.period) &&
+      (!activeFilters.status || batch.status === activeFilters.status)
+    );
+    const pageCount = Math.max(1, Math.ceil(visible.length / perPage));
+    page = Math.min(page, pageCount);
+    const body = get("rows");
+    body.replaceChildren();
+
+    if (!visible.length) {
+      const row = node("tr");
+      const cell = node("td", undefined, "settle-empty");
+      cell.colSpan = 7;
+      cell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h3"/></svg>';
+      const title = periods.length ? "没有匹配的结算单" : "暂无结算单";
+      const detail = periods.length ? "可调整筛选条件后重新搜索。" : "点击「导入原始数据」创建待锁账批次。";
+      cell.append(node("strong", title), node("span", detail));
+      row.append(cell);
+      body.append(row);
+    }
+
+    for (const [period, batch] of visible.slice((page - 1) * perPage, page * perPage)) {
+      const row = node("tr");
+      const status = node("td");
+      status.append(statusTag(batch.status));
+      const actions = node("td");
+      const actionGroup = node("div", undefined, "settle-action-group");
+      actionGroup.append(button("查看明细", (event) => showDetails(period, batch, event.currentTarget), "settle-link"));
+      if (batch.status === "draft") {
+        actionGroup.append(button("确认锁账", (event) => showLock(period, batch, event.currentTarget), "settle-link"));
+      }
+      actions.append(actionGroup);
+      row.append(
+        node("td", period, "settle-name"),
+        node("td", batch.rows.length),
+        node("td", countAccounts(batch.rows)),
+        status,
+        node("td", timeLabel(batch.importedAt)),
+        node("td", timeLabel(batch.lockedAt)),
+        actions
+      );
+      body.append(row);
+    }
+
+    const pagination = get("pagination");
+    pagination.replaceChildren(node("span", "共 " + visible.length + " 条记录"));
+    if (visible.length) {
+      const previous = button("上一页", () => { page -= 1; renderBatches(); });
+      const next = button("下一页", () => { page += 1; renderBatches(); });
+      const current = node("span", page, "settle-page-number");
+      current.setAttribute("aria-current", "page");
+      previous.disabled = page <= 1;
+      next.disabled = page >= pageCount;
+      pagination.append(previous, current, next);
+    }
+  }
+
+  function detailTable(rows, preview = false) {
+    const wrap = node("div", undefined, "settle-table-wrap");
+    wrap.tabIndex = 0;
+    wrap.setAttribute("aria-label", preview ? "导入预览表格" : "结算明细表格");
+    const table = node("table", undefined, "settle-table");
+    const head = node("thead");
+    const headRow = node("tr");
+    const body = node("tbody");
+    const columns = preview
+      ? [["书籍名", "bookName"], ["结算金额", "amount"], ["合作方账号", "account"]]
+      : [["书籍id", "bookId"], ["书籍名", "bookName"], ["cpid", "cpId"], ["结算金额", "amount"], ["结算周期", "period"], ["合作方名称", "partnerName"], ["cp名称", "cpName"], ["合作方账号", "account"]];
+    const cellClass = (key) => ({
+      bookName: "settle-text-left settle-name",
+      partnerName: "settle-text-left",
+      cpName: "settle-text-left",
+      bookId: "settle-mono",
+      cpId: "settle-mono",
+      account: "settle-mono"
+    })[key];
+    for (const [title, key] of columns) {
+      const col = node("th", title, cellClass(key));
+      col.scope = "col";
+      headRow.append(col);
+    }
+    head.append(headRow);
+    for (const item of rows) {
+      const row = node("tr");
+      for (const [, key] of columns) row.append(node("td", item[key], cellClass(key)));
+      body.append(row);
+    }
+    table.append(head, body);
+    wrap.append(table);
+    return wrap;
+  }
+
+  function showDetails(period, batch, trigger) {
+    const summary = node("div", undefined, "settle-preview-head");
+    summary.append(node("strong", period), statusTag(batch.status), node("span", batch.rows.length + " 条明细 · " + countAccounts(batch.rows) + " 个合作方账号"));
+    get("detail-body").replaceChildren(summary, detailTable(batch.rows));
+    openDialog(get("detail-dialog"), trigger);
+  }
+
+  function showLock(period, batch, trigger) {
+    lockTarget = { period, importedAt: batch.importedAt };
+    get("lock-summary").textContent = "拟锁账周期 " + period + "，共 " + batch.rows.length + " 条明细，涉及 " + countAccounts(batch.rows) + " 个合作方账号。";
+    get("lock-error").hidden = true;
+    get("lock-submit").disabled = false;
+    openDialog(get("lock-dialog"), trigger);
+  }
+
+  get("lock-submit").addEventListener("click", () => {
+    const { period, importedAt } = lockTarget;
+    const batch = app.getPeriods()[period];
+    const indicate = (message) => {
+      get("lock-error").textContent = message;
+      get("lock-error").hidden = false;
+    };
+    if (!batch || batch.status !== "draft" || batch.importedAt !== importedAt) {
+      indicate("当前批次已变更。请关闭弹窗并查看最新批次。");
+      get("lock-submit").disabled = true;
+      return;
+    }
+    get("lock-submit").disabled = true;
+    try {
+      app.setPeriod(period, { ...batch, status: "locked", lockedAt: new Date().toISOString() });
+      get("lock-dialog").close();
+      showNotice(period + " 已锁账，合作方可查看结算单。");
+    } catch {
+      get("lock-submit").disabled = false;
+      indicate("锁账失败，数据仍为待锁账。请重试。");
+    }
+  });
+
+  function parseCsv(text) {
+    const rows = [];
+    let fields = [];
+    let value = "";
+    let line = 1;
+    let rowLine = 1;
+    let quoted = false;
+    let quoteEnded = false;
+    const appendField = () => {
+      fields.push(value.trim());
+      value = "";
+      quoteEnded = false;
+    };
+    const appendRow = () => {
+      appendField();
+      if (fields.some(Boolean)) rows.push({ line: rowLine, fields });
+      fields = [];
+      rowLine = line + 1;
+    };
+    const source = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    for (let i = 0; i < source.length; i += 1) {
+      const char = source[i];
+      if (quoted) {
+        if (char === '"' && source[i + 1] === '"') {
+          value += '"';
+          i += 1;
+        } else if (char === '"') {
+          quoted = false;
+          quoteEnded = true;
+        } else {
+          value += char;
+          if (char === "\n") line += 1;
+        }
+        continue;
+      }
+      if (char === ",") appendField();
+      else if (char === "\n") {
+        appendRow();
+        line += 1;
+      } else if (char === '"' && !quoteEnded && !value.trim()) {
+        value = "";
+        quoted = true;
+      } else if (char === '"' || (quoteEnded && char.trim())) {
+        throw new Error("第 " + line + " 行 CSV 引号格式错误。");
+      } else if (!quoteEnded) {
+        value += char;
+      }
+    }
+    if (quoted) throw new Error("第 " + rowLine + " 行 CSV 引号未闭合。");
+    appendRow();
+    return rows;
+  }
+
+  function validateCsv(text, targetPeriod) {
+    let csv;
+    try {
+      csv = parseCsv(text);
+    } catch (error) {
+      return { errors: [error.message] };
+    }
+    const [header, ...records] = csv;
+    if (header?.fields.length !== headers.length || headers.some((name, index) => header.fields[index] !== name)) {
+      return { errors: ["表头需按顺序包含 " + headers.join("、") + "。"] };
+    }
+    if (!records.length) return { errors: ["文件没有结算明细。"] };
+
+    const errors = [];
+    const rows = [];
+    const lineKeys = new Map();
+    const targetMonth = Number(targetPeriod.slice(5));
+
+    for (const record of records) {
+      const { line, fields: values } = record;
+      const lineError = (message) => errors.push("第 " + line + " 行 · " + message);
+      if (values.length !== headers.length) {
+        lineError("列数有误，应为 " + headers.length + " 列。");
+        continue;
+      }
+      const empty = headers.filter((_, index) => !values[index]);
+      if (empty.length) {
+        lineError(empty.join("、") + "必填。");
+        continue;
+      }
+      const [bookId, cpId, amountValue, rawPeriod, partnerName, cpName, account] = values;
+      const book = books.get(bookId);
+      const assignedCp = accountCps.get(account);
+      if (!book) lineError("未找到该书籍id。");
+      else if (cpId !== book.cpId) lineError("书籍id 与 cpid 的归属不一致。");
+      if (!assignedCp) lineError("合作方账号不存在。");
+      else if (cpId !== assignedCp) lineError("合作方账号未关联该 cpid。");
+      const legacyMonth = /^(0?[1-9]|1[0-2])月$/.exec(rawPeriod);
+      if (!legacyMonth && !periodFormat.test(rawPeriod)) {
+        lineError("结算周期须填写 YYYY-MM 或 M月，例如 2026-12 或 12月。");
+      } else if (legacyMonth ? Number(legacyMonth[1]) !== targetMonth : rawPeriod !== targetPeriod) {
+        lineError("文件结算周期与所选周期 " + targetPeriod + " 不一致。");
+      }
+      if (!/^-?\d+(\.\d{1,2})?$/.test(amountValue)) lineError("结算金额须为数字，最多两位小数。");
+      const key = JSON.stringify([targetPeriod, account, cpId, bookId]);
+      if (lineKeys.has(key)) lineError("与第 " + lineKeys.get(key) + " 行的周期、账号、cpid 和书籍id 重复。");
+      else lineKeys.set(key, line);
+      const [amountUnits, amountCents = ""] = amountValue.split(".");
+      const amount = amountUnits + "." + amountCents.padEnd(2, "0");
+      rows.push({ bookId, bookName: book?.name, cpId, amount, period: targetPeriod, rawPeriod, partnerName, cpName, account });
+    }
+    if (errors.length) return { errors };
+    return { rows, period: targetPeriod };
+  }
+
+  function fileFeedback(message, kind, details = []) {
+    const feedback = get("file-feedback");
+    feedback.hidden = !message;
+    feedback.className = "settle-feedback" + (kind ? " settle-" + kind : "");
+    feedback.replaceChildren();
+    if (message) feedback.append(node("p", message));
+    if (details.length) {
+      const list = node("ul");
+      for (const detail of details.slice(0, 20)) list.append(node("li", detail));
+      if (details.length > 20) list.append(node("li", "另有 " + (details.length - 20) + " 项问题。"));
+      feedback.append(list);
+    }
+  }
+
+  function resetImport() {
+    fileVersion += 1;
+    selectedFile = null;
+    selectedCsv = null;
+    importConfirmation = null;
+    get("import-period").removeAttribute("aria-invalid");
+    get("file").value = "";
+    get("file-name").textContent = "选择或拖入结算数据文件";
+    get("file-pick").textContent = "选择文件";
+    get("file-pick").removeAttribute("aria-invalid");
+    get("file-remove").hidden = true;
+    get("import-preview").hidden = true;
+    get("import-preview").replaceChildren();
+    get("import-submit").textContent = "确认导入";
+    get("import-submit").disabled = true;
+    get("import-submit").removeAttribute("aria-busy");
+    fileFeedback("");
+  }
+
+  function loadParsedCsv(text) {
+    selectedCsv = text;
+    selectedFile = null;
+    importConfirmation = null;
+    get("import-preview").hidden = true;
+    get("import-submit").textContent = "确认导入";
+    get("import-submit").disabled = true;
+    get("file-pick").removeAttribute("aria-invalid");
+    const monthInput = get("import-period");
+    const targetPeriod = monthInput.value;
+    if (!monthInput.validity.valid || !periodFormat.test(targetPeriod)) {
+      monthInput.setAttribute("aria-invalid", "true");
+      fileFeedback("请选择结算周期的年份和月份，再校验文件。", "error");
+      return;
+    }
+    monthInput.removeAttribute("aria-invalid");
+    const candidate = validateCsv(text, targetPeriod);
+    const existing = candidate.period && app.getPeriods()[candidate.period];
+    if (candidate.errors || existing?.status === "locked") {
+      get("file-pick").setAttribute("aria-invalid", "true");
+      const errors = candidate.errors ?? [candidate.period + " 已锁账，无法导入覆盖。"];
+      fileFeedback("文件未通过校验，本次未导入任何记录。", "error", errors);
+      return;
+    }
+    selectedFile = candidate;
+    if (existing?.status === "draft") {
+      fileFeedback(candidate.period + " 已有待锁账批次，提交时需确认替换。", "warning");
+    } else {
+      fileFeedback("");
+    }
+    const summary = node("div", undefined, "settle-preview-head");
+    const visibleRows = candidate.rows.slice(0, 4);
+    summary.append(node("strong", "校验通过"), node("span", candidate.period + " · " + candidate.rows.length + " 条明细 · " + countAccounts(candidate.rows) + " 个合作方账号"));
+    if (candidate.rows.length > visibleRows.length) summary.append(node("span", "预览前 " + visibleRows.length + " 条"));
+    const preview = get("import-preview");
+    preview.replaceChildren(summary, detailTable(visibleRows, true));
+    preview.hidden = false;
+    get("import-submit").disabled = false;
+  }
+
+  function prepareFile(name) {
+    resetImport();
+    get("file-name").textContent = name;
+    get("file-pick").textContent = "重新选择";
+    get("file-remove").hidden = false;
+    return fileVersion;
+  }
+
+  async function readFile(file) {
+    if (!file) return;
+    const version = prepareFile(file.name);
+    if (!/\.csv$/i.test(file.name)) {
+      get("file-pick").setAttribute("aria-invalid", "true");
+      fileFeedback("请选择 UTF-8 编码的 CSV 文件。", "error");
+      return;
+    }
+    get("import-submit").setAttribute("aria-busy", "true");
+    get("import-submit").textContent = "校验中…";
+    try {
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+      if (version === fileVersion) loadParsedCsv(text);
+    } catch {
+      if (version === fileVersion) {
+        get("file-pick").setAttribute("aria-invalid", "true");
+        fileFeedback("无法读取文件。请检查 UTF-8 编码后重新选择。", "error");
+      }
+    } finally {
+      if (version === fileVersion) {
+        get("import-submit").removeAttribute("aria-busy");
+        get("import-submit").textContent = "确认导入";
+      }
+    }
+  }
+
+  get("import").addEventListener("click", (event) => {
+    resetImport();
+    get("import-period").value = "";
+    openDialog(get("import-dialog"), event.currentTarget);
+  });
+  const revalidatePeriod = () => {
+    if (selectedCsv !== null) loadParsedCsv(selectedCsv);
+  };
+  get("import-period").addEventListener("input", revalidatePeriod);
+  get("import-period").addEventListener("change", revalidatePeriod);
+  get("import-dialog").addEventListener("close", () => { fileVersion += 1; });
+  get("file-pick").addEventListener("click", () => get("file").click());
+  get("file").addEventListener("change", () => readFile(get("file").files[0]));
+  get("file-remove").addEventListener("click", () => {
+    resetImport();
+    get("file-pick").focus();
+  });
+  get("sample-load").addEventListener("click", () => {
+    const monthInput = get("import-period");
+    if (!monthInput.value) monthInput.value = "2026-12";
+    prepareFile(sampleName);
+    loadParsedCsv(sampleCsv(monthInput.value));
+  });
+  get("sample-download").addEventListener("click", () => {
+    const download = node("a");
+    const monthInput = get("import-period");
+    const period = monthInput.validity.valid ? monthInput.value : "2026-12";
+    const url = URL.createObjectURL(new Blob(["\uFEFF", sampleCsv(period)], { type: "text/csv;charset=utf-8" }));
+    download.href = url;
+    download.download = sampleName;
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  get("drop").addEventListener("dragover", (event) => {
+    event.preventDefault();
+    get("drop").classList.add("is-over");
+  });
+  get("drop").addEventListener("dragleave", () => get("drop").classList.remove("is-over"));
+  get("drop").addEventListener("drop", (event) => {
+    event.preventDefault();
+    get("drop").classList.remove("is-over");
+    if (event.dataTransfer.files.length > 1) {
+      resetImport();
+      fileFeedback("每次仅可导入一份结算文件。", "error");
+      return;
+    }
+    readFile(event.dataTransfer.files[0]);
+  });
+
+  get("import-submit").addEventListener("click", () => {
+    if (!selectedFile) return;
+    const { period, rows } = selectedFile;
+    const existing = app.getPeriods()[period];
+    if (existing?.status === "locked") {
+      get("import-submit").disabled = true;
+      fileFeedback(period + " 已锁账，本次未导入任何记录。", "error");
+      return;
+    }
+    if (existing?.status === "draft" && importConfirmation !== existing.importedAt) {
+      importConfirmation = existing.importedAt;
+      get("import-submit").textContent = "确认替换并导入";
+      fileFeedback("将全量替换 " + period + " 当前待锁账批次的 " + existing.rows.length + " 条明细。取消可保留原批次。", "warning");
+      return;
+    }
+    get("import-submit").disabled = true;
+    try {
+      app.setPeriod(period, { status: "draft", rows, importedAt: new Date().toISOString(), lockedAt: null });
+      get("import-dialog").close();
+      showNotice(period + " 导入成功，状态为待锁账。");
+    } catch {
+      get("import-submit").disabled = false;
+      fileFeedback("导入失败，原批次保持原状。请重试。", "error");
+    }
+  });
+
+  window.addEventListener("settlementchange", () => {
+    if (pendingFilters.period && !app.getPeriods()[pendingFilters.period]) pendingFilters.period = "";
+    if (activeFilters.period && !app.getPeriods()[activeFilters.period]) activeFilters.period = "";
+    updateFilterValues();
+    renderBatches();
+  });
+  renderBatches();
+});
+</script>
+  <section class="merchant-pane" id="merchant-pane" aria-label="版权合作平台" hidden>
+    <header class="merchant-topbar">
+      <div class="merchant-brand"><span class="merchant-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4c2-1 5-.8 8.6 1.2 3.6 2 5.4 4.5 5.4 6.8s-1.8 4.8-5.4 6.8C11 20.8 8 21 6 20c-2-1.2-2-4.6-2-8s0-6.8 2-8Z"/><path d="m9 8 6 4-6 4Z" fill="currentColor" stroke="none"/></svg></span>DramaBox版权合作平台</div>
+      <div class="merchant-account"><span class="merchant-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg></span><span id="merchant-account-name">星河阅读</span></div>
+    </header>
+    <div class="merchant-layout">
+      <aside class="merchant-sidebar" aria-label="版权合作平台导航">
+        <button type="button" class="merchant-nav-toggle" id="merchant-nav-toggle" aria-label="收起菜单" aria-controls="merchant-nav" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+        </button>
+        <nav class="merchant-nav" id="merchant-nav" aria-label="平台菜单">
+          <span title="首页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg><span class="merchant-nav-label">首页</span></span>
+          <span title="短剧管理"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2v8l-4-2"/></svg><span class="merchant-nav-label">短剧管理</span></span>
+          <span title="合同管理"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12h8m-8 4h8"/></svg><span class="merchant-nav-label">合同管理</span></span>
+          <a href="#merchant-pane" aria-current="page" aria-label="结算单" title="结算单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8m-8 4h5"/></svg><span class="merchant-nav-label">结算单</span></a>
+          <span title="账号信息"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg><span class="merchant-nav-label">账号信息</span></span>
+          <span title="消息中心"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16c2-2 2-3 2-7a5 5 0 0 1 10 0c0 4 0 5 2 7zM10 20h4"/></svg><span class="merchant-nav-label">消息中心</span></span>
+        </nav>
+      </aside>
+      <main class="merchant-main">
+        <section class="merchant-card" aria-labelledby="merchant-title">
+          <h1 id="merchant-title">结算单</h1>
+          <div class="merchant-period">
+            <label for="merchant-period">结算周期</label>
+            <select id="merchant-period" disabled></select>
+          </div>
+          <div class="merchant-results">
+            <table aria-label="结算明细">
+              <thead><tr><th scope="col">书籍名</th><th scope="col">结算金额</th></tr></thead>
+              <tbody id="merchant-rows"></tbody>
+            </table>
+            <p class="merchant-empty" id="merchant-empty" role="status">暂无结算数据</p>
+          </div>
+          <nav class="merchant-page" aria-label="结算明细分页">
+            <span id="merchant-total" role="status">共 0 条</span>
+            <button type="button" id="merchant-prev" aria-label="上一页" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+            <span id="merchant-page" aria-current="page">1</span>
+            <button type="button" id="merchant-next" aria-label="下一页" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+          </nav>
+        </section>
+      </main>
+    </div>
+  </section>
+  <script>
+    const storageKey = 'copyright-partner-settlement-demo-v1';
+    let memoryPeriods = {};
+    let hasLocalStorage = true;
+
+    function getPeriods() {
+      if (hasLocalStorage) {
+        try {
+          return JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
+        } catch {
+          hasLocalStorage = false;
+        }
+      }
+      return memoryPeriods;
+    }
+
+    function savePeriods(periods) {
+      memoryPeriods = periods;
+      if (hasLocalStorage) {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(periods));
+        } catch {
+          hasLocalStorage = false;
+        }
+      }
+      window.dispatchEvent(new Event('settlementchange'));
+    }
+
+    window.settlementDemo = {
+      getPeriods,
+      setPeriod(period, entry) {
+        savePeriods({ ...getPeriods(), [period]: entry });
+      }
+    };
+
+    const internal = document.getElementById('internal-pane');
+    const merchant = document.getElementById('merchant-pane');
+    const demoAccounts = document.getElementById('demo-accounts');
+    const accountSelect = document.getElementById('demo-account');
+    const merchantName = document.getElementById('merchant-account-name');
+    const periodSelect = document.getElementById('merchant-period');
+    const merchantRows = document.getElementById('merchant-rows');
+    const emptyMessage = document.getElementById('merchant-empty');
+    const total = document.getElementById('merchant-total');
+    const pageNumber = document.getElementById('merchant-page');
+    const previous = document.getElementById('merchant-prev');
+    const next = document.getElementById('merchant-next');
+    const navToggle = document.getElementById('merchant-nav-toggle');
+    const resetDialog = document.getElementById('demo-reset-dialog');
+    const pageSize = 20;
+    let page = 1;
+
+    function visibleSettlement() {
+      const account = accountSelect.value;
+      const visible = new Map();
+      const periods = Object.entries(getPeriods()).sort(([a], [b]) => b.localeCompare(a));
+      for (const [period, batch] of periods) {
+        if (batch.status !== 'locked') continue;
+        const rows = batch.rows
+          .filter(row => row.account === account)
+          .map(({ bookName, amount }) => ({ bookName, amount }));
+        if (rows.length) visible.set(period, rows);
+      }
+      return visible;
+    }
+
+    function renderMerchant(useLatest = false) {
+      const visible = visibleSettlement();
+      const prior = periodSelect.value;
+      const periods = [...visible.keys()];
+      const period = !useLatest && visible.has(prior) ? prior : periods[0];
+      if (period !== prior || useLatest) page = 1;
+      periodSelect.replaceChildren(...(periods.length
+        ? periods.map(value => new Option(value, value))
+        : [new Option('暂无可选周期', '')]));
+      periodSelect.value = period || '';
+      periodSelect.disabled = !period;
+      const rows = visible.get(period) || [];
+      const lastPage = Math.max(1, Math.ceil(rows.length / pageSize));
+      page = Math.min(page, lastPage);
+      const start = (page - 1) * pageSize;
+      const nodes = rows.slice(start, start + pageSize).map(({bookName, amount}) => {
+        const tr = document.createElement('tr');
+        const name = tr.insertCell();
+        name.textContent = bookName;
+        const money = tr.insertCell();
+        money.textContent = amount;
+        return tr;
+      });
+      merchantRows.replaceChildren(...nodes);
+      merchantName.textContent = accountSelect.value === 'partner-demo-a' ? '星河阅读' : '青禾文化';
+      emptyMessage.hidden = rows.length > 0;
+      total.textContent = `共 ${rows.length} 条`;
+      pageNumber.textContent = String(page);
+      previous.disabled = page === 1;
+      next.disabled = page === lastPage;
+    }
+
+    function renderView() {
+      const merchantView = location.hash === '#merchant-pane';
+      internal.hidden = merchantView;
+      merchant.hidden = !merchantView;
+      demoAccounts.hidden = !merchantView;
+      document.getElementById('show-internal').setAttribute('aria-current', merchantView ? 'false' : 'page');
+      document.getElementById('show-merchant').setAttribute('aria-current', merchantView ? 'page' : 'false');
+      if (merchantView) renderMerchant(true);
+    }
+
+    for (const link of document.querySelectorAll('.demo-switch a')) {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (location.hash === link.hash) return;
+        history.pushState(null, '', link.hash);
+        renderView();
+        window.scrollTo(0, 0);
+      });
+    }
+
+    accountSelect.addEventListener('change', () => renderMerchant(true));
+    periodSelect.addEventListener('change', () => {
+      page = 1;
+      renderMerchant();
+    });
+    previous.addEventListener('click', () => {
+      page -= 1;
+      renderMerchant();
+    });
+    next.addEventListener('click', () => {
+      page += 1;
+      renderMerchant();
+    });
+    navToggle.addEventListener('click', () => {
+      const collapsed = merchant.classList.toggle('is-collapsed');
+      navToggle.setAttribute('aria-expanded', String(!collapsed));
+      navToggle.setAttribute('aria-label', collapsed ? '展开菜单' : '收起菜单');
+    });
+    document.getElementById('demo-reset').addEventListener('click', () => {
+      resetDialog.returnValue = 'cancel';
+      resetDialog.showModal();
+    });
+    resetDialog.addEventListener('close', () => {
+      if (resetDialog.returnValue === 'reset') savePeriods({});
+    });
+    window.addEventListener('hashchange', renderView);
+    window.addEventListener('settlementchange', () => renderMerchant());
+    window.addEventListener('storage', event => {
+      if (event.key === storageKey || event.key === null) window.dispatchEvent(new Event('settlementchange'));
+    });
+    renderView();
+  </script>
+</body>
+</html>
