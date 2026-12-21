@@ -267,10 +267,15 @@
     .merchant-columns { display: flex; justify-content: space-between; padding: 2px 17px 8px; color: #686e77; font-size: 12px; font-weight: 550; }
     .merchant-statements { display: grid; gap: 13px; }
     .merchant-statement { overflow: hidden; border: 1px solid #e7e9ef; border-radius: 8px; background: #fff; }
-    .merchant-statement-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; column-gap: 10px; row-gap: 1px; padding: 10px 16px; min-height: 49px; border-bottom: 1px solid #f4dfe7; background: #fff3f6; box-shadow: inset 3px 0 #ee9cb8; }
+    .merchant-statement-header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 12px; padding: 10px 16px; min-height: 49px; border-bottom: 1px solid #f4dfe7; background: #fff3f6; box-shadow: inset 3px 0 #ee9cb8; }
     .merchant-statement h2 { margin: 0; color: #482a37; font-size: 16px; line-height: 24px; font-weight: 700; }
-    .merchant-statement-total { display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 0 9px; margin-left: auto; text-align: right; color: #795360; font-size: 12px; }
-    .merchant-statement-total strong { color: #9b1741; font-size: 17px; line-height: 25px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .merchant-statement-total { display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 2px 10px; text-align: right; color: #795360; font-size: 12px; }
+    .merchant-statement-amounts { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 2px 14px; min-width: 0; }
+    .merchant-statement-amounts strong { max-width: 100%; color: #9b1741; font-size: 17px; line-height: 25px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .merchant-currency-pending { font-size: 11px; color: #686e77; }
+    .merchant-statement-total .merchant-currency-pending { color: inherit; }
+    .merchant-statement-amounts + .merchant-currency-pending { flex-basis: 100%; }
+    .merchant-statement td .merchant-currency-pending { display: block; }
     .merchant-statement table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
     .merchant-statement td { min-height: 39px; padding: 10px 16px; border-bottom: 1px solid #f0f1f4; text-align: left; overflow-wrap: anywhere; }
     .merchant-statement td:last-child { width: 39%; text-align: right; font-variant-numeric: tabular-nums; }
@@ -314,8 +319,8 @@
       .merchant-month-grid { gap: 5px; padding: 7px; }
       .merchant-columns { padding-inline: 12px; }
       .merchant-statement-header, .merchant-statement td { padding-inline: 11px; }
-      .merchant-statement h2, .merchant-statement-total strong { font-size: 14px; }
-      .merchant-statement-total { gap: 0 5px; }
+      .merchant-statement h2, .merchant-statement-amounts strong { font-size: 14px; }
+      .merchant-statement-total, .merchant-statement-amounts { gap: 2px 8px; }
       .demo-accounts, .demo-history, .demo-history-status { order: 2; }
     }
   </style>
@@ -440,7 +445,7 @@
       </div>
       <div class="settle-drop" id="settle-drop">
         <span class="settle-upload-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3h6l4 4v14H6V5a2 2 0 0 1 2-2Zm6 0v5h5m-7 9v-5m-2 2 2-2 2 2"/></svg></span>
-        <div class="settle-file-info"><strong id="settle-file-name">选择或拖入结算数据文件</strong><span>Demo 支持 UTF-8 CSV。请使用合成样例。</span></div>
+        <div class="settle-file-info"><strong id="settle-file-name">选择或拖入结算数据文件</strong><span>Demo 支持 UTF-8 CSV。币种填写 ISO 4217 代码，如 USD、CNY、EUR。</span></div>
         <button type="button" class="settle-btn" id="settle-file-pick" aria-describedby="settle-file-feedback">选择文件</button>
         <input id="settle-file" type="file" accept=".csv,text/csv" hidden>
       </div>
@@ -618,6 +623,7 @@
   .internal-pane .settle-preview-head strong { color: var(--ui-text-primary); font-weight: 550; }
   .internal-pane .settle-preview .settle-table-wrap, .internal-pane .settle-dialog-detail .settle-table-wrap { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); }
   .internal-pane .settle-preview .settle-table { min-width: 550px; }
+  .internal-pane .settle-detail-table { min-width: 830px; }
   .internal-pane .settle-dialog .settle-table td { height: 48px; }
   .internal-pane .settle-dialog .settle-table tr:last-child td { border-bottom: 0; }
   .internal-pane .settle-notice { position: fixed; z-index: var(--ui-z-toast); left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 80vw; padding: 11px 18px; border-radius: 7px; background: var(--ui-sidebar-bg); color: var(--ui-surface); font-size: 12px; }
@@ -649,22 +655,34 @@ document.addEventListener("DOMContentLoaded", () => {
   const privatePane = document.getElementById("internal-pane");
   const get = (id) => privatePane.querySelector("#settle-" + id);
   const app = window.settlementDemo;
-  const headers = ["书籍id", "cpid", "结算金额", "结算周期", "合作方名称", "cp名称", "合作方账号"];
-  const fields = ["bookId", "cpId", "amount", "period", "partnerName", "cpName", "account"];
+  const headers = ["书籍id", "cpid", "结算金额", "币种", "结算周期", "合作方名称", "cp名称", "合作方账号"];
+  // ISO 4217 Currency and Funds codes, SIX List One dated 2026-09-17. Excludes testing and no-currency markers.
+  const currencyCodes = new Set(`
+    AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BOV BRL BSD BTN BWP
+    BYN BZD CAD CDF CHE CHF CHW CLF CLP CNY COP COU CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN
+    ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK
+    JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD
+    MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP
+    PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP
+    SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VED VES VND VUV
+    WST XAD XAF XAG XAU XBA XBB XBC XBD XCD XCG XDR XOF XPD XPF XPT XSU XUA YER ZAR ZMW ZWG
+  `.trim().split(/\s+/));
+  const samplePeriodIndex = headers.indexOf("结算周期");
+  const sampleAccountIndex = headers.indexOf("合作方账号");
   const sampleRecords = [
-    ["1001", "401", "248.50", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"],
-    ["1002", "401", "136.20", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"],
-    ["2001", "402", "312.80", "2026-12", "青禾文化", "青禾文化书库", "partner-demo-b"]
+    ["1001", "401", "248.50", "USD", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"],
+    ["1002", "401", "136.20", "CNY", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"],
+    ["2001", "402", "312.80", "USD", "2026-12", "青禾文化", "青禾文化书库", "partner-demo-b"]
   ];
   const supplementSamples = [
     [
-      ["3001", "403", "268.60", "2026-12", "云帆文化", "云帆文化书库", "partner-demo-c"],
-      ["1003", "401", "158.40", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"]
+      ["3001", "403", "268.60", "USD", "2026-12", "云帆文化", "云帆文化书库", "partner-demo-c"],
+      ["1003", "401", "158.40", "USD", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"]
     ],
-    [["2002", "402", "146.20", "2026-12", "青禾文化", "青禾文化书库", "partner-demo-b"]]
+    [["2002", "402", "146.20", "EUR", "2026-12", "青禾文化", "青禾文化书库", "partner-demo-b"]]
   ];
   function sampleCsv(period, sourceRows) {
-    const records = sourceRows.map((row) => row.map((value, index) => index === 3 ? period : value));
+    const records = sourceRows.map((row) => row.map((value, index) => index === samplePeriodIndex ? period : value));
     return [headers, ...records].map((row) => row.join(",")).join("\r\n");
   }
   const books = new Map([
@@ -994,19 +1012,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const wrap = node("div", undefined, "settle-table-wrap");
     wrap.tabIndex = 0;
     wrap.setAttribute("aria-label", preview ? "导入预览表格" : "结算明细表格");
-    const table = node("table", undefined, "settle-table");
+    const table = node("table", undefined, preview ? "settle-table" : "settle-table settle-detail-table");
     const head = node("thead");
     const headRow = node("tr");
     const body = node("tbody");
     const columns = preview
-      ? [["书籍名", "bookName"], ["结算金额", "amount"], ["合作方账号", "account"]]
-      : [["书籍id", "bookId"], ["书籍名", "bookName"], ["cpid", "cpId"], ["结算金额", "amount"], ["结算周期", "period"], ["合作方名称", "partnerName"], ["cp名称", "cpName"], ["合作方账号", "account"]];
+      ? [["书籍名", "bookName"], ["结算金额", "amount"], ["币种", "currency"], ["合作方账号", "account"]]
+      : [["书籍id", "bookId"], ["书籍名", "bookName"], ["cpid", "cpId"], ["结算金额", "amount"], ["币种", "currency"], ["结算周期", "period"], ["合作方名称", "partnerName"], ["cp名称", "cpName"], ["合作方账号", "account"]];
     const cellClass = (key) => ({
       bookName: "settle-text-left settle-name",
       partnerName: "settle-text-left",
       cpName: "settle-text-left",
       bookId: "settle-mono",
       cpId: "settle-mono",
+      currency: "settle-mono",
       account: "settle-mono"
     })[key];
     for (const [title, key] of columns) {
@@ -1017,7 +1036,10 @@ document.addEventListener("DOMContentLoaded", () => {
     head.append(headRow);
     for (const item of rows) {
       const row = node("tr");
-      for (const [, key] of columns) row.append(node("td", item[key], cellClass(key)));
+      for (const [, key] of columns) {
+        const value = key === "currency" ? (item.currency || "待确认") : item[key];
+        row.append(node("td", value, cellClass(key)));
+      }
       body.append(row);
     }
     table.append(head, body);
@@ -1188,7 +1210,8 @@ document.addEventListener("DOMContentLoaded", () => {
         lineError(empty.join("、") + "必填。");
         continue;
       }
-      const [bookId, cpId, amountValue, rawPeriod, partnerName, cpName, account] = values;
+      const [bookId, cpId, amountValue, currencyValue, rawPeriod, partnerName, cpName, account] = values;
+      const currency = /^[A-Za-z]{3}$/.test(currencyValue) ? currencyValue.toUpperCase() : "";
       const book = books.get(bookId);
       const assignedCp = accountCps.get(account);
       if (!book) lineError("未找到该书籍id。");
@@ -1202,12 +1225,13 @@ document.addEventListener("DOMContentLoaded", () => {
         lineError("文件结算周期与所选周期 " + targetPeriod + " 不一致。");
       }
       if (!/^-?\d+(\.\d{1,2})?$/.test(amountValue)) lineError("结算金额须为数字，最多两位小数。");
+      if (!currencyCodes.has(currency)) lineError("币种须填写有效的 ISO 4217 代码，例如 USD、CNY、EUR。");
       const key = rowKey(account, bookId);
       if (lineKeys.has(key)) lineError("与第 " + lineKeys.get(key) + " 行的账号和书籍id 重复。");
       else lineKeys.set(key, line);
       const [amountUnits, amountCents = ""] = amountValue.split(".");
       const amount = amountUnits + "." + amountCents.padEnd(2, "0");
-      rows.push({ bookId, bookName: book?.name, cpId, amount, period: targetPeriod, rawPeriod, partnerName, cpName, account, sourceLine: line });
+      rows.push({ bookId, bookName: book?.name, cpId, amount, currency, period: targetPeriod, rawPeriod, partnerName, cpName, account, sourceLine: line });
     }
     if (errors.length) return { errors };
     return { rows, period: targetPeriod };
@@ -1383,7 +1407,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!supplementalImport()) return { name: "结算数据演示样例.csv", text: sampleCsv(period, sampleRecords) };
     const priorKeys = periodRowKeys(app.getPeriods(), period, replaceTarget?.batchId);
     for (const group of supplementSamples) {
-      const available = group.filter((row) => !priorKeys.has(rowKey(row[6], row[0])));
+      const available = group.filter((row) => !priorKeys.has(rowKey(row[sampleAccountIndex], row[0])));
       if (available.length) return { name: "补录结算演示样例.csv", text: sampleCsv(period, available) };
     }
     fileFeedback("本周期的补录样例已全部使用。", "warning");
@@ -1635,7 +1659,7 @@ document.addEventListener("DOMContentLoaded", () => {
       for (const batch of batches) {
         const rows = batch.rows
           .filter(row => row.account === account)
-          .map(({ bookName, amount }) => ({ bookName, amount }));
+          .map(({ bookName, amount, currency }) => ({ bookName, amount, currency }));
         if (!rows.length) continue;
         if (!visible.has(batch.period)) visible.set(batch.period, []);
         visible.get(batch.period).push(...rows);
@@ -1768,21 +1792,24 @@ document.addEventListener("DOMContentLoaded", () => {
         header.className = 'merchant-statement-header';
         const heading = document.createElement('h2');
         heading.textContent = periodLabel(period);
-        const total = document.createElement('span');
-        total.className = 'merchant-statement-total';
-        const money = document.createElement('strong');
-        money.textContent = settlementTotal(visible.get(period));
-        total.append('本期合计', money);
-        header.append(heading, total);
+        header.append(heading, renderSettlementTotal(visible.get(period)));
 
         const table = document.createElement('table');
         table.setAttribute('aria-label', periodLabel(period) + '结算明细');
         table.createTHead().innerHTML = '<tr class="visually-hidden"><th scope="col">书籍名</th><th scope="col">结算金额</th></tr>';
         const body = table.createTBody();
-        for (const {bookName, amount} of entries) {
+        for (const {bookName, amount, currency} of entries) {
           const row = body.insertRow();
           row.insertCell().textContent = bookName;
-          row.insertCell().textContent = amount;
+          const amountCell = row.insertCell();
+          if (currency) {
+            amountCell.textContent = currency + ' ' + amount;
+          } else {
+            const pending = document.createElement('span');
+            pending.className = 'merchant-currency-pending';
+            pending.textContent = '币种待确认';
+            amountCell.append(amount, pending);
+          }
         }
         article.append(header, table);
         statements.push(article);
@@ -1791,19 +1818,55 @@ document.addEventListener("DOMContentLoaded", () => {
       statementList.replaceChildren(...statements);
     }
 
-    function settlementTotal(rows) {
-  let totalCents = 0n;
-  for (const { amount } of rows) {
-    const [whole, fraction = ""] = amount.split(".");
-    totalCents += BigInt(whole + fraction.padEnd(2, "0"));
-  }
+    function renderSettlementTotal(rows) {
+      const byCurrency = new Map();
+      let pendingCount = 0;
+      for (const row of rows) {
+        if (!row.currency) {
+          pendingCount += 1;
+          continue;
+        }
+        if (!byCurrency.has(row.currency)) byCurrency.set(row.currency, []);
+        byCurrency.get(row.currency).push(row);
+      }
 
-  const negative = totalCents < 0n;
-  const absoluteCents = negative ? -totalCents : totalCents;
-  const whole = absoluteCents / 100n;
-  const fraction = String(absoluteCents % 100n).padStart(2, "0");
-  return (negative ? "-" : "") + whole + "." + fraction;
-}
+      const total = document.createElement('div');
+      total.className = 'merchant-statement-total';
+      const label = document.createElement('span');
+      label.textContent = '本期合计';
+      total.append(label);
+      if (byCurrency.size) {
+        const amounts = document.createElement('div');
+        amounts.className = 'merchant-statement-amounts';
+        for (const [currency, entries] of byCurrency) {
+          const money = document.createElement('strong');
+          money.textContent = currency + ' ' + settlementTotal(entries);
+          amounts.append(money);
+        }
+        total.append(amounts);
+      }
+      if (pendingCount) {
+        const pending = document.createElement('span');
+        pending.className = 'merchant-currency-pending';
+        pending.textContent = byCurrency.size ? pendingCount + ' 条币种待确认' : '币种待确认';
+        total.append(pending);
+      }
+      return total;
+    }
+
+    function settlementTotal(rows) {
+      let totalCents = 0n;
+      for (const { amount } of rows) {
+        const [whole, fraction = ''] = amount.split('.');
+        totalCents += BigInt(whole + fraction.padEnd(2, '0'));
+      }
+
+      const negative = totalCents < 0n;
+      const absoluteCents = negative ? -totalCents : totalCents;
+      const whole = absoluteCents / 100n;
+      const fraction = String(absoluteCents % 100n).padStart(2, '0');
+      return (negative ? '-' : '') + whole + '.' + fraction;
+    }
 
     function renderMerchant() {
       const visible = visibleSettlement();
@@ -1841,10 +1904,11 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   // These months, publication dates and amounts belong to the demo fixture.
   const history = [
-    { period: "2025-11", reviewMonth: "2025-12", books: [["1001", "99.80"], ["2001", "108.40"]] },
-    { period: "2025-12", reviewMonth: "2026-01", books: [["1001", "121.50"], ["1002", "140.90"], ["3001", "254.30"]] },
-    { period: "2026-01", reviewMonth: "2026-02", books: [["1002", "149.60"], ["2001", "172.80"]] },
-    { period: "2026-11", reviewMonth: "2026-12", books: [["1001", "206.90"], ["1002", "125.60"], ["3001", "282.10"]] }
+    { period: "2025-11", reviewMonth: "2025-12", books: [["1001", "99.80", "USD"], ["2001", "108.40", "USD"]] },
+    { period: "2025-12", reviewMonth: "2026-01", books: [["1001", "121.50", "USD"], ["1002", "140.90", "CNY"], ["3001", "254.30", "USD"]] },
+    { period: "2026-01", reviewMonth: "2026-02", books: [["1002", "149.60", "CNY"], ["2001", "172.80", "USD"]] },
+    { period: "2026-10", reviewMonth: "2026-11", books: [["1001", "120.00", "USD"], ["1002", "800.00", "CNY"], ["2001", "174.30", "EUR"]] },
+    { period: "2026-11", reviewMonth: "2026-12", books: [["1001", "206.90", "USD"], ["1002", "125.60", "CNY"], ["3001", "282.10", "USD"]] }
   ];
   const updated = { ...existing };
   let added = 0;
@@ -1857,7 +1921,7 @@ document.addEventListener("DOMContentLoaded", () => {
       status: "locked",
       importedAt: reviewMonth + "-04T02:00:00.000Z",
       lockedAt: reviewMonth + "-05T02:00:00.000Z",
-      rows: books.map(([bookId, amount]) => ({ ...catalog[bookId], bookId, amount, period, rawPeriod: period }))
+      rows: books.map(([bookId, amount, currency]) => ({ ...catalog[bookId], bookId, amount, currency, period, rawPeriod: period }))
     };
     added += 1;
   }
