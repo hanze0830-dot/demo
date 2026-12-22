@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原始片库 · 批量修改</title>
+<style>
+/* 内容中台 UI tokens · V1.6 · 2026-12-17
+   共用语义颜色与组件参数；规则见内容中台UI设计规范.md。 */
+:root {
+
+  /* 颜色 · 已实现 */
+  --ui-primary: #0da3a0;
+  --ui-primary-hover: #098e8b;
+  --ui-primary-soft: #edf8f6;
+  --ui-text-primary: #304d63;
+  --ui-text-secondary: #536c7c;
+  --ui-text-muted: #94a3b2;
+  --ui-page-bg: #f2f5f8;
+  --ui-surface: #ffffff;
+  --ui-border: #dbe4ed;
+  --ui-sidebar-bg: #293446;
+  --ui-success: #348c70;
+  --ui-gold: #b0914e;
+  --ui-gold-bg: #faf5e9;
+  --ui-danger: #b45e65;
+  --ui-danger-bg: #fcf0f0;
+  --ui-focus-color: rgba(13, 163, 160, .12);
+  --ui-primary-dark-surface-hover: rgba(13, 163, 160, .20);
+  --ui-shadow-soft-color: rgba(41, 52, 70, .03);
+  --ui-shadow-float-color: rgba(41, 52, 70, .12);
+  --ui-shadow-modal-color: rgba(41, 52, 70, .20);
+  --ui-overlay-color: rgba(41, 52, 70, .27);
+  --ui-on-dark-soft: rgba(255, 255, 255, .08);
+  --ui-surface-translucent: rgba(255, 255, 255, .75);
+
+  /* 字体 · 已实现 */
+  --ui-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --ui-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ui-font-size-section: 16px;
+  --ui-line-height-section: 26px;
+  --ui-font-size-page-title: 14px;
+  --ui-line-height-page-title: 21px;
+  --ui-font-size-dialog: 17px;
+  --ui-line-height-dialog: 26px;
+  --ui-font-size-body: 13px;
+  --ui-line-height-body: 1.5;
+  --ui-font-size-compact: 12px;
+  --ui-line-height-table: 1.65;
+  --ui-font-size-auxiliary: 11px;
+  --ui-line-height-hint: 1.7;
+
+  /* 尺寸 · 已实现 */
+  --ui-sidebar-width: 200px;
+  --ui-sidebar-width-small: 184px;
+  --ui-topbar-height: 48px;
+  --ui-filter-width: 100%;
+  --ui-form-max-width: 1240px;
+  --ui-form-label-width: 112px;
+  --ui-form-label-width-small: 108px;
+  --ui-form-column-gap: 36px;
+  --ui-form-column-gap-small: 26px;
+  --ui-form-field-gap: 12px;
+  --ui-form-control-width: 100%;
+  --ui-form-control-max-width: none;
+  --ui-form-row-gap: 20px;
+  --ui-form-control-height: 40px;
+  --ui-filter-control-height: 34px;
+  --ui-choice-height: 36px;
+  --ui-toolbar-button-height: 34px;
+  --ui-toolbar-height: 64px;
+  --ui-form-footer-height: 66px;
+  --ui-table-head-height: 44px;
+  --ui-table-row-css-height: 72px;
+  --ui-row-action-height: 26px;
+  --ui-status-height: 26px;
+  --ui-grade-size: 27px;
+
+  /* 圆角与层级 · 已实现 */
+  --ui-radius-control: 5px;
+  --ui-radius-button-toolbar: 6px;
+  --ui-radius-card-list: 10px;
+  --ui-radius-card-form: 9px;
+  --ui-radius-popover: 8px;
+  --ui-radius-dialog: 12px;
+  --ui-radius-status: 5px;
+  --ui-radius-grade: 6px;
+  --ui-shadow-list: 0 2px 8px var(--ui-shadow-soft-color);
+  --ui-shadow-form: 0 2px 5px var(--ui-shadow-soft-color);
+  --ui-shadow-popover: 0 8px 28px var(--ui-shadow-float-color);
+  --ui-shadow-dialog: 0 18px 64px var(--ui-shadow-modal-color);
+  --ui-z-table-action: 1;
+  --ui-z-table-header: 2;
+  --ui-z-table-action-header: 3;
+  --ui-z-section-nav: 5;
+  --ui-z-filter-collapsed: 6;
+  --ui-z-editor: 9;
+  --ui-z-demo-bar: 20;
+  --ui-z-toast: 90;
+  --ui-z-select-menu: 100;
+  --ui-z-dialog: 110;
+
+  /* 顶部筛选 · V1.4 */
+  --ui-filter-header-height: 50px;
+  --ui-filter-card-gap: 14px;
+  --ui-filter-header-padding-x: 20px;
+  --ui-filter-content-padding: 16px 20px 20px;
+  --ui-filter-grid-columns: 6;
+  --ui-filter-grid-columns-medium: 5;
+  --ui-filter-grid-columns-small: 4;
+  --ui-filter-row-gap: 12px;
+  --ui-filter-column-gap: 16px;
+  --ui-filter-field-gap: 6px;
+  --ui-filter-tools-gap: 18px;
+  --ui-filter-toggle-height: 28px;
+  --ui-filter-action-span: 2;
+  --ui-filter-content-max-height: max(124px, calc(100vh - 430px));
+  --ui-list-result-min-height: 280px;
+
+  /* 固定列分隔 · V1.5 */
+  --ui-table-fixed-shadow-width: 12px;
+  --ui-table-fixed-shadow-right: linear-gradient(to right, transparent, var(--ui-shadow-float-color));
+  --ui-table-fixed-shadow-left: linear-gradient(to left, transparent, var(--ui-shadow-float-color));
+
+  /* 组件尺寸与状态 */
+  --ui-modal-form-width: 1040px;
+  --ui-modal-form-max-height: 1160px;
+  --ui-modal-padding: 24px;
+  --ui-modal-button-height: 36px;
+  --ui-modal-button-min-width: 76px;
+  --ui-modal-button-gap: 8px;
+  --ui-popover-gap: 6px;
+  --ui-viewport-gutter: 12px;
+  --ui-select-option-height: 34px;
+  --ui-select-search-height: 34px;
+  --ui-select-list-max-height: 218px;
+  --ui-calendar-width: 292px;
+  --ui-calendar-day-height: 32px;
+  --ui-calendar-week-height: 28px;
+  --ui-range-index-width: 28px;
+  --ui-range-separator-width: 24px;
+  --ui-range-action-width: 28px;
+  --ui-range-gap: 8px;
+  --ui-disabled-opacity: .45;
+  --ui-focus-outline-width: 2px;
+  --ui-z-dialog-popover: 210;
+  --ui-z-dialog-toast: 200;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ui-text-secondary); background: var(--ui-page-bg); font: 13px/1.5 var(--ui-font-sans); }
+body:has(dialog[open]) { overflow: hidden; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: var(--ui-disabled-opacity); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.shell { min-height: 100vh; display: grid; grid-template-columns: var(--ui-sidebar-width) minmax(0, 1fr); }
+aside { padding: 24px 12px; background: var(--ui-sidebar-bg); color: var(--ui-text-muted); }
+.brand { color: var(--ui-surface); font-size: 16px; font-weight: 600; margin: 0 8px 27px; }
+.nav { margin: 0 8px 8px; font-size: 12px; }
+.nav-current { display: flex; align-items: center; gap: 9px; padding: 9px 12px; color: var(--ui-surface); background: var(--ui-focus-color); border-radius: var(--ui-radius-button-toolbar); }
+.nav-current::before { content: ""; width: 4px; height: 4px; background: var(--ui-primary); border-radius: 50%; }
+.topbar { display: flex; height: var(--ui-topbar-height); align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; background: var(--ui-surface); border-bottom: 1px solid var(--ui-border); }
+.tab { padding: 5px 10px; border: 1px solid var(--ui-border); background: var(--ui-primary-soft); color: var(--ui-primary-hover); border-radius: var(--ui-radius-button-toolbar); }
+.demo-note { color: var(--ui-text-secondary); font-size: 12px; }
+.workspace { padding: 20px; display: grid; gap: var(--ui-filter-card-gap); }
+.card { min-width: 0; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card-list); box-shadow: var(--ui-shadow-list); overflow: hidden; }
+.list-tools { min-height: var(--ui-toolbar-height); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1, h2 { color: var(--ui-text-primary); margin: 0; font-weight: 600; }
+h1 { font-size: 16px; }
+h2 { font-size: var(--ui-font-size-dialog); line-height: var(--ui-line-height-dialog); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 15px; min-height: var(--ui-toolbar-button-height); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-button-toolbar); background: var(--ui-surface); color: var(--ui-text-secondary); font-size: 12px; }
+.btn:hover:enabled { background: var(--ui-primary-soft); color: var(--ui-primary-hover); }
+.btn.primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-surface); }
+.btn.primary:hover:enabled { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); }
+.table-scroll { overflow: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 660px; text-align: center; font-size: 12px; line-height: var(--ui-line-height-table); }
+th, td { padding: 11px 14px; border-bottom: 1px solid var(--ui-border); }
+th { height: var(--ui-table-head-height); background: var(--ui-page-bg); font-weight: 550; white-space: nowrap; }
+td { height: var(--ui-table-row-css-height); }
+tbody tr:hover { background: var(--ui-primary-soft); }
+th:nth-child(2), td:nth-child(2) { text-align: left; }
+td:nth-child(2) { font-size: 13px; font-weight: 550; color: var(--ui-text-primary); }
+.id { font: 11px/1.65 var(--ui-font-mono); }
+.tag { display: inline-block; padding: 2px 7px; color: var(--ui-primary-hover); background: var(--ui-primary-soft); border: 1px solid var(--ui-border); border-radius: 3px; }
+.list-foot { min-height: 58px; padding: 18px 16px; font-size: 11px; color: var(--ui-text-secondary); }
+.result { padding: 14px 16px; border-top: 1px solid var(--ui-border); background: var(--ui-primary-soft); color: var(--ui-text-primary); }
+.result p { margin: 0 0 4px; font-weight: 550; }
+.result ul { margin: 0; padding-left: 18px; font-size: 12px; }
+dialog { --dialog-max-height: min(var(--ui-modal-form-max-height), calc(100dvh - 48px)); padding: 0; width: min(var(--ui-modal-form-width), calc(100% - 48px)); max-height: var(--dialog-max-height); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-dialog); color: var(--ui-text-secondary); background: var(--ui-surface); box-shadow: var(--ui-shadow-dialog); }
+dialog::backdrop { background: var(--ui-overlay-color); }
+dialog form { max-height: calc(var(--dialog-max-height) - 2px); display: flex; flex-direction: column; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 23px var(--ui-modal-padding) 18px; border-bottom: 1px solid var(--ui-border); }
+.dialog-head h2 { display: flex; align-items: center; gap: 10px; }
+.dialog-head h2::before { content: ""; width: 3px; height: 16px; border-radius: 2px; background: var(--ui-primary); }
+.close { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-secondary); }
+.close:hover:enabled { color: var(--ui-primary-hover); background: var(--ui-primary-soft); }
+.dialog-body { min-height: 0; overflow: auto; padding: 20px var(--ui-modal-padding); }
+.form-fields { display: grid; gap: var(--ui-form-row-gap); max-width: 870px; margin-inline: auto; }
+.field { display: grid; grid-template-columns: var(--ui-form-label-width) minmax(0, 1fr); align-items: start; gap: var(--ui-form-field-gap); }
+.field-label { text-align: right; padding-top: 9px; font-weight: 500; }
+.req { color: var(--ui-danger); margin-right: 4px; }
+.choices { display: grid; gap: 6px; }
+.choice-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.choice { min-height: var(--ui-choice-height); display: inline-flex; align-items: center; justify-content: flex-start; gap: 6px; padding: 6px 11px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface); font-size: 12px; line-height: 18px; cursor: pointer; }
+.choice input { margin: 0; flex: none; accent-color: var(--ui-primary); }
+.choice:hover, .choice:has(:checked) { background: var(--ui-primary-soft); color: var(--ui-primary-hover); }
+.choice:has(input:disabled) { opacity: var(--ui-disabled-opacity); cursor: default; }
+.targets { border-top: 1px dashed var(--ui-border); padding-top: 20px; }
+textarea { display: block; width: 100%; min-height: 96px; height: 112px; padding: 10px 12px; resize: vertical; border: 1px solid var(--ui-border); background: var(--ui-surface); color: var(--ui-text-primary); border-radius: var(--ui-radius-control); font: 13px/1.8 var(--ui-font-mono); }
+textarea::placeholder { color: var(--ui-text-muted); }
+textarea:focus { outline: none; border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-color); }
+textarea[aria-invalid="true"] { border-color: var(--ui-danger); }
+.hint, .error { margin: 6px 0 0; font-size: 11px; line-height: 1.7; }
+.hint { color: var(--ui-text-secondary); }
+.error { color: var(--ui-danger); }
+.sample, .mode-note { padding: 0; margin: 0; border: 0; background: transparent; color: var(--ui-primary-hover); font-size: 12px; }
+.sample:hover { text-decoration: underline; }
+.mode-note { margin-bottom: 8px; color: var(--ui-text-secondary); }
+.field-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; }
+.dialog-actions { display: flex; justify-content: flex-end; padding: 16px var(--ui-modal-padding); gap: var(--ui-modal-button-gap); border-top: 1px solid var(--ui-border); }
+.dialog-actions .btn { min-height: var(--ui-modal-button-height); min-width: var(--ui-modal-button-min-width); }
+@media (max-width: 1150px) {
+  .shell { grid-template-columns: var(--ui-sidebar-width-small) minmax(0, 1fr); }
+}
+@media (max-width: 899px) {
+  dialog { --dialog-max-height: calc(100dvh - 32px); width: calc(100% - 32px); }
+}
+@media (max-width: 650px) {
+  .shell { display: block; }
+  aside { display: none; }
+  .workspace { padding: 12px; }
+}
+@media (max-width: 520px) {
+  dialog { --ui-modal-padding: 16px; --dialog-max-height: calc(100dvh - 24px); width: calc(100% - 24px); }
+  .field { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .field-label { text-align: left; padding-top: 0; }
+  .dialog-head { padding-top: 16px; padding-bottom: 14px; }
+  .choice { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <p class="brand">内容中台</p>
+    <p class="nav">片库管理</p>
+    <div class="nav-current" aria-current="page">原始片库</div>
+  </aside>
+  <div>
+    <header class="topbar">
+      <span class="tab">原始片库</span>
+      <span class="demo-note">交互 Demo · 模拟数据</span>
+    </header>
+    <main class="workspace">
+      <section class="card" aria-labelledby="library-title">
+        <div class="list-tools">
+          <h1 id="library-title">原始片库</h1>
+          <button type="button" class="btn primary" id="open">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h8"/></svg>
+            批量处理
+          </button>
+        </div>
+        <section class="result" id="result" aria-label="演示处理结果" role="status" hidden>
+          <p id="result-title"></p>
+          <ul id="result-items"></ul>
+        </section>
+        <div class="table-scroll">
+          <table aria-label="演示剧目">
+            <thead><tr><th scope="col">短剧 ID</th><th scope="col">短剧名称</th><th scope="col">版本</th><th scope="col">原版剧 ID</th><th scope="col">标记</th></tr></thead>
+            <tbody id="library-rows"></tbody>
+          </table>
+        </div>
+        <div class="list-foot" id="row-count"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<dialog id="batch-dialog" aria-labelledby="dialog-title">
+  <form id="batch-form" novalidate>
+    <header class="dialog-head">
+      <h2 id="dialog-title">批量修改</h2>
+      <button class="close" type="button" aria-label="关闭" data-close>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <div class="dialog-body">
+      <div class="form-fields">
+        <div class="field">
+          <div class="field-label" id="type-label"><span class="req" aria-hidden="true">*</span>批量操作类型</div>
+          <div class="choices" id="types" role="radiogroup" aria-labelledby="type-label" aria-required="true"></div>
+        </div>
+        <div class="field targets">
+          <label class="field-label" for="drama-ids"><span class="req" aria-hidden="true">*</span>短剧ID</label>
+          <div>
+            <p class="mode-note" id="mode-note" hidden>此操作在 Demo 中仅展示处理范围，请按每行一个短剧 ID 输入。</p>
+            <textarea id="drama-ids" aria-required="true" aria-describedby="id-hint id-error" spellcheck="false" autofocus></textarea>
+            <div class="field-foot">
+              <p class="hint" id="id-hint"></p>
+              <button type="button" class="sample" id="sample">填入演示数据</button>
+            </div>
+            <p class="error" id="id-error" role="alert" hidden></p>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">附加选项</span>
+          <div>
+            <label class="choice">
+              <input type="checkbox" id="include-translations">
+              <span>对其中原版剧的衍生翻译版本执行相同处理</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="dialog-actions">
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" class="btn primary" id="submit">提交</button>
+    </footer>
+  </form>
+</dialog>
+<script>
+const library = [
+  { id: '41000000001', name: '雾中来信', version: '原版剧' },
+  { id: '42000000011', name: 'Letters in the Fog', version: '英语字幕版', originalId: '41000000001' },
+  { id: '42000000012', name: 'Cartas en la niebla', version: '西语配音版', originalId: '41000000001' },
+  { id: '41000000002', name: '旧城的钟声', version: '原版剧' },
+  { id: '42000000021', name: 'The Old City Bell', version: '英语配音版', originalId: '41000000002' },
+  { id: '42000000022', name: 'La campana de la ciudad', version: '西语字幕版', originalId: '41000000002' },
+  { id: '41000000003', name: '海岸线以南', version: '原版剧' },
+];
+const operationRows = [
+  ['入库', '上架', '下架', '质量评级'],
+  ['合规类型', '备案号'],
+  ['修改版权到期时间', '修改版权状态', '标记'],
+  ['短剧信息修改', '集备注', '业务归属'],
+];
+const originals = new Set(library.filter(drama => drama.version === '原版剧').map(drama => drama.id));
+const byId = new Map(library.map(drama => [drama.id, drama]));
+const tags = new Map();
+const get = id => document.getElementById(id);
+const dialog = get('batch-dialog');
+const form = get('batch-form');
+const input = get('drama-ids');
+const includeTranslations = get('include-translations');
+const submit = get('submit');
+const open = get('open');
+let processing = false;
+
+for (const group of operationRows) {
+  const row = document.createElement('div');
+  row.className = 'choice-row';
+  for (const operation of group) {
+    const option = document.createElement('input');
+    option.type = 'radio';
+    option.name = 'operation';
+    option.value = operation;
+    option.defaultChecked = operation === '标记';
+    const label = document.createElement('label');
+    label.className = 'choice';
+    label.append(option, operation);
+    row.append(label);
+  }
+  get('types').append(row);
+}
+
+function renderLibrary() {
+  const rows = get('library-rows');
+  rows.replaceChildren();
+  for (const drama of library) {
+    const row = rows.insertRow();
+    const values = [drama.id, drama.name, drama.version, drama.originalId || '—'];
+    for (const [index, value] of values.entries()) {
+      const cell = row.insertCell();
+      cell.textContent = value;
+      if (index === 0 || index === 3) cell.className = 'id';
+    }
+    const cell = row.insertCell();
+    const tag = tags.get(drama.id);
+    if (tag) {
+      const badge = document.createElement('span');
+      badge.className = 'tag';
+      badge.textContent = tag;
+      cell.append(badge);
+    } else {
+      cell.textContent = '—';
+    }
+  }
+  get('row-count').textContent = '共 ' + library.length + ' 条模拟数据';
+}
+
+function showError(message = '') {
+  const error = get('id-error');
+  error.textContent = message;
+  error.hidden = !message;
+  input.setAttribute('aria-invalid', String(Boolean(message)));
+}
+
+function setOperationPrompt() {
+  const marks = form.elements.operation.value === '标记';
+  get('mode-note').hidden = marks;
+  get('id-hint').textContent = marks ? '每行一个短剧 ID，空格后填写标记名称。' : '';
+  input.placeholder = marks ? '41000000001 本批标记\n42000000021 单独标记' : '41000000001\n42000000021';
+  showError();
+}
+
+function fillSample() {
+  input.value = input.placeholder;
+  showError();
+  input.focus();
+}
+
+function showDialog() {
+  form.reset();
+  setOperationPrompt();
+  dialog.showModal();
+}
+
+function getTargets(marks) {
+  const explicit = new Map();
+  for (const [index, raw] of input.value.split(/\r?\n/).entries()) {
+    const line = raw.trim();
+    if (!line) continue;
+    const parts = line.match(/^(\d+)(?:\s+(.+))?$/);
+    if (!parts || Boolean(parts[2]) !== marks) {
+      throw new Error('第 ' + (index + 1) + ' 行格式有误，请按当前操作的提示填写。');
+    }
+    const [, id, tag] = parts;
+    if (!byId.has(id)) throw new Error('第 ' + (index + 1) + ' 行短剧 ID 不在演示片库中。');
+    if (explicit.has(id) && explicit.get(id).tag !== tag) {
+      throw new Error('第 ' + (index + 1) + ' 行短剧 ID 重复且标记不同，请修正后提交。');
+    }
+    explicit.set(id, { id, tag });
+  }
+  if (!explicit.size) throw new Error('请输入短剧 ID。');
+
+  const targets = new Map(explicit);
+  if (includeTranslations.checked) {
+    for (const target of explicit.values()) {
+      if (!originals.has(target.id)) continue;
+      for (const drama of library) {
+        if (drama.originalId === target.id && !targets.has(drama.id)) {
+          targets.set(drama.id, { id: drama.id, tag: target.tag, from: target.id });
+        }
+      }
+    }
+  }
+  return targets;
+}
+
+function renderResult(targets, operation) {
+  const added = [...targets.values()].filter(target => target.from).length;
+  get('result-title').textContent = (operation === '标记' ? '模拟处理完成' : '模拟处理范围') +
+    ' · ' + operation + ' · 共 ' + targets.size + ' 部，本次追加译版 ' + added + ' 部';
+  const list = get('result-items');
+  list.replaceChildren();
+  for (const target of targets.values()) {
+    if (operation === '标记') tags.set(target.id, target.tag);
+    const item = document.createElement('li');
+    const source = target.from ? '原版剧 ' + target.from + ' 的衍生翻译版本' : '手动输入';
+    item.textContent = target.id + ' · ' + byId.get(target.id).name + ' · ' + source +
+      (target.tag === undefined ? '' : ' · 标记「' + target.tag + '」');
+    list.append(item);
+  }
+  get('result').hidden = false;
+  renderLibrary();
+}
+
+function setProcessing(value) {
+  processing = value;
+  form.setAttribute('aria-busy', String(value));
+  for (const control of form.querySelectorAll('button, input, textarea')) control.disabled = value;
+  submit.textContent = value ? '处理中…' : '提交';
+}
+
+open.addEventListener('click', showDialog);
+get('sample').addEventListener('click', fillSample);
+input.addEventListener('input', () => showError());
+get('types').addEventListener('change', setOperationPrompt);
+dialog.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
+dialog.addEventListener('cancel', event => { if (processing) event.preventDefault(); });
+dialog.addEventListener('close', () => open.focus());
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (processing) return;
+  const operation = form.elements.operation.value;
+  let targets;
+  try {
+    targets = getTargets(operation === '标记');
+  } catch (error) {
+    showError(error.message);
+    input.focus();
+    return;
+  }
+  setProcessing(true);
+  setTimeout(() => {
+    renderResult(targets, operation);
+    setProcessing(false);
+    dialog.close();
+  }, 250);
+});
+
+renderLibrary();
+showDialog();
+</script>
+</body>
+</html>
