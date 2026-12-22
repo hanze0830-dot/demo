@@ -267,7 +267,10 @@
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px;
       padding: 10px 12px; margin-top: 14px; border: 1px solid var(--merchant-line); border-radius: 6px;
     }
-    .merchant-export-template-label { display: block; color: #535964; font-size: 12px; font-weight: 600; }
+    .merchant-export-template > div { flex: 1 1 190px; min-width: 0; }
+    .merchant-export-template button { flex: 0 0 auto; }
+    .merchant-export-template-label { display: block; margin-bottom: 2px; color: #535964; font-size: 12px; font-weight: 600; }
+    .merchant-export-dialog .merchant-export-template-status { margin-top: 4px; }
     .merchant-export-template [data-error] { color: var(--ui-danger); }
     .merchant-export-dialog .merchant-export-feedback { margin-top: 10px; }
     .merchant-export-dialog .merchant-export-feedback[data-error] { color: var(--ui-danger); }
@@ -722,6 +725,7 @@
 </style>
 
 <script>
+const settlementAmountLabel = "分成收益-未抵保底";
 document.addEventListener("DOMContentLoaded", () => {
   const privatePane = document.getElementById("internal-pane");
   const get = (id) => privatePane.querySelector("#settle-" + id);
@@ -735,7 +739,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   operatorSelect.addEventListener("change", renderOperator);
   renderOperator();
-  const headers = ["书籍id", "cpid", "结算金额", "币种", "结算周期", "合作方名称", "cp名称", "合作方账号"];
+  const headers = ["书籍id", "cpid", settlementAmountLabel, "币种", "结算周期", "合作方名称", "cp名称", "合作方账号"];
   // ISO 4217 Currency and Funds codes, SIX List One dated 2026-09-17. Excludes testing and no-currency markers.
   const currencyCodes = new Set(`
     AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BOV BRL BSD BTN BWP
@@ -1115,8 +1119,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const headRow = node("tr");
     const body = node("tbody");
     const columns = preview
-      ? [["书籍名", "bookName"], ["结算金额", "amount"], ["币种", "currency"], ["合作方账号", "account"]]
-      : [["书籍id", "bookId"], ["书籍名", "bookName"], ["cpid", "cpId"], ["结算金额", "amount"], ["币种", "currency"], ["结算周期", "period"], ["合作方名称", "partnerName"], ["cp名称", "cpName"], ["合作方账号", "account"]];
+      ? [["书籍名", "bookName"], [settlementAmountLabel, "amount"], ["币种", "currency"], ["合作方账号", "account"]]
+      : [["书籍id", "bookId"], ["书籍名", "bookName"], ["cpid", "cpId"], [settlementAmountLabel, "amount"], ["币种", "currency"], ["结算周期", "period"], ["合作方名称", "partnerName"], ["cp名称", "cpName"], ["合作方账号", "account"]];
     const cellClass = (key) => ({
       bookName: "settle-text-left settle-name",
       partnerName: "settle-text-left",
@@ -1289,7 +1293,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return { errors: [error.message] };
     }
     const [header, ...records] = csv;
-    if (header?.fields.length !== headers.length || headers.some((name, index) => header.fields[index] !== name)) {
+    const importedHeaders = header?.fields.map((name, index) =>
+      name === "结算金额" && headers[index] === settlementAmountLabel ? settlementAmountLabel : name);
+    if (importedHeaders?.length !== headers.length || headers.some((name, index) => importedHeaders[index] !== name)) {
       return { errors: ["表头需按顺序包含 " + headers.join("、") + "。"] };
     }
     if (!records.length) return { errors: ["文件没有结算明细。"] };
@@ -1325,7 +1331,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (legacyMonth ? Number(legacyMonth[1]) !== targetMonth : rawPeriod !== targetPeriod) {
         lineError("文件结算周期与所选周期 " + targetPeriod + " 不一致。");
       }
-      if (!/^-?\d+(\.\d{1,2})?$/.test(amountValue)) lineError("结算金额须为数字，最多两位小数。");
+      if (!/^-?\d+(\.\d{1,2})?$/.test(amountValue)) lineError(settlementAmountLabel + "须为数字，最多两位小数。");
       if (!currencyCodes.has(currency)) lineError("币种须填写有效的 ISO 4217 代码，例如 USD、CNY、EUR。");
       const key = rowKey(account, bookId);
       if (lineKeys.has(key)) lineError("与第 " + lineKeys.get(key) + " 行的账号和书籍id 重复。");
@@ -1668,7 +1674,7 @@ document.addEventListener("DOMContentLoaded", () => {
               </details>
             </div>
             <div class="merchant-results">
-              <div class="merchant-columns" id="merchant-columns" aria-hidden="true" hidden><span>书籍名</span><span>结算金额</span></div>
+              <div class="merchant-columns" id="merchant-columns" aria-hidden="true" hidden><span>书籍名</span><span>分成收益-未抵保底</span></div>
               <div class="merchant-statements" id="merchant-statements"></div>
               <p class="merchant-empty" id="merchant-empty" role="status">暂无结算数据</p>
             </div>
@@ -1707,9 +1713,10 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="merchant-export-template">
           <div>
             <span class="merchant-export-template-label">演示模板</span>
-            <p id="merchant-export-template-status" role="status">原版 Excel 仅在当前页面读取。</p>
+            <p id="merchant-export-template-help">原模板含邮寄联系方式，演示版只在浏览器本地读取。正式版由后台预置模板，选季度即可下载。</p>
+            <p class="merchant-export-template-status" id="merchant-export-template-status" role="status" hidden></p>
           </div>
-          <button type="button" class="merchant-export-button" id="merchant-export-choose-template" aria-describedby="merchant-export-template-status">选择原 Excel</button>
+          <button type="button" class="merchant-export-button" id="merchant-export-choose-template" aria-describedby="merchant-export-template-help">选择原 Excel</button>
           <input type="file" id="merchant-export-template-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
         </div>
         <p class="merchant-export-feedback" id="merchant-export-feedback" role="status" hidden></p>
@@ -2088,7 +2095,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
   const partnerRowHeight = Math.max(22, 10 + 12 * Math.ceil(displayPartner.length / 46));
   addRow(2, partnerRowHeight, [text('公司全称', style.center), text(displayPartner, style.center), blank(style.center), blank(style.center)]);
   merges.push('B2:D2');
-  addRow(3, 22, ['月份', '分成项目', '结算金额', '币种'].map((label) => text(label, style.header)));
+  addRow(3, 22, ['月份', '分成项目', settlementAmountLabel, '币种'].map((label) => text(label, style.header)));
 
   if (!rowsForSummary.length) {
     addRow(summaryFirstRow, 22, [text(details.length ? '币种待确认的记录见下方明细' : '暂无结算明细'), blank(style.text), blank(style.text), blank(style.text)]);
@@ -2119,7 +2126,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
   merges.push('A' + confirmationRow + ':D' + confirmationRow);
   addRow(detailLabelRow, 24, [text('结算详情', style.header), blank(style.header), blank(style.header), blank(style.header), blank(style.header)]);
   merges.push('A' + detailLabelRow + ':E' + detailLabelRow);
-  addRow(detailLabelRow + 1, 24, ['时间', '合作方名称', '书籍名称', '结算金额', '币种'].map((label) => text(label, style.header)));
+  addRow(detailLabelRow + 1, 24, ['时间', '合作方名称', '书籍名称', settlementAmountLabel, '币种'].map((label) => text(label, style.header)));
   details.forEach(({ period, bookName, currency, cents }, index) => {
     const wraps = Math.max(1, Math.ceil(String(bookName).length / 25), Math.ceil(displayPartner.length / 18), Math.ceil(formatCents(cents, true).length / 28));
     addRow(firstDetailRow + index, Math.min(90, 10 + 12 * wraps), [
@@ -2420,6 +2427,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
       templateChoose.disabled = true;
       templateStatus.removeAttribute('data-error');
       templateStatus.textContent = '正在读取模板…';
+      templateStatus.hidden = false;
       setExportFeedback();
       renderQuarterExport();
       try {
@@ -2603,7 +2611,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
 
         const table = document.createElement('table');
         table.setAttribute('aria-label', periodLabel(period) + '结算明细');
-        table.createTHead().innerHTML = '<tr class="visually-hidden"><th scope="col">书籍名</th><th scope="col">结算金额</th></tr>';
+        table.createTHead().innerHTML = '<tr class="visually-hidden"><th scope="col">书籍名</th><th scope="col">' + settlementAmountLabel + '</th></tr>';
         const body = table.createTBody();
         for (const {bookName, amount, currency} of entries) {
           const row = body.insertRow();
