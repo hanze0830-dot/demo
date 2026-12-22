@@ -223,7 +223,55 @@
       box-shadow: 0 2px 12px #303a601a;
     }
     .merchant-content { width: min(100%, 720px); margin: 0 auto; display: flex; flex: 1; flex-direction: column; min-width: 0; }
-    .merchant-card h1 { font-size: 22px; line-height: 30px; color: #111; margin: 0 0 24px; }
+    .merchant-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .merchant-card h1 { font-size: 22px; line-height: 30px; color: #111; margin: 0; }
+    .merchant-export-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 4px 10px;
+      border: 1px solid var(--merchant-line); border-radius: 6px; background: var(--ui-surface); color: #535964;
+      font-size: 12px; font-weight: 550; white-space: nowrap; cursor: pointer;
+    }
+    .merchant-export-button svg { width: 14px; height: 14px; }
+    .merchant-export-button:hover:not(:disabled) { background: var(--merchant-pink-soft); color: var(--merchant-pink); }
+    .merchant-export-button:focus-visible, .merchant-export-fields select:focus-visible {
+      outline: 2px solid var(--merchant-pink); outline-offset: 2px;
+    }
+    .merchant-export-dialog {
+      width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0;
+      border: 1px solid var(--merchant-line); border-radius: var(--ui-radius-dialog);
+      background: var(--ui-surface); color: var(--merchant-fg); box-shadow: var(--ui-shadow-dialog);
+    }
+    .merchant-export-dialog::backdrop { background: var(--ui-overlay-color); }
+    .merchant-export-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+    body:has(.merchant-export-dialog[open]) { overflow: hidden; }
+    .merchant-export-dialog > header { padding: 20px 24px 16px; border-bottom: 1px solid var(--merchant-line); }
+    .merchant-export-dialog h2 { margin: 0 0 4px; font-size: 17px; line-height: 26px; }
+    .merchant-export-dialog p { margin: 0; color: #60656d; font-size: 12px; }
+    .merchant-export-body { min-height: 0; overflow: auto; padding: 16px 24px; }
+    .merchant-export-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr); gap: 12px; }
+    .merchant-export-field { display: grid; gap: 6px; min-width: 0; }
+    .merchant-export-field label { color: #535964; font-size: 12px; }
+    .merchant-export-fields select {
+      width: 100%; min-width: 0; min-height: 36px; padding: 4px 6px; border: 1px solid var(--merchant-line);
+      border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--merchant-fg); font-size: 13px;
+    }
+    .merchant-export-months { padding: 0; margin: 14px 0 0; list-style: none; border: 1px solid var(--merchant-line); border-radius: 6px; }
+    .merchant-export-months li {
+      display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px;
+      padding: 9px 12px; font-size: 13px;
+    }
+    .merchant-export-months li + li { border-top: 1px solid var(--merchant-line); }
+    .merchant-export-months li > span:last-child { font-size: 12px; color: #60656d; }
+    .merchant-export-months [data-state="ready"] > span:last-child { color: #26745b; }
+    .merchant-export-months [data-state="currency"] > span:last-child { color: var(--ui-danger); }
+    .merchant-export-dialog .merchant-export-feedback { margin-top: 10px; }
+    .merchant-export-dialog .merchant-export-feedback[data-error] { color: var(--ui-danger); }
+    .merchant-export-dialog > footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--merchant-line); }
+    .merchant-export-dialog .merchant-export-button { min-height: 36px; min-width: 76px; }
+    .merchant-export-dialog .merchant-export-primary { border-color: #a91b47; background: #a91b47; color: var(--ui-surface); }
+    .merchant-export-dialog .merchant-export-primary:hover:not(:disabled) { border-color: #90123a; background: #90123a; color: var(--ui-surface); }
+    .merchant-export-dialog .merchant-export-button:disabled {
+      border-color: var(--merchant-line); background: #f2f3f7; color: #6c7078; cursor: default;
+    }
     .merchant-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 17px; padding: 9px 13px; border: 1px solid #ebeef5; border-radius: 8px; background: #fcfcfe; color: #535964; }
     .merchant-filter-label { white-space: nowrap; font-size: 13px; font-weight: 600; }
     .merchant-modes { display: inline-flex; gap: 3px; }
@@ -299,14 +347,19 @@
       .merchant-nav .merchant-nav-label, .merchant-nav-toggle { display: none; }
       .merchant-main { padding: 12px; }
       .merchant-card { padding: 22px 16px 8px; min-height: 400px; }
-      .merchant-card h1 { margin-bottom: 19px; }
+      .merchant-heading { margin-bottom: 19px; }
     }
     @media (max-width: 560px) {
       .merchant-picker { width: 100%; }
       .merchant-picker summary { width: fit-content; }
       .merchant-picker-menu { right: auto; left: 0; }
     }
+    @media (max-width: 360px) {
+      .merchant-export-fields { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (max-width: 460px) {
+      .merchant-export-dialog > header, .merchant-export-dialog > footer, .merchant-export-body { padding-inline: 16px; }
+      .merchant-export-fields { gap: 8px; }
       .merchant-brand { font-size: 13px; gap: 6px; }
       .merchant-logo { width: 28px; height: 28px; }
       .merchant-logo svg { width: 21px; height: 21px; }
@@ -1579,7 +1632,12 @@ document.addEventListener("DOMContentLoaded", () => {
       <main class="merchant-main">
         <section class="merchant-card" aria-labelledby="merchant-title">
           <div class="merchant-content">
-            <h1 id="merchant-title">结算单</h1>
+            <div class="merchant-heading">
+              <h1 id="merchant-title">结算单</h1>
+              <button type="button" class="merchant-export-button" id="merchant-export-open" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m-4-4 4 4 4-4M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg>导出季度结算单
+              </button>
+            </div>
             <div class="merchant-filter" aria-label="结算周期筛选">
               <span class="merchant-filter-label" id="merchant-filter-label">结算周期</span>
               <div class="merchant-modes" role="radiogroup" aria-labelledby="merchant-filter-label">
@@ -1618,7 +1676,333 @@ document.addEventListener("DOMContentLoaded", () => {
         </section>
       </main>
     </div>
+    <dialog class="merchant-export-dialog" id="merchant-export-dialog" aria-labelledby="merchant-export-title" aria-describedby="merchant-export-description">
+      <header>
+        <h2 id="merchant-export-title">导出季度结算单</h2>
+        <p id="merchant-export-description">同一季度的三个月均发布结算单后可导出。</p>
+      </header>
+      <div class="merchant-export-body">
+        <div class="merchant-export-fields">
+          <div class="merchant-export-field">
+            <label for="merchant-export-year">年份</label>
+            <select id="merchant-export-year" autofocus></select>
+          </div>
+          <div class="merchant-export-field">
+            <label for="merchant-export-quarter">季度</label>
+            <select id="merchant-export-quarter">
+              <option value="1">第一季度（1–3 月）</option>
+              <option value="2">第二季度（4–6 月）</option>
+              <option value="3">第三季度（7–9 月）</option>
+              <option value="4">第四季度（10–12 月）</option>
+            </select>
+          </div>
+        </div>
+        <ul class="merchant-export-months" id="merchant-export-months" aria-label="月份发布状态" aria-live="polite"></ul>
+        <p class="merchant-export-feedback" id="merchant-export-feedback" role="status" hidden></p>
+      </div>
+      <footer>
+        <button type="button" class="merchant-export-button" id="merchant-export-cancel">关闭</button>
+        <button type="button" class="merchant-export-button merchant-export-primary" id="merchant-export-download" disabled>导出 Excel</button>
+      </footer>
+    </dialog>
   </section>
+  <script>
+function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
+  const xmlHead = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const spreadsheet = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const officeRels = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const packageRels = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const excelCentsLimit = 999999999999999n;
+  const escapeXml = (value) => String(value)
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+    .replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[char]);
+
+  const selectedYear = String(year);
+  const quarterNumber = Number(String(quarter).replace(/^Q/i, ''));
+  const displayPartner = String(partnerName ?? '').trim();
+  if (!displayPartner || !/^(?!0000)\d{4}$/.test(selectedYear) || !Number.isInteger(quarterNumber) || quarterNumber < 1 || quarterNumber > 4) {
+    throw new Error('请选择有效的合作方、年份和季度。');
+  }
+  const firstMonth = (quarterNumber - 1) * 3 + 1;
+  const monthKey = (month) => selectedYear + '-' + String(month).padStart(2, '0');
+  const periodStart = monthKey(firstMonth);
+  const periodEnd = monthKey(firstMonth + 2);
+  const absolute = (cents) => cents < 0n ? -cents : cents;
+
+  function parseCents(amount) {
+    const match = /^(-?\d+)(?:\.(\d{1,2}))?$/.exec(String(amount));
+    if (!match) throw new Error('结算明细包含无效金额，请检查所选季度数据。');
+    return BigInt(match[1] + (match[2] ?? '').padEnd(2, '0'));
+  }
+
+  function formatCents(cents, withThousands = false) {
+    const magnitude = absolute(cents);
+    const units = String(magnitude / 100n);
+    const integer = withThousands ? units.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : units;
+    return (cents < 0n ? '-' : '') + integer + '.' + String(magnitude % 100n).padStart(2, '0');
+  }
+
+  const details = rows.map((row) => {
+    const period = String(row.period);
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period) || period < periodStart || period > periodEnd) {
+      throw new Error('结算明细超出所选季度，请重新选择季度。');
+    }
+    const suppliedCurrency = String(row.currency ?? '').trim().toUpperCase();
+    return {
+      period,
+      bookName: row.bookName ?? '',
+      currency: /^[A-Z]{3}$/.test(suppliedCurrency) ? suppliedCurrency : '',
+      cents: parseCents(row.amount)
+    };
+  }).sort((left, right) => left.period.localeCompare(right.period));
+
+  const months = new Map();
+  const quarterTotals = new Map();
+  function accumulate(totals, currency, cents) {
+    const subtotal = totals.get(currency) ?? { cents: 0n, magnitude: 0n };
+    subtotal.cents += cents;
+    subtotal.magnitude += absolute(cents);
+    totals.set(currency, subtotal);
+  }
+  details.forEach(({ period, currency, cents }, index) => {
+    if (!months.has(period)) months.set(period, { start: index, end: index, totals: new Map() });
+    const month = months.get(period);
+    month.end = index;
+    if (!currency) return;
+    accumulate(month.totals, currency, cents);
+    accumulate(quarterTotals, currency, cents);
+  });
+
+  const rowsForSummary = [...months].flatMap(([period, month]) =>
+    [...month.totals].sort(([left], [right]) => left.localeCompare(right))
+      .map(([currency, subtotal]) => ({ period, currency, subtotal, month }))
+  );
+  const quarterly = [...quarterTotals].sort(([left], [right]) => left.localeCompare(right));
+  const summaryFirstRow = 4;
+  const summaryLastRow = summaryFirstRow - 1 + Math.max(rowsForSummary.length, 1);
+  const confirmationRow = summaryLastRow + quarterly.length + 1;
+  const notesRow = confirmationRow + 5;
+  const detailLabelRow = notesRow + 8;
+  const firstDetailRow = detailLabelRow + 2;
+  const lastRow = firstDetailRow + details.length - 1;
+  if (lastRow > 1048576) throw new Error('结算明细超出 Excel 单工作表行数限制。');
+
+  const style = {
+    title: 1, header: 2, center: 3, text: 4, amount: 5, amountText: 6,
+    total: 7, totalAmount: 8, totalText: 9, confirmation: 10,
+    confirmLeft: 11, confirmRight: 12, confirmBottomLeft: 13, confirmBottomRight: 14, note: 15, confirmBottom: 16, notePostal: 17
+  };
+  const sheetRows = [];
+  const merges = [];
+  const text = (value, s = style.text) => ({ value, s });
+  const blank = (s) => text(null, s);
+  function cellMarkup(column, row, { value, s, format, formula }) {
+    const ref = String.fromCharCode(65 + column) + row;
+    const styles = s ? ' s="' + s + '"' : '';
+    if (value === null) return '<c r="' + ref + '"' + styles + '/>';
+    if (format === 'number') {
+      const formulaMarkup = formula ? '<f>' + escapeXml(formula) + '</f>' : '';
+      return '<c r="' + ref + '"' + styles + '>' + formulaMarkup + '<v>' + value + '</v></c>';
+    }
+    return '<c r="' + ref + '"' + styles + ' t="inlineStr"><is><t xml:space="preserve">' + escapeXml(value) + '</t></is></c>';
+  }
+  function addRow(row, height, cells) {
+    sheetRows.push('<row r="' + row + '" ht="' + height + '" customHeight="1">' +
+      cells.map((cell, column) => cellMarkup(column, row, cell)).join('') + '</row>');
+  }
+  function amount(cents, canUseNumber, formula, total = false) {
+    if (!canUseNumber) return text(formatCents(cents, true), total ? style.totalText : style.amountText);
+    return { value: formatCents(cents), s: total ? style.totalAmount : style.amount, format: 'number', formula };
+  }
+
+  addRow(1, 28, [text(selectedYear + ' 年第 ' + quarterNumber + ' 季度结算确认书', style.title), blank(style.title), blank(style.title)]);
+  merges.push('A1:C1');
+  const partnerRowHeight = Math.max(22, 10 + 12 * Math.ceil(displayPartner.length / 46));
+  addRow(2, partnerRowHeight, [text('公司全称', style.center), text(displayPartner, style.center), blank(style.center), blank(style.center)]);
+  merges.push('B2:D2');
+  addRow(3, 22, ['月份', '分成项目', '结算金额', '币种'].map((label) => text(label, style.header)));
+
+  if (!rowsForSummary.length) {
+    addRow(summaryFirstRow, 22, [text(details.length ? '币种待确认的记录见下方明细' : '暂无结算明细'), blank(style.text), blank(style.text), blank(style.text)]);
+    merges.push('A4:D4');
+  }
+  rowsForSummary.forEach(({ period, currency, subtotal, month }, index) => {
+    const row = summaryFirstRow + index;
+    const rowStart = firstDetailRow + month.start;
+    const rowEnd = firstDetailRow + month.end;
+    const formula = 'ROUND(SUMIF($E$' + rowStart + ':$E$' + rowEnd + ',D' + row + ',$D$' + rowStart + ':$D$' + rowEnd + '),2)';
+    addRow(row, 22, [
+      text(period, style.center), text('剧结算', style.center),
+      amount(subtotal.cents, subtotal.magnitude <= excelCentsLimit, formula), text(currency, style.center)
+    ]);
+  });
+
+  quarterly.forEach(([currency, subtotal], index) => {
+    const row = summaryLastRow + 1 + index;
+    const formula = 'ROUND(SUMIF($D$' + summaryFirstRow + ':$D$' + summaryLastRow + ',D' + row + ',$C$' + summaryFirstRow + ':$C$' + summaryLastRow + '),2)';
+    addRow(row, 27, [
+      text('季度合计', style.total), blank(style.total),
+      amount(subtotal.cents, subtotal.magnitude <= excelCentsLimit, formula, true), text(currency, style.total)
+    ]);
+    merges.push('A' + row + ':B' + row);
+  });
+
+  addRow(confirmationRow, 32, [
+    text('请核对本期结算明细及金额，确认后在下方盖章。', style.confirmation),
+    blank(style.confirmation), blank(style.confirmation), blank(style.confirmation)
+  ]);
+  merges.push('A' + confirmationRow + ':D' + confirmationRow);
+  const confirmationLabels = ['', displayPartner + '（盖章）', '确认日期 ____年__月__日'];
+  confirmationLabels.forEach((label, index) => {
+    const row = confirmationRow + index + 1;
+    const bottom = index === confirmationLabels.length - 1;
+    const height = index === 1 ? Math.max(26, 10 + 12 * Math.ceil(displayPartner.length / 12)) : 26;
+    addRow(row, height, [
+      blank(bottom ? style.confirmBottomLeft : style.confirmLeft),
+      blank(bottom ? style.confirmBottom : 0),
+      blank(bottom ? style.confirmBottom : 0),
+      text(label, bottom ? style.confirmBottomRight : style.confirmRight)
+    ]);
+  });
+
+  const notes = [
+    '备注', '盖章后的提交方式以业务配置为准。', '结算确认函邮寄资料',
+    '收件人  ____________________', '电话  ____________________', '地址  ____________________'
+  ];
+  if (details.some((row) => !row.currency)) notes.push('币种待确认的明细金额见下方明细。');
+  notes.forEach((note, index) => {
+    const row = notesRow + index;
+    const isPostal = index >= 2 && index <= 5;
+    addRow(row, 18, [text(note, isPostal ? style.notePostal : style.note)]);
+    if (index > 0) merges.push('A' + row + ':E' + row);
+  });
+  addRow(detailLabelRow, 24, [text('结算详情', style.header), blank(style.header), blank(style.header), blank(style.header), blank(style.header)]);
+  merges.push('A' + detailLabelRow + ':E' + detailLabelRow);
+  addRow(detailLabelRow + 1, 24, ['时间', '合作方名称', '书籍名称', '结算金额', '币种'].map((label) => text(label, style.header)));
+  details.forEach(({ period, bookName, currency, cents }, index) => {
+    const wraps = Math.max(1, Math.ceil(String(bookName).length / 25), Math.ceil(displayPartner.length / 18), Math.ceil(formatCents(cents, true).length / 28));
+    addRow(firstDetailRow + index, Math.min(90, 10 + 12 * wraps), [
+      text(period, style.center), text(displayPartner), text(bookName),
+      amount(cents, absolute(cents) <= excelCentsLimit), text(currency || '待确认', style.center)
+    ]);
+  });
+
+  const sheetXml = xmlHead + '<worksheet xmlns="' + spreadsheet + '">' +
+    '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:E' + lastRow + '"/><sheetViews><sheetView workbookViewId="0" showGridLines="0">' +
+    '<selection activeCell="A1" sqref="A1"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/>' +
+    '<cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="43" customWidth="1"/>' +
+    '<col min="3" max="3" width="61" customWidth="1"/><col min="4" max="4" width="31" customWidth="1"/>' +
+    '<col min="5" max="5" width="13" customWidth="1"/></cols><sheetData>' + sheetRows.join('') + '</sheetData>' +
+    '<mergeCells count="' + merges.length + '">' + merges.map((ref) => '<mergeCell ref="' + ref + '"/>').join('') +
+    '</mergeCells><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>' +
+    '<pageSetup paperSize="1" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+
+  function xf(font, border, horizontal, format = 0, wrap = false) {
+    return '<xf numFmtId="' + format + '" fontId="' + font + '" fillId="0" borderId="' + border +
+      '" xfId="0" applyFont="1" applyBorder="1" applyNumberFormat="1" applyAlignment="1">' +
+      '<alignment horizontal="' + horizontal + '" vertical="center"' + (wrap ? ' wrapText="1"' : '') + '/></xf>';
+  }
+  function border(sides) {
+    const names = ['left', 'right', 'top', 'bottom'];
+    return '<border>' + names.map((side) => sides.includes(side)
+      ? '<' + side + ' style="thin"><color rgb="FF444444"/></' + side + '>'
+      : '<' + side + '/>').join('') + '<diagonal/></border>';
+  }
+  const allEdges = ['left', 'right', 'top', 'bottom'];
+  const borders = [[], ['top', 'bottom'], allEdges, ['left'], ['right'], ['left', 'bottom'], ['right', 'bottom'], ['bottom']];
+  const fonts = [[11, false], [14, false], [11, true], [10, false], [10, false, 'FFFF0000']].map(([size, bold, color = 'FF202020']) =>
+    '<font>' + (bold ? '<b/>' : '') + '<sz val="' + size + '"/><color rgb="' + color + '"/><name val="微软雅黑"/><family val="2"/></font>'
+  );
+  const cellStyles = [
+    xf(0, 0, 'left'), xf(1, 1, 'center', 0, true), xf(2, 2, 'center'), xf(0, 2, 'center'), xf(0, 2, 'left', 0, true),
+    xf(0, 2, 'right', 4), xf(0, 2, 'right', 49, true), xf(2, 2, 'center'), xf(2, 2, 'right', 4),
+    xf(2, 2, 'right', 49, true), xf(3, 2, 'center', 0, true), xf(3, 3, 'left'), xf(0, 4, 'center', 0, true),
+    xf(3, 5, 'left'), xf(0, 6, 'center', 0, true), xf(3, 0, 'left'), xf(3, 7, 'left'), xf(4, 0, 'left')
+  ];
+  const stylesXml = xmlHead + '<styleSheet xmlns="' + spreadsheet + '">' +
+    '<fonts count="' + fonts.length + '">' + fonts.join('') + '</fonts><fills count="2">' +
+    '<fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+    '<borders count="' + borders.length + '">' + borders.map(border).join('') + '</borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="' + cellStyles.length + '">' + cellStyles.join('') + '</cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+  const files = {
+    '[Content_Types].xml': xmlHead + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+    '_rels/.rels': xmlHead + '<Relationships xmlns="' + packageRels + '"><Relationship Id="rId1" Type="' +
+      officeRels + '/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml': xmlHead + '<workbook xmlns="' + spreadsheet + '" xmlns:r="' + officeRels + '">' +
+      '<bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="季度结算单" sheetId="1" r:id="rId1"/></sheets>' +
+      '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>',
+    'xl/_rels/workbook.xml.rels': xmlHead + '<Relationships xmlns="' + packageRels + '">' +
+      '<Relationship Id="rId1" Type="' + officeRels + '/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="' + officeRels + '/styles" Target="styles.xml"/></Relationships>',
+    'xl/styles.xml': stylesXml,
+    'xl/worksheets/sheet1.xml': sheetXml
+  };
+  return new Blob(zipStoredParts(files), { type: mimeType });
+
+  function zipStoredParts(entries) {
+    const encoder = new TextEncoder();
+    const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
+      let crc = value;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+      return crc >>> 0;
+    });
+    const local = [];
+    const central = [];
+    let offset = 0;
+    let centralSize = 0;
+    for (const [path, xml] of Object.entries(entries)) {
+      const name = encoder.encode(path);
+      const data = encoder.encode(xml);
+      let crc = 0xffffffff;
+      for (const byte of data) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+      crc = (crc ^ 0xffffffff) >>> 0;
+
+      const fileHeader = new DataView(new ArrayBuffer(30));
+      fileHeader.setUint32(0, 0x04034b50, true);
+      fileHeader.setUint16(4, 20, true);
+      fileHeader.setUint16(6, 0x0800, true);
+      fileHeader.setUint16(12, 0x0021, true);
+      fileHeader.setUint32(14, crc, true);
+      fileHeader.setUint32(18, data.length, true);
+      fileHeader.setUint32(22, data.length, true);
+      fileHeader.setUint16(26, name.length, true);
+      local.push(fileHeader.buffer, name, data);
+
+      const directoryHeader = new DataView(new ArrayBuffer(46));
+      directoryHeader.setUint32(0, 0x02014b50, true);
+      directoryHeader.setUint16(4, 20, true);
+      directoryHeader.setUint16(6, 20, true);
+      directoryHeader.setUint16(8, 0x0800, true);
+      directoryHeader.setUint16(14, 0x0021, true);
+      directoryHeader.setUint32(16, crc, true);
+      directoryHeader.setUint32(20, data.length, true);
+      directoryHeader.setUint32(24, data.length, true);
+      directoryHeader.setUint16(28, name.length, true);
+      directoryHeader.setUint32(42, offset, true);
+      central.push(directoryHeader.buffer, name);
+      offset += 30 + name.length + data.length;
+      centralSize += 46 + name.length;
+    }
+    const end = new DataView(new ArrayBuffer(22));
+    const fileCount = Object.keys(entries).length;
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, fileCount, true);
+    end.setUint16(10, fileCount, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    return [...local, ...central, end.buffer];
+  }
+}
+  </script>
   <script>
     const storageKey = 'copyright-partner-settlement-demo-v1';
     let memoryPeriods = {};
@@ -1688,6 +2072,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const next = document.getElementById('merchant-next');
     const navToggle = document.getElementById('merchant-nav-toggle');
     const resetDialog = document.getElementById('demo-reset-dialog');
+    const exportTrigger = document.getElementById('merchant-export-open');
+    const exportDialog = document.getElementById('merchant-export-dialog');
+    const exportYear = document.getElementById('merchant-export-year');
+    const exportQuarter = document.getElementById('merchant-export-quarter');
+    const exportMonths = document.getElementById('merchant-export-months');
+    const exportFeedback = document.getElementById('merchant-export-feedback');
+    const exportDownload = document.getElementById('merchant-export-download');
+    let exporting = false;
     const pageSize = 20;
     const selectedPeriods = new Set();
     let mode = 'all';
@@ -1717,6 +2109,103 @@ document.addEventListener("DOMContentLoaded", () => {
     function periodLabel(period) {
       const [year, month] = period.split('-');
       return month ? `${year}年${Number(month)}月` : `${year}年`;
+    }
+
+    function quarterMonths(year, quarter) {
+      const firstMonth = (quarter - 1) * 3 + 1;
+      return Array.from({ length: 3 }, (_, index) => year + '-' + String(firstMonth + index).padStart(2, '0'));
+    }
+
+    function quarterSettlement(visible, year, quarter) {
+      return quarterMonths(year, quarter).map(period => {
+        const entries = visible.get(period) ?? [];
+        let state = 'ready';
+        if (!entries.length) state = 'missing';
+        else if (entries.some(entry => !/^[A-Z]{3}$/.test(entry.currency ?? ''))) state = 'currency';
+        return { period, entries, state };
+      });
+    }
+
+    function setExportFeedback(message = '', error = false) {
+      exportFeedback.textContent = message;
+      exportFeedback.toggleAttribute('data-error', error);
+      exportFeedback.hidden = !message;
+    }
+
+    function renderQuarterExport(visible = visibleSettlement()) {
+      if (!exportDialog.open) return;
+      const months = quarterSettlement(visible, exportYear.value, Number(exportQuarter.value));
+      const labels = { ready: '已发布', missing: '尚未发布', currency: '币种待确认' };
+      exportMonths.replaceChildren(...months.map(({ period, state }) => {
+        const item = document.createElement('li');
+        item.dataset.state = state;
+        const month = document.createElement('span');
+        month.textContent = periodLabel(period);
+        const status = document.createElement('span');
+        status.textContent = labels[state];
+        item.append(month, status);
+        return item;
+      }));
+      exportDownload.disabled = exporting || months.some(month => month.state !== 'ready');
+    }
+
+    function openQuarterExport() {
+      const visible = visibleSettlement();
+      const today = new Date();
+      const latestPeriod = visible.keys().next().value;
+      const years = [...new Set([...visible.keys()].map(period => period.slice(0, 4)))];
+      if (!years.length) years.push(String(today.getFullYear()));
+      exportYear.replaceChildren(...years.map(year => new Option(year + ' 年', year)));
+      const year = years[0];
+      const latestMonth = latestPeriod ? Number(latestPeriod.slice(5)) : today.getMonth() + 1;
+      const latestReady = [4, 3, 2, 1].find(quarter =>
+        quarterSettlement(visible, year, quarter).every(month => month.state === 'ready'));
+      exportQuarter.value = String(latestReady ?? Math.ceil(latestMonth / 3));
+      setExportFeedback();
+      picker.open = false;
+      exportDialog.showModal();
+      renderQuarterExport(visible);
+    }
+
+    async function downloadQuarter() {
+      if (exporting || !exportDialog.open) return;
+      const year = exportYear.value;
+      const quarter = Number(exportQuarter.value);
+      const months = quarterSettlement(visibleSettlement(), year, quarter);
+      if (months.some(month => month.state !== 'ready')) {
+        setExportFeedback();
+        renderQuarterExport();
+        return;
+      }
+
+      const account = accountSelect.value;
+      const partnerName = accountSelect.selectedOptions[0].dataset.merchantName;
+      const rows = months.flatMap(({ period, entries }) => entries.map(entry => ({ period, ...entry })));
+      exporting = true;
+      exportDownload.disabled = true;
+      exportDownload.setAttribute('aria-busy', 'true');
+      exportDownload.textContent = '生成中…';
+      setExportFeedback();
+      try {
+        const workbook = await makeQuarterSettlementXlsx({ partnerName, year, quarter, rows });
+        if (!exportDialog.open || account !== accountSelect.value) return;
+        const url = URL.createObjectURL(workbook);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = partnerName + '-' + year + 'Q' + quarter + '-季度结算单.xlsx';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setExportFeedback('Excel 文件已生成。');
+      } catch {
+        setExportFeedback('导出失败，请重试。', true);
+      } finally {
+        exporting = false;
+        exportDownload.removeAttribute('aria-busy');
+        exportDownload.textContent = '导出 Excel';
+        renderQuarterExport();
+      }
     }
 
     function showMode(nextMode) {
@@ -1938,6 +2427,7 @@ document.addEventListener("DOMContentLoaded", () => {
       pageNumber.textContent = String(page);
       previous.disabled = page === 1;
       next.disabled = page === lastPage;
+      renderQuarterExport(visible);
     }
 
     function loadMerchantHistory() {
@@ -1954,6 +2444,8 @@ document.addEventListener("DOMContentLoaded", () => {
     { period: "2025-11", reviewMonth: "2025-12", books: [["1001", "99.80", "USD"], ["2001", "108.40", "USD"]] },
     { period: "2025-12", reviewMonth: "2026-01", books: [["1001", "121.50", "USD"], ["1002", "140.90", "CNY"], ["3001", "254.30", "USD"]] },
     { period: "2026-01", reviewMonth: "2026-02", books: [["1002", "149.60", "CNY"], ["2001", "172.80", "USD"]] },
+    { period: "2026-02", reviewMonth: "2026-03", books: [["1001", "120.00", "USD"], ["1002", "800.00", "CNY"], ["2001", "180.20", "USD"]] },
+    { period: "2026-03", reviewMonth: "2026-04", books: [["1001", "86.25", "USD"], ["1002", "240.50", "CNY"], ["3001", "230.10", "USD"]] },
     { period: "2026-10", reviewMonth: "2026-11", books: [["1001", "120.00", "USD"], ["1002", "800.00", "CNY"], ["2001", "174.30", "EUR"]] },
     { period: "2026-11", reviewMonth: "2026-12", books: [["1001", "206.90", "USD"], ["1002", "125.60", "CNY"], ["3001", "282.10", "USD"]] }
   ];
@@ -1990,7 +2482,10 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById('show-internal').setAttribute('aria-current', merchantView ? 'false' : 'page');
       document.getElementById('show-merchant').setAttribute('aria-current', merchantView ? 'page' : 'false');
       if (merchantView) renderMerchant();
-      else picker.open = false;
+      else {
+        picker.open = false;
+        if (exportDialog.open) exportDialog.close();
+      }
     }
 
     for (const link of document.querySelectorAll('.demo-switch a')) {
@@ -2001,6 +2496,19 @@ document.addEventListener("DOMContentLoaded", () => {
         history.pushState(null, '', link.hash);
         renderView();
         window.scrollTo(0, 0);
+      });
+    }
+
+    exportTrigger.addEventListener('click', openQuarterExport);
+    exportDownload.addEventListener('click', downloadQuarter);
+    document.getElementById('merchant-export-cancel').addEventListener('click', () => exportDialog.close());
+    exportDialog.addEventListener('close', () => {
+      if (!merchant.hidden) exportTrigger.focus();
+    });
+    for (const select of [exportYear, exportQuarter]) {
+      select.addEventListener('change', () => {
+        setExportFeedback();
+        renderQuarterExport();
       });
     }
 
