@@ -263,6 +263,12 @@
     .merchant-export-months li > span:last-child { font-size: 12px; color: #60656d; }
     .merchant-export-months [data-state="ready"] > span:last-child { color: #26745b; }
     .merchant-export-months [data-state="currency"] > span:last-child { color: var(--ui-danger); }
+    .merchant-export-template {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px;
+      padding: 10px 12px; margin-top: 14px; border: 1px solid var(--merchant-line); border-radius: 6px;
+    }
+    .merchant-export-template-label { display: block; color: #535964; font-size: 12px; font-weight: 600; }
+    .merchant-export-template [data-error] { color: var(--ui-danger); }
     .merchant-export-dialog .merchant-export-feedback { margin-top: 10px; }
     .merchant-export-dialog .merchant-export-feedback[data-error] { color: var(--ui-danger); }
     .merchant-export-dialog > footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--merchant-line); }
@@ -1698,6 +1704,14 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
         </div>
         <ul class="merchant-export-months" id="merchant-export-months" aria-label="月份发布状态" aria-live="polite"></ul>
+        <div class="merchant-export-template">
+          <div>
+            <span class="merchant-export-template-label">演示模板</span>
+            <p id="merchant-export-template-status" role="status">原版 Excel 仅在当前页面读取。</p>
+          </div>
+          <button type="button" class="merchant-export-button" id="merchant-export-choose-template" aria-describedby="merchant-export-template-status">选择原 Excel</button>
+          <input type="file" id="merchant-export-template-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        </div>
         <p class="merchant-export-feedback" id="merchant-export-feedback" role="status" hidden></p>
       </div>
       <footer>
@@ -1707,7 +1721,255 @@ document.addEventListener("DOMContentLoaded", () => {
     </dialog>
   </section>
   <script>
-function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
+async function readQuarterSettlementTemplate(file) {
+  const sheetNamespace = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const themeNamespace = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+  const xmlNamespace = 'http://www.w3.org/XML/1998/namespace';
+  const failure = '无法读取结算单模板，请选择原始的 Excel 结算单工作簿。';
+  const unsupported = '此浏览器无法解压结算单模板，请使用新版 Chrome 或 Edge。';
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const parser = new DOMParser();
+  const serializer = new XMLSerializer();
+
+  function requireTemplate(condition) {
+    if (!condition) throw new Error(failure);
+  }
+
+  function children(node, name) {
+    return node ? [...node.children].filter((child) =>
+      child.localName === name && child.namespaceURI === sheetNamespace) : [];
+  }
+
+  function oneChild(node, name) {
+    return children(node, name)[0];
+  }
+
+  function parseXml(markup, root, namespace = sheetNamespace) {
+    requireTemplate(!/<!DOCTYPE/i.test(markup));
+    const xml = parser.parseFromString(markup, 'application/xml');
+    requireTemplate(xml.documentElement.localName === root && xml.documentElement.namespaceURI === namespace);
+    return xml;
+  }
+
+  async function readBytes(from, to) {
+    requireTemplate(Number.isSafeInteger(from) && Number.isSafeInteger(to) && 0 <= from && from <= to && to <= file.size);
+    return new DataView(await file.slice(from, to).arrayBuffer());
+  }
+
+  async function locateParts() {
+    const tailStart = Math.max(file.size - 65557, 0);
+    const tail = await readBytes(tailStart, file.size);
+    let eocd;
+    for (let offset = tail.byteLength - 22; offset >= 0; offset--) {
+      if (tail.getUint32(offset, true) === 0x06054b50 &&
+          offset + 22 + tail.getUint16(offset + 20, true) === tail.byteLength) {
+        eocd = offset;
+        break;
+      }
+    }
+    requireTemplate(eocd !== undefined);
+    const partCount = tail.getUint16(eocd + 10, true);
+    const directoryLength = tail.getUint32(eocd + 12, true);
+    const directoryStart = tail.getUint32(eocd + 16, true);
+    requireTemplate(tail.getUint16(eocd + 4, true) === 0 && tail.getUint16(eocd + 6, true) === 0 &&
+      partCount === tail.getUint16(eocd + 8, true) && partCount !== 65535 &&
+      directoryLength < 16 * 1024 * 1024 && directoryStart + directoryLength <= tailStart + eocd);
+    const directory = await readBytes(directoryStart, directoryStart + directoryLength);
+    const partNames = new Set([
+      'xl/worksheets/sheet1.xml', 'xl/sharedStrings.xml', 'xl/styles.xml', 'xl/theme/theme1.xml'
+    ]);
+    const parts = new Map();
+    let offset = 0;
+
+    for (let index = 0; index < partCount; index++) {
+      requireTemplate(offset + 46 <= directory.byteLength && directory.getUint32(offset, true) === 0x02014b50);
+      const nameLength = directory.getUint16(offset + 28, true);
+      const extraLength = directory.getUint16(offset + 30, true);
+      const commentLength = directory.getUint16(offset + 32, true);
+      const nextOffset = offset + 46 + nameLength + extraLength + commentLength;
+      requireTemplate(nextOffset <= directory.byteLength);
+      const name = new TextDecoder().decode(new Uint8Array(directory.buffer, offset + 46, nameLength));
+      if (partNames.has(name)) {
+        requireTemplate(!parts.has(name));
+        parts.set(name, {
+          flags: directory.getUint16(offset + 8, true),
+          method: directory.getUint16(offset + 10, true),
+          compressedSize: directory.getUint32(offset + 20, true),
+          size: directory.getUint32(offset + 24, true),
+          localOffset: directory.getUint32(offset + 42, true)
+        });
+      }
+      offset = nextOffset;
+    }
+    requireTemplate(parts.has('xl/worksheets/sheet1.xml') &&
+      parts.has('xl/styles.xml') && parts.has('xl/theme/theme1.xml'));
+    return { parts, directoryStart };
+  }
+
+  async function readPart(name, archive) {
+    const part = archive.parts.get(name);
+    if (!part) return null;
+    requireTemplate((part.flags & 1) === 0 && (part.method === 0 || part.method === 8) &&
+      part.size <= 32 * 1024 * 1024 && part.localOffset + 30 <= archive.directoryStart);
+    const local = await readBytes(part.localOffset, part.localOffset + 30);
+    requireTemplate(local.getUint32(0, true) === 0x04034b50 && local.getUint16(6, true) === part.flags &&
+      local.getUint16(8, true) === part.method);
+    const nameLength = local.getUint16(26, true);
+    const start = part.localOffset + 30 + nameLength + local.getUint16(28, true);
+    const localName = await readBytes(part.localOffset + 30, part.localOffset + 30 + nameLength);
+    requireTemplate(decoder.decode(localName) === name && start + part.compressedSize <= archive.directoryStart);
+    if (part.method === 0) {
+      requireTemplate(part.size === part.compressedSize);
+      return decoder.decode(await readBytes(start, start + part.size));
+    }
+
+    let decompressor;
+    try {
+      decompressor = new DecompressionStream('deflate-raw');
+    } catch {
+      throw new Error(unsupported);
+    }
+    const stream = file.slice(start, start + part.compressedSize).stream();
+    const reader = stream.pipeThrough(decompressor).getReader();
+    const bytes = new Uint8Array(part.size);
+    let received = 0;
+    try {
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        requireTemplate(received + chunk.value.length <= bytes.length);
+        bytes.set(chunk.value, received);
+        received += chunk.value.length;
+      }
+      requireTemplate(received === bytes.length);
+      return decoder.decode(bytes);
+    } finally {
+      await reader.cancel().catch(() => {});
+      reader.releaseLock();
+    }
+  }
+
+  try {
+    requireTemplate(file instanceof Blob && file.size >= 22);
+    const archive = await locateParts();
+    const [sheetMarkup, stringMarkup, styleMarkup, theme] = await Promise.all([
+      readPart('xl/worksheets/sheet1.xml', archive),
+      readPart('xl/sharedStrings.xml', archive),
+      readPart('xl/styles.xml', archive),
+      readPart('xl/theme/theme1.xml', archive)
+    ]);
+    const sheet = parseXml(sheetMarkup, 'worksheet');
+    const styles = parseXml(styleMarkup, 'styleSheet');
+    parseXml(theme, 'theme', themeNamespace);
+
+    const shared = stringMarkup ? parseXml(stringMarkup, 'sst').documentElement : null;
+    const stringItems = children(shared, 'si');
+    const root = sheet.documentElement;
+    const sheetData = oneChild(root, 'sheetData');
+    const coordinates = new Map();
+    const allRows = new Map();
+    for (const row of children(sheetData, 'row')) {
+      const number = Number(row.getAttribute('r'));
+      requireTemplate(Number.isInteger(number) && number > 0 && !allRows.has(number));
+      allRows.set(number, row);
+      for (const cell of children(row, 'c')) {
+        const reference = cell.getAttribute('r');
+        requireTemplate(reference && !coordinates.has(reference));
+        coordinates.set(reference, cell);
+      }
+    }
+
+    function cellStringItem(cell) {
+      const types = cell?.getAttribute('t');
+      if (types === 's') {
+        const index = oneChild(cell, 'v')?.textContent;
+        requireTemplate(index !== undefined && /^\d+$/.test(index) && Number(index) < stringItems.length);
+        return stringItems[Number(index)];
+      }
+      if (types === 'inlineStr') {
+        const item = oneChild(cell, 'is');
+        requireTemplate(item);
+        return item;
+      }
+      return null;
+    }
+
+    function textOfCell(cell) {
+      const item = cellStringItem(cell);
+      return item ? [...item.children].map((part) => {
+        if (part.namespaceURI !== sheetNamespace) return '';
+        if (part.localName === 't') return part.textContent;
+        return part.localName === 'r' ? (oneChild(part, 't')?.textContent ?? '') : '';
+      }).join('') : '';
+    }
+
+    const requiredText = ['A8', 'D10', 'D11', 'A13', 'A14', 'A15', 'A16', 'A17', 'A18'];
+    const mergeRefs = children(oneChild(root, 'mergeCells'), 'mergeCell').map((range) => range.getAttribute('ref'));
+    requireTemplate(mergeRefs.includes('A8:D8') && textOfCell(coordinates.get('A13')).includes('备注') &&
+      textOfCell(coordinates.get('A21')).trim() === '结算详情' &&
+      requiredText.every((reference) => textOfCell(coordinates.get(reference)).trim().length > 0));
+    const format = oneChild(root, 'sheetFormatPr');
+    requireTemplate(format && Number(format.getAttribute('defaultRowHeight')) > 0);
+    const cols = children(oneChild(root, 'cols'), 'col');
+    const columnWidths = [1, 2, 3, 4, 5].map((number) => {
+      const column = cols.findLast((col) => Number(col.getAttribute('min')) <= number && Number(col.getAttribute('max')) >= number);
+      const width = column?.getAttribute('width') || format.getAttribute('defaultColWidth');
+      requireTemplate(width && /^\d+(?:\.\d+)?$/.test(width) && Number(width) > 0);
+      return width;
+    });
+
+    const block = [];
+    for (let number = 8; number <= 20; number++) {
+      const original = allRows.get(number);
+      if (!original) continue;
+      const row = original.cloneNode(false);
+      const keptCells = children(original, 'c').filter((cell) => /^[A-D]\d+$/.test(cell.getAttribute('r')));
+      for (const sourceCell of keptCells) {
+        const reference = sourceCell.getAttribute('r');
+        requireTemplate(Number(reference.slice(1)) === number && !oneChild(sourceCell, 'f'));
+        const cell = sourceCell.cloneNode(false);
+        const item = cellStringItem(sourceCell);
+        if (item) {
+          requireTemplate(requiredText.includes(reference));
+          cell.setAttribute('t', 'inlineStr');
+          const inline = sheet.createElementNS(sheetNamespace, 'is');
+          for (const part of item.children) inline.append(part.cloneNode(true));
+          for (const span of inline.getElementsByTagNameNS(sheetNamespace, 't')) {
+            span.setAttributeNS(xmlNamespace, 'xml:space', 'preserve');
+          }
+          cell.append(inline);
+        } else {
+          requireTemplate(!oneChild(sourceCell, 'v') && !sourceCell.hasAttribute('t'));
+        }
+        row.append(cell);
+      }
+      if (row.children.length) block.push(row);
+    }
+
+    return {
+      styles,
+      theme,
+      sheetFormat: serializer.serializeToString(format),
+      columnWidths,
+      blockRows(startRow) {
+        requireTemplate(Number.isInteger(startRow) && 1 <= startRow && startRow + 12 <= 1048576);
+        return block.map((original) => {
+          const row = original.cloneNode(true);
+          const nextNumber = startRow + Number(row.getAttribute('r')) - 8;
+          row.setAttribute('r', String(nextNumber));
+          for (const cell of children(row, 'c')) {
+            cell.setAttribute('r', cell.getAttribute('r')[0] + nextNumber);
+          }
+          return serializer.serializeToString(row);
+        });
+      }
+    };
+  } catch (error) {
+    throw new Error(error?.message === unsupported ? unsupported : failure);
+  }
+}
+
+function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template }) {
   const xmlHead = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const spreadsheet = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
   const officeRels = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -1782,24 +2044,29 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
   const summaryFirstRow = 4;
   const summaryLastRow = summaryFirstRow - 1 + Math.max(rowsForSummary.length, 1);
   const confirmationRow = summaryLastRow + quarterly.length + 1;
-  const notesRow = confirmationRow + 5;
-  const detailLabelRow = notesRow + 8;
+  const detailLabelRow = confirmationRow + 13;
   const firstDetailRow = detailLabelRow + 2;
   const lastRow = firstDetailRow + details.length - 1;
   if (lastRow > 1048576) throw new Error('结算明细超出 Excel 单工作表行数限制。');
 
   const style = {
     title: 1, header: 2, center: 3, text: 4, amount: 5, amountText: 6,
-    total: 7, totalAmount: 8, totalText: 9, confirmation: 10,
-    confirmLeft: 11, confirmRight: 12, confirmBottomLeft: 13, confirmBottomRight: 14, note: 15, confirmBottom: 16, notePostal: 17
+    total: 7, totalAmount: 8, totalText: 9
   };
+  const templateStyles = template.styles.cloneNode(true);
+  const templateFonts = templateStyles.querySelector('fonts');
+  const templateBorders = templateStyles.querySelector('borders');
+  const templateCellStyles = templateStyles.querySelector('cellXfs');
+  const fontOffset = templateFonts.childElementCount;
+  const borderOffset = templateBorders.childElementCount;
+  const cellStyleOffset = templateCellStyles.childElementCount;
   const sheetRows = [];
   const merges = [];
   const text = (value, s = style.text) => ({ value, s });
   const blank = (s) => text(null, s);
   function cellMarkup(column, row, { value, s, format, formula }) {
     const ref = String.fromCharCode(65 + column) + row;
-    const styles = s ? ' s="' + s + '"' : '';
+    const styles = ' s="' + (cellStyleOffset + s) + '"';
     if (value === null) return '<c r="' + ref + '"' + styles + '/>';
     if (format === 'number') {
       const formulaMarkup = formula ? '<f>' + escapeXml(formula) + '</f>' : '';
@@ -1848,35 +2115,8 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
     merges.push('A' + row + ':B' + row);
   });
 
-  addRow(confirmationRow, 32, [
-    text('请核对本期结算明细及金额，确认后在下方盖章。', style.confirmation),
-    blank(style.confirmation), blank(style.confirmation), blank(style.confirmation)
-  ]);
+  sheetRows.push(...template.blockRows(confirmationRow));
   merges.push('A' + confirmationRow + ':D' + confirmationRow);
-  const confirmationLabels = ['', displayPartner + '（盖章）', '确认日期 ____年__月__日'];
-  confirmationLabels.forEach((label, index) => {
-    const row = confirmationRow + index + 1;
-    const bottom = index === confirmationLabels.length - 1;
-    const height = index === 1 ? Math.max(26, 10 + 12 * Math.ceil(displayPartner.length / 12)) : 26;
-    addRow(row, height, [
-      blank(bottom ? style.confirmBottomLeft : style.confirmLeft),
-      blank(bottom ? style.confirmBottom : 0),
-      blank(bottom ? style.confirmBottom : 0),
-      text(label, bottom ? style.confirmBottomRight : style.confirmRight)
-    ]);
-  });
-
-  const notes = [
-    '备注', '盖章后的提交方式以业务配置为准。', '结算确认函邮寄资料',
-    '收件人  ____________________', '电话  ____________________', '地址  ____________________'
-  ];
-  if (details.some((row) => !row.currency)) notes.push('币种待确认的明细金额见下方明细。');
-  notes.forEach((note, index) => {
-    const row = notesRow + index;
-    const isPostal = index >= 2 && index <= 5;
-    addRow(row, 18, [text(note, isPostal ? style.notePostal : style.note)]);
-    if (index > 0) merges.push('A' + row + ':E' + row);
-  });
   addRow(detailLabelRow, 24, [text('结算详情', style.header), blank(style.header), blank(style.header), blank(style.header), blank(style.header)]);
   merges.push('A' + detailLabelRow + ':E' + detailLabelRow);
   addRow(detailLabelRow + 1, 24, ['时间', '合作方名称', '书籍名称', '结算金额', '币种'].map((label) => text(label, style.header)));
@@ -1890,16 +2130,17 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
 
   const sheetXml = xmlHead + '<worksheet xmlns="' + spreadsheet + '">' +
     '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:E' + lastRow + '"/><sheetViews><sheetView workbookViewId="0" showGridLines="0">' +
-    '<selection activeCell="A1" sqref="A1"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/>' +
-    '<cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="43" customWidth="1"/>' +
-    '<col min="3" max="3" width="61" customWidth="1"/><col min="4" max="4" width="31" customWidth="1"/>' +
-    '<col min="5" max="5" width="13" customWidth="1"/></cols><sheetData>' + sheetRows.join('') + '</sheetData>' +
+    '<selection activeCell="A1" sqref="A1"/></sheetView></sheetViews>' + template.sheetFormat +
+    '<cols>' + [...template.columnWidths.slice(0, 4), '13'].map((width, index) => {
+      const column = index + 1;
+      return '<col min="' + column + '" max="' + column + '" width="' + width + '" customWidth="1"/>';
+    }).join('') + '</cols><sheetData>' + sheetRows.join('') + '</sheetData>' +
     '<mergeCells count="' + merges.length + '">' + merges.map((ref) => '<mergeCell ref="' + ref + '"/>').join('') +
     '</mergeCells><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>' +
     '<pageSetup paperSize="1" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
 
   function xf(font, border, horizontal, format = 0, wrap = false) {
-    return '<xf numFmtId="' + format + '" fontId="' + font + '" fillId="0" borderId="' + border +
+    return '<xf numFmtId="' + format + '" fontId="' + (fontOffset + font) + '" fillId="0" borderId="' + (borderOffset + border) +
       '" xfId="0" applyFont="1" applyBorder="1" applyNumberFormat="1" applyAlignment="1">' +
       '<alignment horizontal="' + horizontal + '" vertical="center"' + (wrap ? ' wrapText="1"' : '') + '/></xf>';
   }
@@ -1910,23 +2151,21 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
       : '<' + side + '/>').join('') + '<diagonal/></border>';
   }
   const allEdges = ['left', 'right', 'top', 'bottom'];
-  const borders = [[], ['top', 'bottom'], allEdges, ['left'], ['right'], ['left', 'bottom'], ['right', 'bottom'], ['bottom']];
-  const fonts = [[11, false], [14, false], [11, true], [10, false], [10, false, 'FFFF0000']].map(([size, bold, color = 'FF202020']) =>
-    '<font>' + (bold ? '<b/>' : '') + '<sz val="' + size + '"/><color rgb="' + color + '"/><name val="微软雅黑"/><family val="2"/></font>'
+  const borders = [[], ['top', 'bottom'], allEdges].map(border);
+  const fonts = [[11, false], [14, false], [11, true]].map(([size, bold]) =>
+    '<font>' + (bold ? '<b/>' : '') + '<sz val="' + size + '"/><color rgb="FF202020"/><name val="微软雅黑"/><family val="2"/></font>'
   );
   const cellStyles = [
     xf(0, 0, 'left'), xf(1, 1, 'center', 0, true), xf(2, 2, 'center'), xf(0, 2, 'center'), xf(0, 2, 'left', 0, true),
-    xf(0, 2, 'right', 4), xf(0, 2, 'right', 49, true), xf(2, 2, 'center'), xf(2, 2, 'right', 4),
-    xf(2, 2, 'right', 49, true), xf(3, 2, 'center', 0, true), xf(3, 3, 'left'), xf(0, 4, 'center', 0, true),
-    xf(3, 5, 'left'), xf(0, 6, 'center', 0, true), xf(3, 0, 'left'), xf(3, 7, 'left'), xf(4, 0, 'left')
+    xf(0, 2, 'right', 4), xf(0, 2, 'right', 49, true), xf(2, 2, 'center'), xf(2, 2, 'right', 4), xf(2, 2, 'right', 49, true)
   ];
-  const stylesXml = xmlHead + '<styleSheet xmlns="' + spreadsheet + '">' +
-    '<fonts count="' + fonts.length + '">' + fonts.join('') + '</fonts><fills count="2">' +
-    '<fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
-    '<borders count="' + borders.length + '">' + borders.map(border).join('') + '</borders>' +
-    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-    '<cellXfs count="' + cellStyles.length + '">' + cellStyles.join('') + '</cellXfs>' +
-    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  // Keep the original style IDs for the template rows and append the styles for generated cells.
+  for (const [group, entries] of [[templateFonts, fonts], [templateBorders, borders], [templateCellStyles, cellStyles]]) {
+    const extra = new DOMParser().parseFromString('<styles xmlns="' + spreadsheet + '">' + entries.join('') + '</styles>', 'application/xml');
+    group.append(...extra.documentElement.children);
+    group.setAttribute('count', String(group.childElementCount));
+  }
+  const stylesXml = new XMLSerializer().serializeToString(templateStyles);
 
   const files = {
     '[Content_Types].xml': xmlHead + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
@@ -1934,6 +2173,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
       '<Default Extension="xml" ContentType="application/xml"/>' +
       '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
       '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>' +
       '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
     '_rels/.rels': xmlHead + '<Relationships xmlns="' + packageRels + '"><Relationship Id="rId1" Type="' +
       officeRels + '/officeDocument" Target="xl/workbook.xml"/></Relationships>',
@@ -1942,8 +2182,10 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
       '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>',
     'xl/_rels/workbook.xml.rels': xmlHead + '<Relationships xmlns="' + packageRels + '">' +
       '<Relationship Id="rId1" Type="' + officeRels + '/worksheet" Target="worksheets/sheet1.xml"/>' +
-      '<Relationship Id="rId2" Type="' + officeRels + '/styles" Target="styles.xml"/></Relationships>',
+      '<Relationship Id="rId2" Type="' + officeRels + '/styles" Target="styles.xml"/>' +
+      '<Relationship Id="rId3" Type="' + officeRels + '/theme" Target="theme/theme1.xml"/></Relationships>',
     'xl/styles.xml': stylesXml,
+    'xl/theme/theme1.xml': template.theme,
     'xl/worksheets/sheet1.xml': sheetXml
   };
   return new Blob(zipStoredParts(files), { type: mimeType });
@@ -2079,6 +2321,11 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
     const exportMonths = document.getElementById('merchant-export-months');
     const exportFeedback = document.getElementById('merchant-export-feedback');
     const exportDownload = document.getElementById('merchant-export-download');
+    const templateChoose = document.getElementById('merchant-export-choose-template');
+    const templateFile = document.getElementById('merchant-export-template-file');
+    const templateStatus = document.getElementById('merchant-export-template-status');
+    let quarterTemplate = null;
+    let readingTemplate = false;
     let exporting = false;
     const pageSize = 20;
     const selectedPeriods = new Set();
@@ -2146,7 +2393,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
         item.append(month, status);
         return item;
       }));
-      exportDownload.disabled = exporting || months.some(month => month.state !== 'ready');
+      exportDownload.disabled = exporting || readingTemplate || !quarterTemplate || months.some(month => month.state !== 'ready');
     }
 
     function openQuarterExport() {
@@ -2167,8 +2414,32 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
       renderQuarterExport(visible);
     }
 
+    async function loadQuarterTemplate(file) {
+      if (readingTemplate || !file) return;
+      readingTemplate = true;
+      templateChoose.disabled = true;
+      templateStatus.removeAttribute('data-error');
+      templateStatus.textContent = '正在读取模板…';
+      setExportFeedback();
+      renderQuarterExport();
+      try {
+        quarterTemplate = await readQuarterSettlementTemplate(file);
+        templateStatus.textContent = '原版模板已载入。';
+        templateChoose.textContent = '更换模板';
+      } catch {
+        templateStatus.toggleAttribute('data-error', true);
+        templateStatus.textContent = quarterTemplate
+          ? '新模板读取失败，仍使用已载入的模板。'
+          : '读取失败，请选择原版结算单 .xlsx。';
+      } finally {
+        readingTemplate = false;
+        templateChoose.disabled = false;
+        renderQuarterExport();
+      }
+    }
+
     async function downloadQuarter() {
-      if (exporting || !exportDialog.open) return;
+      if (exporting || readingTemplate || !quarterTemplate || !exportDialog.open) return;
       const year = exportYear.value;
       const quarter = Number(exportQuarter.value);
       const months = quarterSettlement(visibleSettlement(), year, quarter);
@@ -2187,7 +2458,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
       exportDownload.textContent = '生成中…';
       setExportFeedback();
       try {
-        const workbook = await makeQuarterSettlementXlsx({ partnerName, year, quarter, rows });
+        const workbook = makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template: quarterTemplate });
         if (!exportDialog.open || account !== accountSelect.value) return;
         const url = URL.createObjectURL(workbook);
         const link = document.createElement('a');
@@ -2504,6 +2775,11 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows }) {
 
     exportTrigger.addEventListener('click', openQuarterExport);
     exportDownload.addEventListener('click', downloadQuarter);
+    templateChoose.addEventListener('click', () => {
+      templateFile.value = '';
+      templateFile.click();
+    });
+    templateFile.addEventListener('change', () => loadQuarterTemplate(templateFile.files[0]));
     document.getElementById('merchant-export-cancel').addEventListener('click', () => exportDialog.close());
     exportDialog.addEventListener('close', () => {
       if (!merchant.hidden) exportTrigger.focus();
