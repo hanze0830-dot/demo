@@ -5,219 +5,327 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>2026 年 HRBP 团队年终总结</title>
+<title>2026 年 HRBP 团队年终总结 · 负责人汇报版</title>
 <style>
-:root{--ink:#152e35;--body:#2b4248;--green:#066c60;--light:#e9f4f0;--line:#d6e0df;--mute:#536b70;--rust:#954322;--paper:#fff;--font:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--digits:"Avenir Next","Helvetica Neue",Arial,sans-serif}
+:root{--ink:#112e35;--text:#294248;--soft:#546b70;--jade:#006a60;--teal:#075b54;--pale:#edf6f2;--rule:#d4e1de;--copper:#994023;--body:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--num:"Avenir Next","Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;color:var(--body);background:#edf1ef;font:16px/1.76 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-h1,h2,h3,p,dl,dd,figure,ul{margin:0}
-strong,b{color:var(--ink);font-weight:650}
-.wrap{width:min(944px,calc(100% - 56px));margin:0 auto}
-.tools{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 16px;font-size:13px;color:var(--mute)}
-.tools span{display:flex;align-items:center;gap:9px}
-.tools span::before{content:"";display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%}
-button{display:flex;gap:8px;align-items:center;justify-content:center;background:transparent;color:var(--ink);border:1px solid #b6c8c6;padding:7px 14px;border-radius:6px;cursor:pointer;font:500 13px/1.6 var(--font)}
+body{margin:0;background:#eaf0ed;font:16px/1.79 var(--body);font-variant-numeric:tabular-nums;color:var(--text);-webkit-font-smoothing:antialiased}
+main{width:min(944px,100% - 48px);margin:0 auto 58px}
+h1,h2,h3,p,figure,dl,dd,ul,ol{margin:0}
+h1,h2,h3,b,strong,dt{color:var(--ink);font-weight:650}
+h1,h2,h3,p,li,td,dd{text-wrap:pretty}
+.top,.mast,.page-end,summary,button{display:flex;align-items:center;justify-content:space-between}
+.top{margin:19px 0 14px;font-size:13px;color:var(--soft)}
+.top span:before{content:"";display:inline-block;width:7px;height:7px;vertical-align:1px;background:var(--jade);border-radius:50%;margin-right:8px}
+button{gap:7px;border-radius:6px;border:1px solid #a8bfba;color:var(--ink);font:500 13px/1.55 var(--body);background:transparent;padding:7px 14px;cursor:pointer}
 button:hover{background:white}
-button:focus-visible,summary:focus-visible{outline:3px solid #5eaa97;outline-offset:3px}
-article{padding:42px 62px 30px;background:var(--paper);border-top:5px solid var(--green);box-shadow:0 3px 20px rgba(20,49,42,.06)}
-.issuer{display:flex;align-items:center;justify-content:space-between;font-weight:600;color:var(--green);font-size:13px;letter-spacing:.06em}
-.issuer span:last-child{font-weight:400;color:var(--mute);letter-spacing:.04em}
-h1{margin:12px 0 15px;font-size:36px;line-height:1.3;font-weight:700;color:var(--ink);letter-spacing:.01em}
-.intro{font-size:17px;line-height:1.8}
-.intro strong{color:var(--green)}
-.chapter{margin-top:24px;border-top:1px solid var(--line);padding-top:22px}
-h2{color:var(--ink);font-size:21px;line-height:1.47;letter-spacing:.005em;font-weight:650}
-h2 span{font:600 17px/1.3 var(--digits);letter-spacing:.06em;color:var(--green);display:inline-block;margin-right:13px;vertical-align:.09em}
-.chapter p{margin-top:9px}
-h2,p{text-wrap:pretty}
-.nowrap{white-space:nowrap}
-.chart{margin:14px 0 2px;padding:13px 20px 15px;border:1px solid #dae9e5;border-radius:6px;background:#f6faf8}
-.split{display:grid;grid-template-columns:2fr 9fr 37fr;gap:3px;height:10px;overflow:hidden;border-radius:2px}
-.split i:first-child,.key span:first-child:before{background:#a2c9c1}
-.split i:nth-child(2),.key span:nth-child(2):before{background:#589d91}
-.split i:last-child,.key span:last-child:before{background:#086e60}
-.key{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:14px;color:var(--mute);line-height:1.65}
-.key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:1px}
-.key b{margin-left:8px;font-size:16px}
-.key span:last-child,.key span:last-child b{color:var(--green);font-weight:650}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:6px;background:#f1f5f4;margin:12px 0;padding:15px 0 16px}
-.metrics div{border-left:1px solid #ceddda;text-align:center}
-.metrics div:first-child{border:0}
-.metrics dt{font-size:13.5px;line-height:1.5;color:var(--mute)}
-.metrics dd{font:600 23px/1.25 var(--digits);letter-spacing:-.016em;margin-top:5px;color:var(--ink);white-space:nowrap}
-.metrics small{font-size:13px;font-family:var(--font);margin-left:4px;letter-spacing:0;font-weight:500}
-.metrics .down{color:var(--rust)}
-.metrics .arr{font-family:var(--font);font-size:.79em;padding:0 .26em;vertical-align:.08em}
-.case{border-left:3px solid #75aa9e;padding-left:16px}
-.plan{background:#eaf4f0;padding:22px 26px;margin-top:26px;border-radius:6px}
-.plan h2{color:#11584e;font-size:20px}
-.plan p{margin-top:10px}
-.plan p:last-child{padding-top:10px;border-top:1px solid #c8dfd7}
-footer{font-size:12.5px;color:var(--mute);line-height:1.65;margin-top:20px}
-aside{margin:22px 0 60px;border:1px solid #d7e0de;border-radius:7px;overflow:hidden;background:#fff;font-size:15px}
-summary{padding:20px 28px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:16px;line-height:1.5;font-weight:600;color:var(--ink)}
+button:focus-visible,summary:focus-visible{outline:3px solid #409988;outline-offset:2px}
+.sheet{background:#fff;padding:34px 60px 25px;border-top:5px solid var(--jade);box-shadow:0 2px 15px #0d383508}
+.sheet+.sheet{margin-top:22px}
+.mast{font-size:13px;letter-spacing:.05em;color:var(--soft);line-height:1.5}
+.mast b{color:var(--jade);letter-spacing:.1em}
+h1{font-size:35px;letter-spacing:.016em;line-height:1.32;margin:10px 0 23px}
+h2{font-size:21px;line-height:1.45;margin-bottom:8px;display:flex;align-items:baseline;gap:12px}
+h2 i{font:600 15px/1.35 var(--num);color:var(--jade);letter-spacing:.05em}
+section+section{border-top:1px solid var(--rule);margin-top:23px;padding-top:21px}
+.lead p{font-size:17px}
+.lead strong,.focus strong,.people strong{color:var(--jade)}
+h3{font-size:18px;line-height:1.5;margin-bottom:5px}
+h3 em{color:var(--jade);font-style:normal;margin-right:12px}
+.topic{margin-top:16px}
+.topic+.topic{margin-top:22px}
+p+p{margin-top:7px}
+.keep{white-space:nowrap}
+.evidence{padding:13px 18px;background:#f3f7f6;border-left:3px solid #6aafa0;margin-top:10px}
+.people{display:grid;grid-template-columns:1fr 1fr 1fr;gap:21px;margin-bottom:8px}
+.people dt{font-size:13px;line-height:1.55;font-weight:450;color:var(--soft)}
+.people dd{font:600 24px/1.3 var(--num);margin-top:1px;display:flex;align-items:baseline;gap:5px;color:var(--ink)}
+.people dd span{font:500 13px/1.4 var(--body)}
+.people dd small{font-size:15px;font-weight:500;color:var(--jade);margin-left:4px}
+.track{height:5px;margin-top:6px;background:#dae7e3;border-radius:2px;overflow:hidden}
+.track i{display:block;background:#158171;height:100%}
+.people>div:first-child .track i{background:#83aaa1}
+.evidence p{font-size:15px}
+.focus{background:var(--pale);border-top:2px solid #307f73;padding:17px 22px 18px;border-radius:0 0 5px 5px}
+.focus h3{color:var(--teal);font-size:19px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px;line-height:1.6}
+th{font-weight:550;text-align:left}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-weight:550;color:var(--soft);font-size:13.5px;background:#f2f6f4}
+tr:last-child>*{border-bottom:0}
+.biz{margin:10px 0 11px;background:#ffffffed;font-family:var(--num);font-size:15.5px}
+.biz th{font-family:var(--body)}
+.biz thead th{color:var(--teal);background:#dbece6}
+.biz tr>*:first-child{width:35%;padding-left:14px}
+.biz tr>*:not(:first-child){text-align:right;white-space:nowrap}
+.biz tr>*:last-child{padding-right:15px;font-weight:600}
+.biz tr:last-child{color:var(--copper)}
+.biz small{color:var(--soft);font-weight:400;font-size:.87em;margin-left:5px}
+.next{border-top:1px solid #c3dad2;margin-top:11px;padding-top:10px}
+.page-end{border-top:1px solid var(--rule);margin-top:23px;padding-top:13px;color:var(--soft);font-size:12.5px;line-height:1.6;gap:16px}
+.page-end span:last-child{flex:none;font:550 12px/1.4 var(--num);letter-spacing:.09em;color:var(--jade)}
+.back .mast{padding-bottom:21px}
+.example{margin-top:13px;border-left:3px solid #6aafa0;padding:2px 0 2px 16px}
+.reflection{display:grid;gap:10px;margin-top:11px}
+.reflection div{display:grid;grid-template-columns:28% 1fr;gap:16px;align-items:baseline}
+.reflection dt{color:var(--teal);line-height:1.6}
+.plan{margin:12px 0}
+.plan th,.plan td{padding:11px 13px}
+.plan tbody th{color:var(--ink);font-weight:600}
+.plan th:first-child{width:19%}
+.plan th:last-child{width:31%}
+.plan tbody tr:first-child{background:#f0f8f5}
+.plan thead th{background:#175e57;color:white}
+.plan td:last-child{color:#36545a}
+.last{background:var(--pale);padding:19px 24px;border-top:0;border-radius:4px}
+.last h2{color:var(--teal);font-size:19px;margin-bottom:6px}
+aside{border:1px solid var(--rule);border-radius:6px;margin-top:22px;background:#fff;font-size:15px;overflow:hidden}
+details+details{border-top:1px solid var(--rule)}
+summary{justify-content:flex-start;gap:14px;padding:18px 28px;list-style:none;color:var(--ink);font-weight:600;cursor:pointer}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"＋";font:500 21px/1 var(--font);color:var(--green);margin-left:auto}
-details[open]>summary::after{content:"−"}
+summary:after{content:"＋";margin-left:auto;font:500 20px/1 var(--body);color:var(--jade)}
+details[open]>summary:after{content:"−"}
 summary:hover{background:#f7faf9}
-summary small{font-weight:400;color:var(--mute);font-size:13px}
-details+details{border-top:1px solid var(--line)}
-.notes{padding:0 30px 22px}
-.notes h3{font-size:15.5px;color:var(--green);margin:14px 0 3px}
-.notes h3:first-child{margin-top:0}
-.notes p+p{margin-top:7px}
-.source{font-size:14px;line-height:1.85}
-.source p{padding:9px 0;border-top:1px solid #e3e9e7;overflow-wrap:anywhere}
-.source p+p{margin-top:0}
-@media screen and (max-width:800px){
- .wrap{width:calc(100% - 28px)}
- article{padding:32px 34px 25px}
- .metrics dd{font-size:20px}
- .metrics small{font-size:12px;margin-left:2px}
- .key{font-size:13px}.key b{font-size:14px;margin-left:4px}
+summary small{color:var(--soft);font-weight:400;font-size:13px}
+.notes{padding:0 28px 19px;overflow-wrap:anywhere}
+.notes p{padding-top:9px;border-top:1px solid #e3ebe8}
+.notes b{margin-right:10px;color:var(--teal)}
+.sources{font-size:14px}
+@media screen and (max-width:810px){
+ main{width:calc(100% - 28px)}
+ .sheet{padding:30px 35px 24px}
+ .people{gap:14px}
+ .plan th,.plan td{padding:9px}
+ .plan th:first-child{width:17%}
 }
-@media screen and (max-width:620px){
- body{font-size:15.5px;line-height:1.78}
- .wrap{width:100%}
- .tools{padding:12px 18px;gap:6px;font-size:12px}
- .tools span{gap:6px}
- button{font-size:12px;padding:6px 10px}
- article{border-top-width:4px;padding:25px 20px 22px}
- h1{font-size:clamp(22px,6.55vw,30px);margin:11px 0}
- .intro{font-size:16px}
- .issuer{font-size:12px}
- .chapter{margin-top:20px;padding-top:18px}
- h2{font-size:18px;padding-left:31px;position:relative}
- h2 span{position:absolute;left:0;top:.16em;font-size:15px;margin:0}
- .chart{padding:12px 10px}
- .key{gap:5px;font-size:11.5px;line-height:1.6}
- .key span{text-align:center;white-space:nowrap}
- .key span:before{width:6px;height:6px;margin-right:4px}
- .key b{display:block;font-size:15px;margin:0}
- .split{height:8px;gap:2px}
- .metrics{grid-template-columns:1fr 1fr;row-gap:15px;padding:16px 0}
- .metrics div:nth-child(3){border:0}
- .metrics dt{font-size:13px}
- .metrics dd{font-size:21px}
- .case{padding-left:12px}
- .plan{padding:18px 16px;margin-top:20px}
- .plan h2{padding:0;font-size:18px}
- footer{margin-top:17px;font-size:12px}
- aside{margin:14px 10px 35px;font-size:14.5px}
- summary{padding:16px;gap:5px;font-size:14px}
+@media screen and (max-width:650px){
+ body{font-size:15.5px;line-height:1.75}
+ main{width:100%;margin-bottom:32px}
+ .top{margin:12px 16px;font-size:12px}
+ button{padding:5px 9px;font-size:12px;gap:5px}
+ .sheet{padding:22px 19px 18px;border-top-width:4px}
+ .sheet+.sheet{margin-top:15px}
+ .mast{font-size:12px;letter-spacing:0}
+ .mast b{letter-spacing:.025em}
+ h1{font-size:clamp(21px,6.32vw,30px);margin:11px 0 19px;letter-spacing:0}
+ h2{font-size:18px;gap:9px;line-height:1.47}
+ h2 i{font-size:14px}
+ .lead p{font-size:16px}
+ .topic{margin-top:13px}
+ h3,.focus h3{font-size:16.5px;line-height:1.54;position:relative;padding-left:24px;margin-bottom:7px}
+ h3 em{position:absolute;left:0}
+ section+section{margin-top:19px;padding-top:18px}
+ .evidence{padding:12px 11px 10px;border-left:0}
+ .evidence p{font-size:14.5px}
+ .people{gap:9px}
+ .people dt{font-size:12px;white-space:nowrap;text-align:center}
+ .people dd{font-size:20px;gap:3px;flex-wrap:wrap;justify-content:center}
+ .people dd span{font-size:12px}
+ .people dd small{font-size:12.5px;margin-left:2px}
+ .track{height:4px;margin-top:4px}
+ .focus{padding:14px 12px}
+ .biz{font-size:14px;margin:12px 0}
+ .biz th,.biz td,.biz tr>*:last-child,.biz tr>*:first-child{padding:7px 5px}
+ .biz tr>*:first-child{width:32%;padding-left:8px}
+ .biz tr>*:last-child{padding-right:8px}
+ .biz th{font-size:13px}
+ .biz thead th:first-child{font-size:12px}
+ .biz small{font-size:10px;margin-left:3px}
+ .reflection{gap:13px}
+ .reflection div{display:block}
+ .reflection dt{margin-bottom:3px}
+ .example{padding-left:12px}
+ .page-end{font-size:11.5px;margin-top:17px;gap:11px;padding-top:10px}
+ .page-end span:last-child{font-size:11px}
+ .back .mast{padding-bottom:17px}
+ .plan,.plan tbody,.plan tr,.plan th,.plan td{display:block;width:100%!important}
+ .plan thead{display:none}
+ .plan tbody tr{padding:12px 2px;border-top:1px solid var(--rule)}
+ .plan tbody tr:first-child{padding:12px;border-top:2px solid var(--jade)}
+ .plan tbody tr>*{padding:0;border:0}
+ .plan tbody th{color:var(--teal);font-size:15.5px;margin-bottom:4px}
+ .plan td:last-child{margin-top:5px;color:var(--soft);font-size:13.5px}
+ .plan td:last-child:before{content:"看结果";color:var(--jade);font-weight:600;margin-right:8px}
+ .last{padding:16px;margin-top:16px}
+ .last h2{font-size:17px}
+ aside{margin:15px 10px 0;font-size:14.5px}
+ summary{padding:16px;line-height:1.5}
  summary small{display:none}
- .notes{padding:0 16px 18px}
- .source{font-size:13.5px}
+ .notes{padding:0 16px 14px}
+ .sources{font-size:13.5px}
 }
-@page{size:A4 portrait;margin:13mm 15mm 12mm}
+@media screen and (max-width:385px){
+ .people dt{font-size:11px}
+ .people dd small{display:block;width:100%;text-align:center}
+ .people>div:first-child dd:after{content:"100%";font-size:12.5px;color:var(--jade);width:100%;text-align:center;font-weight:500}
+ .biz tr>*:first-child{width:31%;padding-left:4px}
+ .biz tr>*:last-child{padding-right:4px}
+ .biz th,.biz td{padding-inline:3px}
+ .biz,.biz th,.biz thead th{font-size:12.5px}
+ .biz thead th:first-child{font-size:11px}
+ .biz small{margin:0 0 0 2px}
+ .top{margin-inline:12px}
+}
+@page{size:A4 portrait;margin:14mm 16mm 13mm}
 @media print{
- *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
- body{background:white;font-size:10.5pt;line-height:1.58;color:#20383d}
- .tools,aside{display:none!important}
- .wrap{width:100%;margin:0}
- article{box-shadow:none;border-top-width:3px;padding:3mm 0 0}
- .issuer{font-size:9pt}
- h1{font-size:22pt;margin:1.7mm 0 2.1mm}
- .intro{font-size:11pt;line-height:1.58}
- .chapter{padding-top:3.1mm;margin-top:3.3mm}
- h2,.plan h2{font-size:13.25pt;line-height:1.35;padding:0}
- h2 span{font-size:11pt;margin-right:3mm}
- .chapter p,.plan p{margin-top:1.5mm}
- .chart{padding:2mm 4mm;margin:2.2mm 0 0}
- .key{font-size:9pt;margin-bottom:1.4mm;line-height:1.4}
- .key b{font-size:10pt}
- .split{height:1.8mm}
- .metrics{padding:2.5mm 0;margin:2mm 0}
- .metrics dt{font-size:9pt}
- .metrics dd{font-size:14pt;margin-top:.5mm}
- .metrics small{font-size:8.5pt}
- .case{padding-left:3mm}
- .plan{margin-top:3.8mm;padding:3.5mm 4.5mm}
- .plan p:last-child{padding-top:1.7mm}
- footer{font-size:8.5pt;line-height:1.5;margin-top:2.5mm}
- figure,.metrics,.case,.plan{break-inside:avoid}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .top,aside{display:none!important}
+ body{font-size:10.75pt;line-height:1.6;color:#20383e;background:#fff}
+ main{width:100%;margin:0}
+ .sheet{border-top-width:3px;padding:3mm 0 0;box-shadow:none;min-height:268mm;display:flex;flex-direction:column}
+ .sheet+.sheet{margin-top:0;break-before:page}
+ .mast{font-size:9pt}
+ h1{font-size:21pt;margin:1.6mm 0 3.6mm}
+ h2{font-size:13.4pt;margin-bottom:1.4mm;gap:2.8mm}
+ h2 i{font-size:10.5pt}
+ h3,.focus h3{font-size:11.7pt;margin-bottom:.95mm;line-height:1.4}
+ h3 em{margin-right:2.6mm}
+ .lead p{font-size:10.9pt}
+ section+section{margin-top:3.4mm;padding-top:3mm}
+ .topic{margin-top:2.5mm}
+ .topic+.topic{margin-top:3.4mm}
+ p+p{margin-top:1.25mm}
+ .evidence{padding:2mm 4mm;margin-top:1.8mm}
+ .people{gap:5mm;margin-bottom:1.3mm}
+ .people dt{font-size:9pt}
+ .people dd{font-size:14pt}
+ .people dd span,.people dd small{font-size:9.5pt}
+ .track{height:1mm;margin-top:.6mm}
+ .evidence p{font-size:10.25pt}
+ .focus{padding:3mm 4mm}
+ .biz{font-size:10.1pt;line-height:1.37;margin:1.7mm 0}
+ .biz th,.biz td{padding:1mm 2mm}
+ .biz thead th{font-size:9pt}
+ .next{margin-top:1.6mm;padding-top:1.6mm}
+ .page-end{margin-top:auto;padding-top:2.3mm;font-size:8.25pt}
+ .page-end span:last-child{font-size:8pt}
+ .sheet section:last-of-type{margin-bottom:2.7mm}
+ .back{font-size:10.75pt;line-height:1.57}
+ .back .mast{padding-bottom:4mm}
+ .back section+section{margin-top:4mm;padding-top:3.5mm}
+ .example{margin-top:2.6mm;padding:0 0 0 3mm}
+ .reflection{margin-top:2mm;gap:2.7mm}
+ .reflection div{grid-template-columns:26% 1fr;gap:4mm}
+ .plan{font-size:10.25pt;margin:2.5mm 0 0;line-height:1.52}
+ .plan th,.plan td{padding:2mm 2.4mm}
+ .plan thead th{font-size:9.75pt}
+ .last{padding:4mm 5mm}
+ .last h2{font-size:12.5pt;margin-bottom:1.5mm}
 }
 </style>
-<meta name="robots" content="noindex,nofollow,noarchive">
 </head>
 <body>
-<main class="wrap">
-  <div class="tools">
-    <span>内部汇报 · 文末附备查说明</span>
-    <button type="button" onclick="window.print()" aria-label="仅打印汇报正文，不含备查说明"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>打印正文</button>
+<main>
+<div class="top">
+ <span>内部汇报 · 文末附备查说明</span>
+ <button type="button" onclick="window.print()" aria-label="仅打印两页汇报正文"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>打印正文</button>
+</div>
+<article>
+<div class="sheet front">
+<header>
+ <div class="mast"><b>负责人汇报</b><span>北京 · 天津 · 长沙</span></div>
+ <h1>2026 年 HRBP 团队年终总结</h1>
+</header>
+<section class="lead">
+ <h2><i>01</i>年度回顾</h2>
+ <p>今年我带着两位同事，跟进三地的招聘、岗位调整和薪酬激励。三地共 <b>143 人入职，其中 139 人是销售</b>。复盘新人留存和人均接量后，我建议明年先抓两件事。<strong>新人带教至少跟到第二个月，销售增员前先查有多少客户没能及时跟进。</strong></p>
+</section>
+<section>
+ <h2><i>02</i>今年最有价值的三件事</h2>
+ <div class="topic">
+  <h3><em>一</em>新人到岗后，为什么要多跟一个月？</h3>
+  <p>我们按城市跟踪面试、培训和报到。天津、长沙 67 期培训中，128 人获录用，127 人到岗。这次复盘，我又单独选出三地社群服务中心 1—8 月入职的 119 名新人，按每个人的入职日往后看了 90 天。</p>
+  <div class="evidence">
+   <dl class="people" aria-label="三地社群服务中心一至八月同批新人，第30天和第90天在岗情况">
+    <div><dt>1—8 月入职样本</dt><dd>119<span>人</span></dd><div class="track" aria-hidden="true"><i style="width:100%"></i></div></div>
+    <div><dt>第 30 天在岗</dt><dd>76<span>人</span><small>63.9%</small></dd><div class="track" aria-hidden="true"><i style="width:63.866%"></i></div></div>
+    <div><dt>第 90 天在岗</dt><dd>39<span>人</span><small>32.8%</small></dd><div class="track" aria-hidden="true"><i style="width:32.773%"></i></div></div>
+   </dl>
+   <p>第 31—90 天离开的 37 人里，有 27 人集中在第 31—60 天。其中天津最值得关注。<b>天津这批 88 名新人，前 30 天离开 22 人，接下来 30 天又离开 22 人。</b></p>
   </div>
-  <article>
-    <header>
-      <div class="issuer"><span>人力资源业务伙伴</span><span>北京 · 天津 · 长沙</span></div>
-      <h1>2026 年 HRBP 团队年终总结</h1>
-      <p class="intro">今年我带着两位同事，建起了三地的人力和业务台账，跟进了 <strong>143 人入职</strong>，其中 <strong>139 人是销售</strong>。这些记录帮我看清了新人在哪个阶段流失，也让我们有依据判断该不该加人、解释奖金怎么算。</p>
-    </header>
-    <section class="chapter">
-      <h2><span>01</span>新人入职，什么时候回访最合适？</h2>
-      <p>我们按城市记录从面试到入职各环节的人数，再逐期核对培训后的报到情况。天津和长沙的 67 期培训中，128 人收到录用通知，127 人到岗。</p>
-      <p>到岗之后呢？这次复盘，我从每个人入职那天起算了 30 天。三地社群服务中心 1—10 月入职、日期可核对的 132 名新人中，<strong>48 人在前 30 天内离开</strong>，其中 28 人跨了月。只看“当月入职、当月离职”，就只能看到 20 人。</p>
-      <figure class="chart" aria-label="按入职日算第 1 天，48 名首 30 天内离职的新人中，37 人在第 15 至 30 天离开">
-        <figcaption class="key"><span>第 1—7 天<b>2 人</b></span><span>第 8—14 天<b>9 人</b></span><span>第 15—30 天<b>37 人</b></span></figcaption>
-        <div class="split" aria-hidden="true"><i></i><i></i><i></i></div>
-      </figure>
-    </section>
-    <section class="chapter">
-      <h2><span>02</span>成交额涨了，销售团队就该加人吗？</h2>
-      <p>我们把天津和长沙的客户量、成交额、小组人数和成本按月放在一起看。天津 11 月比 10 月多了 3 人，成交额涨了，净产出却少了 11.16 万元。</p>
-      <dl class="metrics" aria-label="天津营期数据，2026年11月与10月对比">
-        <div><dt>小组人数</dt><dd>31<span class="arr">→</span>34<small>人</small></dd></div>
-        <div><dt>成交额变化</dt><dd>+5.63<small>万元</small></dd></div>
-        <div><dt>成本变化</dt><dd>+16.79<small>万元</small></dd></div>
-        <div><dt>净产出变化</dt><dd class="down">−11.16<small>万元</small></dd></div>
-      </dl>
-      <p>同期，人均加微量从 444 人降到 423 人，平均流量成本从 125.10 元涨到 134.31 元。<strong>我不会仅凭成交额上涨就建议加人。</strong>我会先和业务核实，有多少客户确实因为人手不足没能及时跟进。</p>
-    </section>
-    <section class="chapter">
-      <h2><span>03</span>奖金低于标准，差额怎么算？</h2>
-      <p>天津 4—11 月共 24 轮激励，我们分小组和个人记录排名、业务量、奖金标准和核算金额。三地工资表也把个人提成、团队提成和激励分开列，方便逐项核对。</p>
-      <p class="case">比如 11 月第二轮，第一名小组的奖金标准是 2,000 元。5 人的基准业务量合计 1,100，实际完成 1,002。按这个比例折算，<strong>小组奖金为 1,821.82 元</strong>。一线问起差额，我们能拿出当轮数据算给他们看。</p>
-    </section>
-    <section class="plan">
-      <h2>明年，我想先补上两个缺口</h2>
-      <p><strong>知道何时走，还得弄清为什么走。</strong>48 人里有 37 人在第 15—30 天离开，等满月再问就晚了。天津有 103 名销售入职，我会先从这里开始，让主管和 BP 在入职第 7 天、第 14 天一起回访，问清带教难点，再按批次看首单用时和 30 天在岗率。</p>
-      <p><strong>增员值不值，还缺事后验证。</strong>2027 年营收目标为 3,007.36 万元，目标净产出为 <span class="nowrap">−559.73 万元</span>。我会和财务、业务算清每增一人要多做多少成交才能覆盖成本，次月再核对实际结果。</p>
-      <p>我计划让两位同事分别跟进新人带教和薪酬激励。我负责和业务、财务一起复盘每次用人决定。</p>
-    </section>
-    <footer>数据来自团队维护的年度人力汇总和三地工资明细。招聘含 12 月已有记录，工资及营期成本截至 11 月。2027 年数字为目标值。</footer>
-  </article>
-  <aside aria-label="汇报备查说明，仅供屏幕查看">
-    <details>
-      <summary>日常记录里，还有哪些值得讲的事？<small>两个例子 · 不随正文打印</small></summary>
-      <div class="notes">
-        <h3>8 名新任见习经理，后来有 4 人回到销售岗</h3>
-        <p>我们把同一个人的岗位调整按时间串起来，发现 4 次回调都在 9 月，其中 2 人是 7 月刚晋升的。表里没有写调整原因。我会先和业务逐人复盘，再看是否需要在见习第 30、60 天增加带教能力评估。</p>
-        <h3>按合同主体留明细，才能把人数和补发分清楚</h3>
-        <p>天津 9 月两张工资主表包含同一批 48 人，按合同主体分为 30 人和 18 人，另有 3 条补发记录。直接加表会把人算重。三地 7 个主体的五险一金也按月拆开，全年表列公司承担部分合计 164.12 万元，可以追到具体月份和主体。</p>
-      </div>
-    </details>
-    <details>
-      <summary>要把工作效果讲得更准，还要补什么？<small>建议优先补这三类证据</small></summary>
-      <div class="notes">
-        <h3>招聘与带教 · 到岗之后有没有站稳</h3>
-        <p>补每人的首个独立带班日、首单日、回访意见和离职原因。只比较观察满 30 天的同岗位新人，按城市和入职批次看第 30 天在岗比例、首单用时中位数，同时列出未出单人数。</p>
-        <h3>增员决策 · BP 的建议改变了什么</h3>
-        <p>挑一次真实的增员申请，补齐原申请人数、BP 建议、业务最终决定及理由，再对照次月的人均接量、成交额和净产出。同步列出流量价格变化，单看成交额无法判断增员效果。</p>
-        <h3>奖金核算 · 有多少问题在发薪前得到处理</h3>
-        <p>补每月应核笔数、发薪前发现并修正的笔数、发放后因核算错误更正的笔数，以及员工异议的处理时间。区分正常跨月补发和核算更正，才能评估准确率。</p>
-      </div>
-    </details>
-    <details>
-      <summary>数据出处与核对说明<small>统计范围、计算方法及待核对项</small></summary>
-      <div class="notes source">
-        <p><b>招聘与培训</b>　《人力年度数据汇总》“招聘培训”第 2—38 行，天津销售 103 人、长沙 22 人、北京 14 人，另有职能岗 4 人。“培训”第 2—68 行按营期统计，天津 52 期、长沙 15 期。两表范围不同，入职数不能相加。参培数在两表分别为 188 和 189，培训表第 17、57 行分项与合计不符，未据此计算淘汰率。</p>
-        <p><b>新人离职</b>　“入离职名单”第 2—223 行，限 2026 年 1—10 月入职的三地社群服务中心员工，剔除 1 条离职日早于入职日的记录。入职当天算第 1 天，日期相差 0—29 天计入。48 ÷ 132 为 36.4%，同一批人按自然月统计为 20 ÷ 132，即 15.2%。仅用于此次复盘，不能当作公司全年离职率。</p>
-        <p><b>经营与目标</b>　“营期成本”第 11、12 行及“投放数据”第 12、13 行。天津 10 月、11 月净产出分别为 −32.20 万元、−43.36 万元。人均加微人数按当月加微人数除以小组人数计算，两月分别为 13,751 ÷ 31 和 14,373 ÷ 34，取整展示。“目标”第 49—70 行列的是 2027 年计划。营期成本表天津 5 月、长沙 10 月的成交额减成本与所列净产出有差额，需和财务核实，未汇总为全年净产出。</p>
-        <p><b>激励与薪酬</b>　“轮次激励-小组”及“轮次激励-个人”按月份、轮次去重计数，每月 3 轮。小组表第 44 行按 2,000 × 1,002 ÷（5 × 220）计算。第 28、29 行公式采用的业务量与所列量级不一致，需核对当期规则和原始凭据，不能据此判定发错。核算金额不代表银行到账金额。</p>
-        <p><b>工资与人员</b>　北京、天津、长沙工资明细 11 月表分别查看个人提成、团队提成和激励列。天津两张 9 月主体表计入隐藏明细行、排除小计后按人去重，另查“9月薪资补发”第 3—5 行。“五险一金”按公司社保与公积金成本相加。“晋降职”第 2—17 行限社群销售晋升见习运营经理，按同一人的岗位变化和日期先后核对。</p>
-      </div>
-    </details>
-  </aside>
+ </div>
+ <div class="topic focus">
+  <h3><em>二</em>成交额涨了，销售就该加人吗？</h3>
+  <p>我们按月对照天津、长沙的客户量、人数、成交额和成本。天津 10 月到 11 月，小组人数从 31 人增至 34 人，成交额涨了 2.7%，<strong>人均成交额却降了 6.4%，净产出少了 11.16 万元。</strong></p>
+  <table class="biz" aria-label="天津团队十月、十一月营期经营数据对比，金额单位为万元">
+   <thead><tr><th scope="col">天津团队<small>万元</small></th><th scope="col">10 月</th><th scope="col">11 月</th><th scope="col">变化</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">成交额</th><td>208.14</td><td>213.77</td><td>+5.63</td></tr>
+    <tr><th scope="row">营期成本</th><td>240.34</td><td>257.13</td><td>+16.79</td></tr>
+    <tr><th scope="row">净产出</th><td>−32.20</td><td>−43.36</td><td>−11.16</td></tr>
+   </tbody>
+  </table>
+  <p>同期，人均加微从 444 人降到 423 人，平均流量成本从 125.10 元涨到 134.31 元。流量涨价和增员的影响还得分开算。<strong>如果客户跟进没有积压，我会先看成交率，再考虑扩编。</strong></p>
+  <p class="next"><b>明年 1 月，天津 24 名销售能接住 14,400 的业务量吗？</b>按计划算，人均要接 600。若业务量和人数与今年 11 月口径一致，人均要多接约 42%。定编前得先验证这一点。</p>
+ </div>
+ <div class="topic">
+  <h3><em>三</em>骨干调岗有记录，一线奖金能算清</h3>
+  <p>只看当前岗位，很容易漏掉中间的变化。我们按人保留了每次调岗的日期和前后岗位。<b>8 名销售升任见习运营经理，其中 4 人在 9 月回到销售岗。</b></p>
+  <p>天津 4—11 月的 <b>24 轮激励</b>，我们分小组和个人记录排名、业务量和奖金。比如 11 月第二轮，第一名小组的奖金标准是 2,000 元，核算金额为 <b>1,821.82 元</b>。差的 178.18 元从哪来？小组 5 人的基准量合计 1,100，实际完成 1,002，奖金按完成比例折算。</p>
+ </div>
+</section>
+<footer class="page-end"><span>招聘含 12 月已有记录。营期数据截至 11 月。2027 年数据为计划值。</span><span>01 / 02</span></footer>
+</div>
+<div class="sheet back">
+ <div class="mast"><b>2026 年 HRBP 团队年终总结</b><span>带队与规划</span></div>
+ <section>
+  <h2><i>03</i>三人团队怎样核清三地的人数和薪酬</h2>
+  <p>这套表是我和两位同事自己建、自己维护的。作为负责人，我看重的是换一位同事来核对，也能说清楚哪些人只能算一次，哪些钱得分开算。</p>
+  <p class="example">天津 9 月两张工资主表列的是同一批 48 人。按合同主体分，一家 30 人，另一家 18 人。另有 3 笔补发，也都能对回这 48 人。<b>算人头，每人只计一次。核工资，补发一笔都不能漏。</b></p>
+  <p>我们把个人提成、团队提成和激励逐项分开，三地 7 个主体的五险一金也按月列明。交接时，同事可以按人查收入构成，按主体查公司承担的成本。</p>
+ </section>
+ <section>
+  <h2><i>04</i>今年我还有三个问题没答好</h2>
+  <dl class="reflection">
+   <div><dt>新人多久能独立出单？</dt><dd>我能说出新人在哪一天离开，还说不清他们卡在哪一步。缺少首单时间和回访记录，招聘质量就很难判断。</dd></div>
+   <div><dt>谁适合带团队？</dt><dd>回到销售岗的 4 名见习经理中，有 2 人在 7 月才晋升。还得逐人了解带队表现和调整原因，才能判断选拔标准和见习辅导哪里需要改。</dd></div>
+   <div><dt>我的建议改变了什么？</dt><dd>我还缺一份完整的记录，能把业务最初的增员申请、我的建议、最终决定和次月结果放在一起验证。</dd></div>
+  </dl>
+ </section>
+ <section>
+  <h2><i>05</i>2027 年，先把用人计划算清楚</h2>
+  <p>我会先和业务、财务统一天津目标和实际接量的统计口径，再看有经验的销售月接量接近 600 时，能否及时跟进客户、保持成交率。</p>
+  <table class="plan" aria-label="2027年四项重点工作及衡量指标">
+   <thead><tr><th scope="col">重点</th><th scope="col">具体怎么做</th><th scope="col">看什么结果</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">人员配置</th><td>算清每增一人要多做多少成交才能覆盖成本，次月再核对实际结果。</td><td>人均成交额、人力成本占营收比、净产出</td></tr>
+    <tr><th scope="row">新人质量</th><td>先在天津试行。入职第 14 天问上手难点，第 30、60 天和主管一起看带教和出单情况。</td><td>30 天和 90 天在岗率、首单用时、未出单人数</td></tr>
+    <tr><th scope="row">管理梯队</th><td>先复盘 4 次回调，再明确见习要求。第 30、60 天分别看带人和带业绩的表现。</td><td>见习通过率、组员留存率、小组业绩</td></tr>
+    <tr><th scope="row">团队协作</th><td>两位同事分别跟进新人和薪酬，交叉复核关键数据。我负责经营复盘和异常处理。</td><td>薪资核算差错率、按期交付率、重复核对工时</td></tr>
+   </tbody>
+  </table>
+ </section>
+ <section class="last">
+  <h2><i>06</i>我对自己明年的要求</h2>
+  <p>下次业务问我“要不要再招三个人”，我得说清楚他们要接多少客户、多久能独立出单。<b>一个月后，我还要带着实际结果回来，看看当初的判断哪里对，哪里要改。</b></p>
+ </section>
+ <footer class="page-end"><span>数据来自团队维护的《人力年度数据汇总》及北京、天津、长沙三地工资明细。</span><span>02 / 02</span></footer>
+</div>
+</article>
+<aside aria-label="汇报备查，仅屏幕显示">
+ <details>
+  <summary>哪些证据值得再补？<small>四项建议 · 不随正文打印</small></summary>
+  <div class="notes">
+   <p><b>用人决策</b>优先找一次真实的增员申请。补原申请人数、当时的客户积压和平均响应时间、BP 建议、最终决定及次月经营结果。同期记录流量价格、客户来源和新老员工占比，区分各项变化的影响。</p>
+   <p><b>带队实例</b>选一次实际交接或复核，补上谁先发现了问题、你做了什么判断、两位同事怎样配合、最后查清了什么。若留有记录，可补复核前后的耗时、发薪前修正笔数和发薪后更正笔数。正常补发单独统计。</p>
+   <p><b>新人质量</b>按入职批次补齐带教人、首次独立出单日、回访意见和离职原因。分别统计观察满 30 天、90 天的同岗新人在岗率。已出单者看首单天数中位数，同时列明仍未出单的人数。</p>
+   <p><b>见习培养</b>逐人补齐选拔理由、见习期目标、带教与复评记录、调岗原因。只把已经到期并有结论的人纳入见习通过率，结合组员留存和业绩判断后续表现。</p>
+  </div>
+ </details>
+ <details>
+  <summary>数字从哪里来？<small>统计范围、算法与待核实事项</small></summary>
+  <div class="notes sources">
+   <p><b>招聘与到岗</b>《人力年度数据汇总》“招聘培训”第 3—38 行。天津销售 103 人、长沙 22 人、北京 14 人，职能岗 4 人，共 143 人。入职量不能当作净增人数。“培训”第 2—68 行单列天津 52 期、长沙 15 期，获录用 128 人、到岗 127 人。两表有重叠，不能相加。</p>
+   <p><b>新人在岗</b>“入离职名单”第 2—223 行，筛选 2026 年 1—8 月入职的三地社群服务中心员工，剔除 1 条离职早于入职的记录，保留 119 人。入职当天为第 1 天，离职当天按已离岗计，离职栏为空按仍在岗计。第 30 天在岗 76 人，第 60 天 49 人，第 90 天 39 人，比例均以 119 人为分母。其中天津 88 人，第 30 天在岗 66 人，第 60 天 44 人，第 90 天 35 人。三地第 31—60 天离开的 27 人中，天津有 22 人。该样本与招聘台账的月份、部门范围不同。</p>
+   <p><b>经营与成本</b>“营期成本”第 11—12 行及“投放数据”第 12—13 行。天津小组人数由 31 人增至 34 人，加微人数从 13,751 增至 14,373。人均加微和人均成交均按小组人数计算，人均成交额从约 67,142 元降至 62,874 元。表内金额以万元展示，按原值计算变化后四舍五入。营期成本含多项支出，不能直接当作人力成本。天津 5 月、长沙 10 月的净产出与成交额减成本有差额，未据此推算全年结果。</p>
+   <p><b>编制测算</b>“目标”第 49—56 行，2027 年 1 月天津计划量级 14,400，销售 24 人，人均 600。若“量级”和“加微人数”含义相同，且“销售人数”和“小组人数”的范围一致，600 比 14,373 ÷ 34 高约 41.9%。还需核对营期、出勤天数和新人占比。这个差距是待验证的计划要求。</p>
+   <p><b>异动与激励</b>“晋降职”第 2—17 行，按同一人先晋升、后调岗的时间顺序核对，4 人回调不能视作见习淘汰率。“轮次激励-小组”和“轮次激励-个人”按月份和轮次合并去重，每月 3 轮。小组表第 44 行，2,000 × 1,002 ÷（5 × 220）≈ 1,821.82 元，属核算金额。第 28、29 行使用的业务量与表列量级有差异，需结合当期规则核实。</p>
+   <p><b>薪酬与主体</b>三地工资明细 11 月表分列个人提成、团队提成和激励。天津 9 月两张工资主表包含同一批 48 人，含隐藏明细、剔除小计，按合同主体拆分为 30 人和 18 人。“9月薪资补发”第 3—5 行的人员均在该批名单中。“五险一金”按月列示北京 4 个、天津 2 个、长沙 1 个主体。</p>
+  </div>
+ </details>
+</aside>
 </main>
 </body>
 </html>
