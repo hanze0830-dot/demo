@@ -287,7 +287,7 @@ h1{margin:0;color:var(--ui-text-primary);font-size:var(--ui-font-size-dialog);li
 <dialog id="importDialog" aria-labelledby="dialogTitle">
   <header class="dialog-head"><h1 id="dialogTitle"></h1><button type="button" class="link close" id="close" aria-label="关闭"><svg class="svg"><use href="#cross"/></svg></button><p id="dialogSubtitle"></p></header>
   <div class="dialog-body">
-    <div class="steps" aria-label="导入步骤"><span class="step" data-step="upload">上传文件</span><span class="step" data-step="preview">核对校验结果</span><span class="step" data-step="done">导入结果</span></div>
+    <div class="steps" aria-label="导入步骤"><span class="step" data-step="upload">上传文件并校验</span><span class="step" data-step="done">确认导入</span></div>
     <p class="info" id="importRule"></p>
     <div id="feedback" class="feedback error" role="alert" hidden></div>
     <div id="uploadPane">
@@ -298,10 +298,9 @@ h1{margin:0;color:var(--ui-text-primary);font-size:var(--ui-font-size-dialog);li
       </div>
       <div class="demo-control"><span>演示操作</span><button type="button" class="link" id="sample">使用演示数据</button><span>包含新增、更新和失败各 1 行</span></div>
     </div>
-    <div id="reviewPane" hidden><div class="summary" id="summary" aria-live="polite"></div><div class="table-wrap"><table class="review"><thead><tr><th>Excel 行号</th><th>操作</th><th id="targetHead">目标 ID</th><th>结果</th><th>说明</th></tr></thead><tbody id="reviewRows"></tbody></table></div></div>
+    <div id="reviewPane" hidden></div>
   </div>
   <footer class="dialog-foot">
-    <button class="link left" type="button" id="errors" hidden>下载失败明细</button>
     <button class="btn" type="button" id="back">取消</button>
     <button class="btn primary" type="button" id="primary" disabled>开始校验</button>
   </footer>
@@ -343,7 +342,7 @@ const records = {
 };
 const state = {
   tab: "script", page: 1, open: true, applied: new Map(), visible: {}, nextId: {script:1003,source:2003},
-  selected: null, rows: [], stage: "upload", busy: false, focusBack: null,
+  selected: null, rows: [], stage: "upload", busy: false, validated: false, focusBack: null,
 };
 const current = () => types[state.tab];
 const labels = () => current().schema.fields.map(field => field.label);
@@ -560,12 +559,12 @@ async function exportSources(rows) {
   return packWorkbook(parts);
 }
 
-function toast(message) {
+function toast(message, duration = 2600) {
   const el = $("toast");
   el.textContent = message;
   el.hidden = false;
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => { el.hidden = true; },2600);
+  toast.timer = setTimeout(() => { el.hidden = true; },duration);
 }
 
 function feedback(message = "") {
@@ -576,24 +575,22 @@ function feedback(message = "") {
 function updateStage(stage, moveFocus = false) {
   state.stage = stage;
   for (const el of document.querySelectorAll("[data-step]")) {
-    if (el.dataset.step === stage) el.setAttribute("aria-current","step");
+    if (el.dataset.step === (stage === "done" ? "done" : "upload")) el.setAttribute("aria-current","step");
     else el.removeAttribute("aria-current");
   }
   $("uploadPane").hidden = stage !== "upload";
-  $("reviewPane").hidden = stage === "upload";
-  $("back").textContent = stage === "upload" ? "取消" : stage === "preview" ? "返回修改" : "关闭";
+  $("reviewPane").hidden = true;
+  $("back").textContent = stage === "done" ? "关闭" : "取消";
   $("back").disabled = state.busy;
   $("primary").hidden = stage === "done";
-  $("primary").textContent = state.busy ? "校验中…" : stage === "upload" ? "开始校验" : "确认导入";
-  $("primary").disabled = state.busy || (stage === "upload" ? !state.selected : !state.rows.some(row => !row.errors.length));
+  $("primary").textContent = state.busy ? "校验中…" : state.validated ? "确认导入" : "开始校验";
+  $("primary").disabled = state.busy || !state.selected;
   $("primary").setAttribute("aria-busy", String(state.busy));
   $("close").disabled = state.busy;
   $("choose").disabled = state.busy;
   $("sample").disabled = state.busy;
   $("remove").disabled = state.busy;
-  $("errors").hidden = stage === "upload" || !state.rows.some(row => row.errors.length);
-  if (stage !== "upload") drawReview();
-  if (moveFocus) (stage === "done" || $("primary").disabled ? $("back") : $("primary")).focus();
+  if (moveFocus) (stage === "done" ? $("back") : $("primary")).focus();
 }
 
 function showImport() {
@@ -601,14 +598,14 @@ function showImport() {
   state.selected = null;
   state.rows = [];
   state.busy = false;
+  state.validated = false;
   $("file").value = "";
   $("filename").textContent = "";
   $("remove").hidden = true;
   $("fileHint").hidden = false;
   $("dialogTitle").textContent = current().title;
-  $("dialogSubtitle").textContent = "下载对应模板，填好后上传。校验完成后可核对新增、更新和失败行。";
+  $("dialogSubtitle").textContent = "下载对应模板，填好后上传。校验有任意错误时，整份文件失败。";
   $("importRule").textContent = current().id + "留空会新增，填入已有 ID 会更新。更新行的空白字段保留原值。";
-  $("targetHead").textContent = current().id;
   feedback();
   updateStage("upload");
   dialog.showModal();
@@ -616,6 +613,7 @@ function showImport() {
 }
 
 function renderSelected() {
+  state.validated = false;
   $("filename").textContent = state.selected?.name || "";
   $("remove").hidden = !state.selected;
   $("fileHint").hidden = !!state.selected;
@@ -700,49 +698,29 @@ function validated(entries) {
   });
 }
 
-function drawReview() {
-  const failures = state.rows.filter(row => row.errors.length).length;
-  const added = state.rows.filter(row => !row.errors.length && !row.id).length;
-  const updated = state.rows.length - failures - added;
-  const done = state.stage === "done";
-  $("summary").replaceChildren(
-    tag("span","总计 " + state.rows.length + " 行"),
-    tag("span",(done ? "新增成功 " : "可新增 ") + added + " 行","status-ok"),
-    tag("span",(done ? "更新成功 " : "可更新 ") + updated + " 行","status-ok"),
-    tag("span","失败 " + failures + " 行",failures ? "status-error" : ""),
-  );
-  $("reviewRows").replaceChildren();
-  for (const row of state.rows) {
-    const tr = tag("tr");
-    const related = state.tab === "script" ? knownLabel(row.result,"改编关联") : "";
-    const note = row.errors.join("，") || [row.result[current().name],related && "改编关联："+related].filter(Boolean).join(" · ") || "—";
-    tr.append(
-      tag("td",String(row.line)),
-      tag("td",row.id ? "更新" : "新增"),
-      tag("td",row.id || row.generated || "待生成"),
-      tag("td",row.errors.length ? "失败" : done ? "成功" : "可导入"),
-      tag("td",note),
-    );
-    $("reviewRows").append(tr);
-  }
-}
-
 function finish() {
   const type = current();
   const items = records[state.tab];
-  state.rows = validated(state.rows.map(({line,data}) => ({line,data})));
+  if (state.rows.some(row => row.errors.length)) {
+    toast("导入失败，文件中仍有错误行，未导入任何数据",8000);
+    return;
+  }
+  let added = 0;
+  let updated = 0;
   for (const row of state.rows) {
-    if (row.errors.length) continue;
     if (row.id) {
       const index = items.findIndex(item => item[type.id] === row.id);
       items[index] = row.result;
+      updated++;
     } else {
       row.generated = String(state.nextId[state.tab]++);
       items.unshift({...row.result,[type.id]:row.generated});
+      added++;
     }
   }
   drawList();
-  updateStage("done",true);
+  dialog.close();
+  toast("导入成功，新增 " + added + " 行，更新 " + updated + " 行",5000);
 }
 
 async function unzip(bytes, wanted) {
@@ -890,7 +868,7 @@ $("file").addEventListener("change",event => {
   const file = event.target.files[0];
   event.target.value = "";
   if (!file) return;
-  if (!/\.xlsx$/i.test(file.name)) { feedback("请选择 .xlsx 格式的文件。"); return; }
+  if (!/\.xlsx$/i.test(file.name)) { toast("请选择 .xlsx 格式的文件",5000); return; }
   state.selected = file;
   feedback();
   renderSelected();
@@ -898,12 +876,13 @@ $("file").addEventListener("change",event => {
 $("remove").addEventListener("click",() => { state.selected = null; feedback(); renderSelected(); $("choose").focus(); });
 $("sample").addEventListener("click",() => {
   state.selected = {name:"批量导入演示.xlsx",examples:exampleRows()};
+  state.validated = false;
   feedback();
   renderSelected();
   $("primary").focus();
 });
 $("primary").addEventListener("click",async () => {
-  if (state.stage === "preview") { finish(); return; }
+  if (state.validated) { finish(); return; }
   state.busy = true;
   feedback();
   updateStage("upload");
@@ -913,26 +892,30 @@ $("primary").addEventListener("click",async () => {
       : await readWorkbook(state.selected);
     state.rows = validated(entries);
     state.busy = false;
-    updateStage("preview",true);
+    const invalid = state.rows.filter(row => row.errors.length);
+    if (invalid.length) {
+      state.validated = false;
+      const details = invalid.map(row => "第 " + row.line + " 行：" + row.errors.join("、")).join("；");
+      updateStage("upload",true);
+      toast("文件校验失败，未导入任何数据。" + details,8000);
+      return;
+    }
+    state.validated = true;
+    updateStage("upload",true);
+    toast("校验通过，共 " + state.rows.length + " 行，请确认导入",5000);
   } catch (error) {
     state.busy = false;
     updateStage("upload",true);
-    feedback(error instanceof Error ? error.message : "文件读取失败，请重新选择。");
+    state.validated = false;
+    toast(error instanceof Error ? error.message : "文件读取失败，请重新选择。",6000);
   }
 });
 $("back").addEventListener("click",() => {
-  if (state.stage === "preview") updateStage("upload",true);
-  else dialog.close();
+  dialog.close();
 });
 $("close").addEventListener("click",() => dialog.close());
 dialog.addEventListener("cancel",event => { if (state.busy) event.preventDefault(); });
 dialog.addEventListener("close",() => state.focusBack?.focus());
-$("errors").addEventListener("click",() => {
-  const keys = labels();
-  const rows = state.rows.filter(row => row.errors.length).map(row => [row.line,row.id ? "更新" : "新增",row.errors.join("，"),...keys.map(key => row.data[key])]);
-  csvFile("导入失败明细.csv",[["Excel行号","操作","失败原因",...keys],...rows]);
-});
-
 const route = new URLSearchParams(location.search).get("module");
 changeTab(route === "source" ? "source" : "script");
 if (route === "script" || route === "source") showImport();
