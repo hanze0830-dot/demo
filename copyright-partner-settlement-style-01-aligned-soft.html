@@ -1,0 +1,3141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>版权合作平台结算单 · A · 横向对齐卡片</title>
+  <style>
+/* 内容中台 UI tokens · V1.6 · 2026-12-17
+   共用语义颜色与组件参数；规则见内容中台UI设计规范.md。 */
+:root {
+
+  /* 颜色 · 已实现 */
+  --ui-primary: #0da3a0;
+  --ui-primary-hover: #098e8b;
+  --ui-primary-soft: #edf8f6;
+  --ui-text-primary: #304d63;
+  --ui-text-secondary: #536c7c;
+  --ui-text-muted: #94a3b2;
+  --ui-page-bg: #f2f5f8;
+  --ui-surface: #ffffff;
+  --ui-border: #dbe4ed;
+  --ui-sidebar-bg: #293446;
+  --ui-success: #348c70;
+  --ui-gold: #b0914e;
+  --ui-gold-bg: #faf5e9;
+  --ui-danger: #b45e65;
+  --ui-danger-bg: #fcf0f0;
+  --ui-focus-color: rgba(13, 163, 160, .12);
+  --ui-primary-dark-surface-hover: rgba(13, 163, 160, .20);
+  --ui-shadow-soft-color: rgba(41, 52, 70, .03);
+  --ui-shadow-float-color: rgba(41, 52, 70, .12);
+  --ui-shadow-modal-color: rgba(41, 52, 70, .20);
+  --ui-overlay-color: rgba(41, 52, 70, .27);
+  --ui-on-dark-soft: rgba(255, 255, 255, .08);
+  --ui-surface-translucent: rgba(255, 255, 255, .75);
+
+  /* 字体 · 已实现 */
+  --ui-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --ui-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ui-font-size-section: 16px;
+  --ui-line-height-section: 26px;
+  --ui-font-size-page-title: 14px;
+  --ui-line-height-page-title: 21px;
+  --ui-font-size-dialog: 17px;
+  --ui-line-height-dialog: 26px;
+  --ui-font-size-body: 13px;
+  --ui-line-height-body: 1.5;
+  --ui-font-size-compact: 12px;
+  --ui-line-height-table: 1.65;
+  --ui-font-size-auxiliary: 11px;
+  --ui-line-height-hint: 1.7;
+
+  /* 尺寸 · 已实现 */
+  --ui-sidebar-width: 200px;
+  --ui-sidebar-width-small: 184px;
+  --ui-topbar-height: 48px;
+  --ui-filter-width: 100%;
+  --ui-form-max-width: 1240px;
+  --ui-form-label-width: 112px;
+  --ui-form-label-width-small: 108px;
+  --ui-form-column-gap: 36px;
+  --ui-form-column-gap-small: 26px;
+  --ui-form-field-gap: 12px;
+  --ui-form-control-width: 100%;
+  --ui-form-control-max-width: none;
+  --ui-form-row-gap: 20px;
+  --ui-form-control-height: 40px;
+  --ui-filter-control-height: 34px;
+  --ui-choice-height: 36px;
+  --ui-toolbar-button-height: 34px;
+  --ui-toolbar-height: 64px;
+  --ui-form-footer-height: 66px;
+  --ui-table-head-height: 44px;
+  --ui-table-row-css-height: 72px;
+  --ui-row-action-height: 26px;
+  --ui-status-height: 26px;
+  --ui-grade-size: 27px;
+
+  /* 圆角与层级 · 已实现 */
+  --ui-radius-control: 5px;
+  --ui-radius-button-toolbar: 6px;
+  --ui-radius-card-list: 10px;
+  --ui-radius-card-form: 9px;
+  --ui-radius-popover: 8px;
+  --ui-radius-dialog: 12px;
+  --ui-radius-status: 5px;
+  --ui-radius-grade: 6px;
+  --ui-shadow-list: 0 2px 8px var(--ui-shadow-soft-color);
+  --ui-shadow-form: 0 2px 5px var(--ui-shadow-soft-color);
+  --ui-shadow-popover: 0 8px 28px var(--ui-shadow-float-color);
+  --ui-shadow-dialog: 0 18px 64px var(--ui-shadow-modal-color);
+  --ui-z-table-action: 1;
+  --ui-z-table-header: 2;
+  --ui-z-table-action-header: 3;
+  --ui-z-section-nav: 5;
+  --ui-z-filter-collapsed: 6;
+  --ui-z-editor: 9;
+  --ui-z-demo-bar: 20;
+  --ui-z-toast: 90;
+  --ui-z-select-menu: 100;
+  --ui-z-dialog: 110;
+
+  /* 顶部筛选 · V1.4 */
+  --ui-filter-header-height: 50px;
+  --ui-filter-card-gap: 14px;
+  --ui-filter-header-padding-x: 20px;
+  --ui-filter-content-padding: 16px 20px 20px;
+  --ui-filter-grid-columns: 6;
+  --ui-filter-grid-columns-medium: 5;
+  --ui-filter-grid-columns-small: 4;
+  --ui-filter-row-gap: 12px;
+  --ui-filter-column-gap: 16px;
+  --ui-filter-field-gap: 6px;
+  --ui-filter-tools-gap: 18px;
+  --ui-filter-toggle-height: 28px;
+  --ui-filter-action-span: 2;
+  --ui-filter-content-max-height: max(124px, calc(100vh - 430px));
+  --ui-list-result-min-height: 280px;
+
+  /* 固定列分隔 · V1.5 */
+  --ui-table-fixed-shadow-width: 12px;
+  --ui-table-fixed-shadow-right: linear-gradient(to right, transparent, var(--ui-shadow-float-color));
+  --ui-table-fixed-shadow-left: linear-gradient(to left, transparent, var(--ui-shadow-float-color));
+
+  /* 组件尺寸与状态 */
+  --ui-modal-form-width: 1040px;
+  --ui-modal-form-max-height: 1160px;
+  --ui-modal-padding: 24px;
+  --ui-modal-button-height: 36px;
+  --ui-modal-button-min-width: 76px;
+  --ui-modal-button-gap: 8px;
+  --ui-popover-gap: 6px;
+  --ui-viewport-gutter: 12px;
+  --ui-select-option-height: 34px;
+  --ui-select-search-height: 34px;
+  --ui-select-list-max-height: 218px;
+  --ui-calendar-width: 292px;
+  --ui-calendar-day-height: 32px;
+  --ui-calendar-week-height: 28px;
+  --ui-range-index-width: 28px;
+  --ui-range-separator-width: 24px;
+  --ui-range-action-width: 28px;
+  --ui-range-gap: 8px;
+  --ui-disabled-opacity: .45;
+  --ui-focus-outline-width: 2px;
+  --ui-z-dialog-popover: 210;
+  --ui-z-dialog-toast: 200;
+}
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.5 var(--ui-font-sans); color: #263445; }
+    button, select, input { font: inherit; }
+    [hidden] { display: none !important; }
+    .demo-bar { min-height: 60px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 9px 20px; background: #1b2534; color: #fff; border-bottom: 1px solid #394657; }
+    .demo-name { display: flex; align-items: baseline; gap: 8px; font-weight: 650; }
+    .demo-name small { font-weight: 400; font-size: 11px; color: #bfcbd9; }
+    .demo-switch { display: flex; padding: 2px; gap: 2px; border: 1px solid #465364; border-radius: 7px; }
+    .demo-switch a { padding: 5px 11px; color: #c9d5e4; border-radius: 4px; text-decoration: none; font-size: 12px; }
+    .demo-switch a[aria-current="page"] { color: #1b2534; background: #ffffff; font-weight: 650; }
+    .demo-accounts { display: flex; gap: 7px; align-items: center; font-size: 12px; color: #e4eaf2; }
+    .demo-accounts select, .demo-history { min-height: 32px; padding: 3px 9px; color: #ffffff; background: #313e50; border: 1px solid #5b6a7c; border-radius: 5px; }
+    .demo-history { font-size: 12px; cursor: pointer; }
+    .demo-history:hover { background: #405068; }
+    .demo-history-status { font-size: 12px; color: #c9d5e4; }
+    .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .demo-reset { margin-left: auto; color: #d8e2ee; background: transparent; border: 0; border-radius: 4px; min-height: 32px; padding: 4px; cursor: pointer; font-size: 12px; }
+    .demo-reset:hover { color: #fff; text-decoration: underline; }
+    .demo-bar :focus-visible { outline: 2px solid #9fcdff; outline-offset: 2px; }
+    .demo-reset-dialog { width: min(440px, calc(100% - 32px)); padding: 23px; border: 1px solid #cad3df; border-radius: 12px; color: #263445; }
+    .demo-reset-dialog::backdrop { background: #1b25346b; }
+    .demo-reset-dialog h2 { margin: 0 0 12px; font-size: 18px; }
+    .demo-reset-dialog p { margin: 0 0 20px; }
+    .demo-reset-dialog div { display: flex; justify-content: flex-end; gap: 8px; }
+    .demo-reset-dialog button { padding: 6px 15px; border: 1px solid #b8c6d5; border-radius: 5px; background: white; cursor: pointer; }
+    .demo-reset-dialog button[value="reset"] { border-color: #1b2534; color: white; background: #1b2534; }
+
+    .merchant-pane {
+      --merchant-pink: #ff175d;
+      --merchant-pink-soft: #fff3f6;
+      --merchant-line: #ebeef5;
+      --merchant-muted: #909399;
+      --merchant-fg: #303133;
+      --merchant-sidebar: 200px;
+      min-height: calc(100dvh - 60px);
+      background: radial-gradient(ellipse at 0 100%, #e7f5fb 0, transparent 38%),
+        radial-gradient(ellipse at 100% 8%, #edf4fc 0, transparent 54%), #f0f1f7;
+      color: var(--merchant-fg);
+    }
+    .merchant-en { display: block; font-size: .84em; font-weight: 400; line-height: 1.25; }
+    .merchant-brand-label .merchant-en { white-space: normal; }
+    .merchant-card h1 .merchant-en { margin-top: 2px; font-size: 14px; color: #535964; }
+    .merchant-heading > .merchant-export-button, .merchant-export-dialog .merchant-export-button { text-align: left; }
+    .merchant-heading .merchant-export-button { white-space: normal; padding-block: 6px; }
+    .merchant-filter-label, .merchant-columns, .merchant-picker-footer, .merchant-statement-header { line-height: 1.35; }
+    .merchant-columns { gap: 12px; }
+    .merchant-columns > :last-child { text-align: right; }
+    .merchant-columns > :last-child .merchant-en { max-width: 25ch; }
+    .merchant-filter-label .merchant-en, .merchant-columns .merchant-en, .merchant-page .merchant-en { color: #535964; }
+    .merchant-modes label > span { text-align: center; }
+    .merchant-modes label .merchant-en { padding: 0; border: 0; color: inherit; }
+    .merchant-modes label input:checked + span .merchant-en { background: transparent; }
+    .merchant-picker summary .merchant-en, .merchant-picker-footer .merchant-en, .merchant-statement-total .merchant-en { color: inherit; }
+    .merchant-month-grid .merchant-choice .merchant-en { display: block; min-height: 0; border: 0; background: none; color: inherit; font-size: 10px; line-height: 1.15; }
+    .merchant-month-grid .merchant-choice > span { line-height: 1.25; align-content: center; }
+    .merchant-statement h2 .merchant-en { font-size: 11px; margin-top: 2px; }
+    .merchant-empty { text-align: center; }
+    .merchant-export-dialog h2 .merchant-en { font-size: 13px; }
+    .merchant-export-dialog p .merchant-en { margin-top: 3px; font-size: 12px; line-height: 1.45; }
+    .merchant-export-months li > :last-child { text-align: right; }
+    .merchant-export-template .merchant-export-button { white-space: normal; }
+    .merchant-export-template-label .merchant-en { font-size: 11px; }
+    .merchant-pane svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .merchant-pane button { cursor: pointer; }
+    .merchant-pane :focus-visible { outline: 2px solid var(--merchant-pink); outline-offset: 2px; }
+    .merchant-topbar {
+      min-height: 60px; padding: 8px 28px; display: flex; justify-content: space-between;
+      align-items: center; gap: 14px; background: linear-gradient(90deg, #f8f9fcbd, #edf2fa73, #f7faffab);
+    }
+    .merchant-brand { display: flex; align-items: center; gap: 10px; color: #1b222b; font-weight: 700; font-size: 16px; }
+    .merchant-logo { width: 36px; height: 36px; flex: none; display: grid; place-items: center; background: linear-gradient(135deg, #ffae60 0%, #fa5e4d 32%, #e72059 68%, #ff4783 100%); border-radius: 9px; color: white; }
+    .merchant-logo svg { width: 26px; height: 26px; stroke-width: 2.6; }
+    .merchant-account { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+    .merchant-avatar { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #dff4f5; color: #437d91; }
+    .merchant-layout { display: grid; grid-template-columns: var(--merchant-sidebar) minmax(0, 1fr); min-height: calc(100dvh - 120px); }
+    .merchant-pane.is-collapsed { --merchant-sidebar: 56px; }
+    .merchant-sidebar { position: relative; min-width: 0; background: #ffffff52; box-shadow: 1px 2px 12px #1f30500c; }
+    .merchant-nav { display: grid; align-content: start; }
+    .merchant-nav > * {
+      min-height: 56px; padding: 0 24px; border-radius: 4px; display: flex; align-items: center; gap: 10px;
+      color: #303133; font-size: 14px; text-decoration: none; white-space: nowrap;
+    }
+    .merchant-nav svg { color: #8b8f96; }
+    .merchant-nav [aria-current="page"] { color: var(--merchant-pink); background: var(--merchant-pink-soft); font-weight: 700; }
+    .merchant-nav [aria-current="page"] svg { color: inherit; }
+    .merchant-nav-toggle {
+      position: absolute; top: 21px; right: -11px; z-index: 1; width: 22px; height: 22px; padding: 0;
+      border: 0; border-radius: 50%; background: #a0a7bf; color: #fff; display: grid; place-items: center;
+    }
+    .merchant-nav-toggle svg { width: 12px; height: 12px; }
+    .is-collapsed .merchant-nav > * { padding: 0; justify-content: center; }
+    .is-collapsed .merchant-nav .merchant-nav-label { display: none; }
+    .is-collapsed .merchant-nav-toggle svg { transform: rotate(180deg); }
+    .merchant-main { padding: 16px 20px 20px; min-width: 0; }
+    .merchant-card {
+      min-height: calc(100dvh - 156px); padding: 38px 40px 28px;
+      display: flex; flex-direction: column; border-radius: 5px; background: #fff;
+      box-shadow: 0 2px 12px #303a601a;
+    }
+    .merchant-content { width: min(100%, 720px); margin: 0 auto; display: flex; flex: 1; flex-direction: column; min-width: 0; }
+    .merchant-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .merchant-card h1 { font-size: 22px; line-height: 30px; color: #111; margin: 0; }
+    .merchant-export-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 4px 10px;
+      border: 1px solid var(--merchant-line); border-radius: 6px; background: var(--ui-surface); color: #535964;
+      font-size: 12px; font-weight: 550; white-space: nowrap; cursor: pointer;
+    }
+    .merchant-export-button svg { width: 14px; height: 14px; }
+    .merchant-export-button:hover:not(:disabled) { background: var(--merchant-pink-soft); color: var(--merchant-pink); }
+    .merchant-export-button:focus-visible, .merchant-export-fields select:focus-visible {
+      outline: 2px solid var(--merchant-pink); outline-offset: 2px;
+    }
+    .merchant-export-dialog {
+      width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0;
+      border: 1px solid var(--merchant-line); border-radius: var(--ui-radius-dialog);
+      background: var(--ui-surface); color: var(--merchant-fg); box-shadow: var(--ui-shadow-dialog);
+    }
+    .merchant-export-dialog::backdrop { background: var(--ui-overlay-color); }
+    .merchant-export-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+    body:has(.merchant-export-dialog[open]) { overflow: hidden; }
+    .merchant-export-dialog > header { padding: 20px 24px 16px; border-bottom: 1px solid var(--merchant-line); }
+    .merchant-export-dialog h2 { margin: 0 0 4px; font-size: 17px; line-height: 26px; }
+    .merchant-export-dialog p { margin: 0; color: #60656d; font-size: 12px; }
+    .merchant-export-body { min-height: 0; overflow: auto; padding: 16px 24px; }
+    .merchant-export-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr); gap: 12px; }
+    .merchant-export-field { display: grid; gap: 6px; min-width: 0; }
+    .merchant-export-field label { color: #535964; font-size: 12px; }
+    .merchant-export-fields select {
+      width: 100%; min-width: 0; min-height: 36px; padding: 4px 6px; border: 1px solid var(--merchant-line);
+      border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--merchant-fg); font-size: 13px;
+    }
+    .merchant-export-months { padding: 0; margin: 14px 0 0; list-style: none; border: 1px solid var(--merchant-line); border-radius: 6px; }
+    .merchant-export-months li {
+      display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px;
+      padding: 9px 12px; font-size: 13px;
+    }
+    .merchant-export-months li + li { border-top: 1px solid var(--merchant-line); }
+    .merchant-export-months li > span:last-child { font-size: 12px; color: #60656d; }
+    .merchant-export-months [data-state="ready"] > span:last-child { color: #26745b; }
+    .merchant-export-months [data-state="currency"] > span:last-child { color: var(--ui-danger); }
+    .merchant-export-template {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px;
+      padding: 10px 12px; margin-top: 14px; border: 1px solid var(--merchant-line); border-radius: 6px;
+    }
+    .merchant-export-template > div { flex: 1 1 190px; min-width: 0; }
+    .merchant-export-template button { flex: 0 0 auto; }
+    .merchant-export-template-label { display: block; margin-bottom: 2px; color: #535964; font-size: 12px; font-weight: 600; }
+    .merchant-export-dialog .merchant-export-template-status { margin-top: 4px; }
+    .merchant-export-template [data-error] { color: var(--ui-danger); }
+    .merchant-export-dialog .merchant-export-feedback { margin-top: 10px; }
+    .merchant-export-dialog .merchant-export-feedback[data-error] { color: var(--ui-danger); }
+    .merchant-export-dialog > footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--merchant-line); }
+    .merchant-export-dialog .merchant-export-button { min-height: 36px; min-width: 76px; }
+    .merchant-export-dialog .merchant-export-primary { border-color: #a91b47; background: #a91b47; color: var(--ui-surface); }
+    .merchant-export-dialog .merchant-export-primary:hover:not(:disabled) { border-color: #90123a; background: #90123a; color: var(--ui-surface); }
+    .merchant-export-dialog .merchant-export-button:disabled {
+      border-color: var(--merchant-line); background: #f2f3f7; color: #6c7078; cursor: default;
+    }
+    .merchant-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 17px; padding: 9px 13px; border: 1px solid #ebeef5; border-radius: 8px; background: #fcfcfe; color: #535964; }
+    .merchant-filter-label { white-space: nowrap; font-size: 13px; font-weight: 600; }
+    .merchant-modes { display: inline-flex; gap: 3px; }
+    .merchant-modes label { position: relative; cursor: pointer; }
+    .merchant-modes label span { display: block; padding: 6px 11px; border: 1px solid transparent; border-radius: 5px; font-size: 13px; white-space: nowrap; }
+    .merchant-modes label:hover span { color: #a91b47; }
+    .merchant-modes input:checked + span { color: #a91b47; font-weight: 650; background: #fff0f5; border-color: #f4d3df; }
+    .merchant-modes input:focus-visible + span { outline: 2px solid var(--merchant-pink); outline-offset: 1px; }
+    .merchant-modes input:disabled + span { color: #909399; cursor: not-allowed; }
+    .merchant-picker { position: relative; max-width: 100%; }
+    .merchant-picker summary { list-style: none; min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 10px; min-width: 132px; color: var(--merchant-fg); border: 1px solid #dcdfe6; border-radius: 5px; background: #fff; font-size: 13px; cursor: pointer; }
+    .merchant-picker summary::-webkit-details-marker { display: none; }
+    .merchant-picker[open] summary { border-color: var(--merchant-pink); }
+    .merchant-picker[open] summary svg { transform: rotate(180deg); }
+    .merchant-picker summary svg { width: 14px; height: 14px; }
+    .merchant-picker-menu { z-index: 2; position: absolute; top: calc(100% + 7px); left: 0; width: min(246px, 100vw - 107px); background: #fff; border: 1px solid #e5e8ef; border-radius: 8px; box-shadow: 0 8px 24px #303a6022; }
+    .merchant-picker[data-mode="month"] .merchant-picker-menu { width: min(368px, 100vw - 115px); }
+    .merchant-year-options { padding: 6px; max-height: 215px; overflow-y: auto; }
+    .merchant-year-options .merchant-choice { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 9px; border-radius: 5px; cursor: pointer; font-size: 13px; }
+    .merchant-year-options .merchant-choice:hover { background: #fff3f6; }
+    .merchant-year-options .merchant-choice input { width: 15px; height: 15px; margin: 0; accent-color: #b41d4c; }
+    .merchant-month-picker { display: grid; grid-template-columns: 94px minmax(0, 1fr); }
+    .merchant-month-years { display: flex; flex-direction: column; gap: 4px; padding: 8px; min-height: 164px; max-height: 195px; overflow: auto; background: #f7f8fb; border-inline-end: 1px solid #ebeef5; border-radius: 8px 0 0 0; }
+    .merchant-month-years button { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 34px; width: 100%; flex-shrink: 0; border: 0; border-radius: 5px; background: transparent; color: #535964; padding: 4px 6px; white-space: nowrap; font-size: 12px; text-align: left; }
+    .merchant-month-years button:hover { background: #fff; color: #a91b47; }
+    .merchant-month-years button[aria-pressed="true"] { color: #a91b47; background: #fff0f5; font-weight: 650; }
+    .merchant-year-count { min-width: 17px; padding: 0 3px; border-radius: 9px; color: #a91b47; background: #f9dae6; text-align: center; font-size: 10px; }
+    .merchant-month-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 10px; align-content: center; }
+    .merchant-month-grid .merchant-choice { position: relative; min-width: 0; }
+    .merchant-month-grid .merchant-choice span { display: grid; place-items: center; min-height: 32px; border: 1px solid #e5e8ef; border-radius: 5px; background: #fff; color: #494f5a; white-space: nowrap; font-size: 12px; cursor: pointer; }
+    .merchant-month-grid input:enabled + span:hover { border-color: #e4aac0; color: #a91b47; }
+    .merchant-month-grid input:checked + span { border-color: #d96b94; background: #fff0f5; color: #a91b47; font-weight: 650; }
+    .merchant-month-grid input:focus-visible + span { outline: 2px solid var(--merchant-pink); outline-offset: 1px; }
+    .merchant-month-grid input:disabled + span { border-color: #eff0f3; background: #f7f8fa; color: #9ca2ad; cursor: not-allowed; }
+    .merchant-picker-footer { display: flex; align-items: center; gap: 7px; padding: 7px 9px; border-top: 1px solid var(--merchant-line); }
+    .merchant-selection-count { margin-right: auto; color: #636b77; font-size: 12px; }
+    .merchant-picker-footer button { color: #a91b47; border: 1px solid transparent; border-radius: 5px; background: transparent; font-size: 12px; min-height: 27px; padding: 2px 7px; white-space: nowrap; }
+    .merchant-picker-footer button:disabled { color: var(--merchant-muted); cursor: default; }
+    .merchant-picker-footer .merchant-picker-done { border-color: #f2cedd; background: #fff0f5; font-weight: 600; }
+    .merchant-results { flex: 1; min-height: 225px; display: flex; flex-direction: column; }
+    .merchant-columns { display: flex; justify-content: space-between; padding: 2px 17px 8px; color: #686e77; font-size: 12px; font-weight: 550; }
+    .merchant-statements { display: grid; gap: 13px; }
+    .merchant-statement { overflow: hidden; border: 1px solid #e7e9ef; border-radius: 8px; background: #fff; }
+    .merchant-statement-header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 12px; padding: 10px 16px; min-height: 49px; border-bottom: 1px solid #f4dfe7; background: #fff3f6; box-shadow: inset 3px 0 #ee9cb8; }
+    .merchant-statement h2 { margin: 0; color: #482a37; font-size: 16px; line-height: 24px; font-weight: 700; }
+    .merchant-statement-total { display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 2px 10px; text-align: right; color: #795360; font-size: 12px; }
+    .merchant-statement-amounts { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 2px 14px; min-width: 0; }
+    .merchant-statement-amounts strong { max-width: 100%; color: #9b1741; font-size: 17px; line-height: 25px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .merchant-currency-pending { font-size: 11px; color: #686e77; }
+    .merchant-statement-total .merchant-currency-pending { color: inherit; }
+    .merchant-statement-amounts + .merchant-currency-pending { flex-basis: 100%; }
+    .merchant-statement td .merchant-currency-pending { display: block; }
+    .merchant-statement table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+    .merchant-statement td { min-height: 39px; padding: 10px 16px; border-bottom: 1px solid #f0f1f4; text-align: left; overflow-wrap: anywhere; }
+    .merchant-statement td:last-child { width: 39%; text-align: right; font-variant-numeric: tabular-nums; }
+    .merchant-statement tr:last-child td { border-bottom: 0; }
+    .merchant-statement tbody tr:hover { background: #f9f9fb; }
+    .merchant-empty { flex: 1; min-height: 180px; display: grid; place-items: center; color: var(--merchant-muted); font-size: 13px; margin: 0; }
+    .merchant-page { min-height: 60px; display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: 13px; color: #606266; }
+    .merchant-page button { border: 0; background: transparent; padding: 6px; min-width: 26px; line-height: 1; color: #606266; border-radius: 4px; }
+    .merchant-page button:hover:enabled { color: var(--merchant-pink); background: var(--merchant-pink-soft); }
+    .merchant-page button:disabled { color: #b7bac1; cursor: default; }
+    .merchant-page [aria-current="page"] { color: var(--merchant-pink); min-width: 18px; text-align: center; }
+
+    @media (max-width: 1020px) {
+      .merchant-picker-menu { right: 0; left: auto; }
+    }
+    @media (max-width: 760px) {
+      .demo-bar { gap: 9px 13px; padding: 9px 12px; }
+      .merchant-topbar { padding: 8px 16px; }
+      .merchant-layout { grid-template-columns: 56px minmax(0, 1fr); }
+      .merchant-nav > * { padding: 0; justify-content: center; }
+      .merchant-nav .merchant-nav-label, .merchant-nav-toggle { display: none; }
+      .merchant-main { padding: 12px; }
+      .merchant-card { padding: 22px 16px 8px; min-height: 400px; }
+      .merchant-heading { margin-bottom: 19px; }
+    }
+    @media (max-width: 560px) {
+      .merchant-picker { width: 100%; }
+      .merchant-picker summary { width: fit-content; }
+      .merchant-picker-menu { right: auto; left: 0; }
+    }
+    @media (max-width: 460px) {
+      .merchant-export-fields { grid-template-columns: minmax(0, 1fr); }
+      .merchant-export-dialog > header, .merchant-export-dialog > footer, .merchant-export-body { padding-inline: 16px; }
+      .merchant-export-fields { gap: 8px; }
+      .merchant-brand { font-size: 13px; gap: 6px; }
+      .merchant-logo { width: 28px; height: 28px; }
+      .merchant-logo svg { width: 21px; height: 21px; }
+      .merchant-account { font-size: 11px; }
+      .merchant-filter { gap: 7px; padding: 8px; }
+      .merchant-modes { gap: 1px; }
+      .merchant-modes label span { padding-inline: 5px; }
+      .merchant-month-picker { grid-template-columns: 78px minmax(0, 1fr); }
+      .merchant-month-years { padding: 5px; }
+      .merchant-month-grid { gap: 5px; padding: 7px; }
+      .merchant-columns { padding-inline: 12px; }
+      .merchant-statement-header, .merchant-statement td { padding-inline: 11px; }
+      .merchant-statement h2, .merchant-statement-amounts strong { font-size: 14px; }
+      .merchant-statement-total, .merchant-statement-amounts { gap: 2px 8px; }
+      .demo-accounts, .demo-history, .demo-history-status { order: 2; }
+    }
+  
+    .variant-label { font-size:11px; font-weight:500; color:#8fa3b6; }
+  </style>
+<style id="style-variant">
+/* Variant 01 · aligned soft enterprise */
+.merchant-card{padding:32px 36px 28px;border-radius:12px;box-shadow:0 2px 8px rgba(41,52,70,.04)}
+.merchant-content{width:min(100%,1040px)}
+.merchant-heading{margin-bottom:22px}
+.merchant-card h1{font-size:24px;color:#304d63}
+.merchant-card h1 .merchant-en{font-size:13px;color:#94a3b2}
+.merchant-heading .merchant-export-button{height:38px;padding:6px 14px;border-radius:6px}
+.merchant-filter{display:grid;grid-template-columns:124px minmax(0,1fr);align-items:center;gap:0 16px;width:100%;min-width:0;min-height:72px;margin-bottom:16px;padding:14px 18px;border:1px solid #dbe4ed;border-radius:10px;background:#fff}
+.merchant-filter-label{display:flex;flex-direction:column;gap:1px;color:#304d63;line-height:20px}
+.merchant-filter-label .merchant-en{font-size:11px;color:#94a3b2;font-weight:400}
+.merchant-modes{display:grid;grid-template-columns:repeat(3,minmax(0,108px));gap:4px;padding:3px;border:1px solid #dbe4ed;border-radius:7px;background:#f8fafc;justify-content:start}
+.merchant-modes label span{padding:7px 12px;text-align:center;color:#536c7c;line-height:18px;border-radius:5px}
+.merchant-modes input:checked+span{color:#0da3a0;background:#edf8f6;border-color:#b8e1dc;box-shadow:none}
+.merchant-modes label .merchant-en{font-size:11px;line-height:16px;color:inherit}
+.merchant-columns{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:center;margin-bottom:8px;padding:12px 18px 10px;border:1px solid #dbe4ed;border-radius:8px;background:#f2f5f8;color:#536c7c}
+.merchant-columns>span{display:flex;flex-direction:column;gap:1px;line-height:18px}
+.merchant-columns>:last-child{align-items:flex-end;text-align:right}
+.merchant-columns .merchant-en{font-size:11px;color:#94a3b2;font-weight:400;line-height:16px}
+.merchant-statements{gap:10px}
+.merchant-statement{border:1px solid #dbe4ed;border-radius:10px;box-shadow:0 2px 8px rgba(41,52,70,.03)}
+.merchant-statement-header{grid-template-columns:minmax(0,1fr) 360px;gap:16px;min-height:64px;padding:12px 18px;background:#fff;border-bottom:1px solid #dbe4ed;box-shadow:inset 3px 0 #0da3a0}
+.merchant-statement h2{color:#304d63;font-size:16px;line-height:22px}
+.merchant-statement h2 .merchant-en{color:#94a3b2;font-size:11px;line-height:16px;font-weight:400}
+.merchant-statement-total{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:8px;width:360px;color:#536c7c;font-size:11px;line-height:16px}
+.merchant-statement-total>span:first-child{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+.merchant-statement-total>span:first-child .merchant-en{color:#94a3b2;font-size:10px}
+.merchant-statement-amounts{justify-content:flex-start;gap:8px}
+.merchant-statement-amounts strong{min-width:108px;padding:4px 9px;border:0;border-radius:5px;background:#f2f5f8;color:#304d63;font-size:15px;line-height:20px;text-align:right}
+.merchant-statement td{height:44px;padding:8px 18px;color:#304d63;line-height:22px}
+.merchant-statement td:last-child{width:280px;color:#536c7c}
+.merchant-statement tbody tr:hover{background:#edf8f6}
+@media(max-width:760px){.merchant-card{padding:24px 20px 16px}.merchant-content{width:100%}.merchant-filter{grid-template-columns:1fr;gap:10px}.merchant-modes{width:100%;grid-template-columns:repeat(3,1fr)}.merchant-columns{grid-template-columns:minmax(0,1fr) 180px}.merchant-statement-header{grid-template-columns:1fr;gap:8px}.merchant-statement-total{width:100%;grid-template-columns:1fr}.merchant-statement-total>span:first-child{align-items:flex-start}.merchant-statement-amounts{justify-content:flex-start}.merchant-statement td:last-child{width:180px}}
+</style>
+</head>
+<body>
+  <header class="demo-bar">
+    <div class="demo-name">结算单 Demo <small>合成数据</small><span class="variant-label">A · 横向对齐卡片</span></div>
+    <nav class="demo-switch" aria-label="演示视角">
+      <a href="#internal-pane" id="show-internal">内容中台</a>
+      <a href="#merchant-pane" id="show-merchant">版权合作平台</a>
+    </nav>
+    <label class="demo-accounts" id="demo-operators">演示操作人
+      <select id="demo-operator">
+        <option>运营 A</option>
+        <option>财务 B</option>
+      </select>
+    </label>
+    <label class="demo-accounts" id="demo-accounts" hidden>演示账号
+      <select id="demo-account" aria-label="演示账号">
+        <option value="partner-demo-a" data-merchant-name="星河阅读">合作方 A · 星河阅读</option>
+        <option value="partner-demo-b" data-merchant-name="青禾文化">合作方 B · 青禾文化</option>
+        <option value="partner-demo-c" data-merchant-name="云帆文化">合作方 C · 云帆文化</option>
+      </select>
+    </label>
+    <button type="button" class="demo-history" id="demo-history" hidden>载入多账期样例</button>
+    <span class="demo-history-status" id="demo-history-status" role="status" hidden></span>
+    <button type="button" class="demo-reset" id="demo-reset">重置演示</button>
+  </header>
+  <dialog class="demo-reset-dialog" id="demo-reset-dialog" aria-labelledby="demo-reset-title">
+    <form method="dialog">
+      <h2 id="demo-reset-title">重置演示</h2>
+      <p>清除本浏览器中的演示导入和锁账记录。</p>
+      <div><button value="cancel" autofocus>取消</button><button value="reset">确认重置</button></div>
+    </form>
+  </dialog>
+  <section class="internal-pane" id="internal-pane" aria-label="内容中台">
+  <aside class="settle-side" aria-label="内容中台导航">
+    <div class="settle-brand">
+      <span class="settle-brand-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3ZM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/></svg></span>
+      <strong>内容中台</strong>
+    </div>
+    <div class="settle-nav">
+      <div class="settle-nav-group"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16m-11 5h4"/></svg>财务管理<svg class="settle-nav-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></div>
+      <div class="settle-nav-current" aria-current="page">引入剧结算数据-手动</div>
+    </div>
+  </aside>
+
+  <div class="settle-workspace">
+    <header class="settle-topbar">
+      <span class="settle-tab">引入剧结算数据-手动</span>
+      <span class="settle-operator"><span class="settle-avatar" id="settle-operator-avatar" aria-hidden="true">运</span><span id="settle-operator-name">运营 A</span></span>
+    </header>
+    <main class="settle-main">
+      <section class="settle-card" aria-label="筛选条件">
+        <div class="settle-filter-head">
+          <div class="settle-filter-title"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>筛选条件<span class="settle-count" id="settle-filter-count" hidden></span></div>
+          <div class="settle-filter-tools">
+            <button type="button" class="settle-link" id="settle-configure">自定义</button>
+            <button type="button" class="settle-link" id="settle-collapse" aria-controls="settle-filters" aria-expanded="true">收起<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+          </div>
+        </div>
+        <form class="settle-filters" id="settle-filters">
+          <div class="settle-filter-field" data-filter="period">
+            <label id="settle-period-label">结算周期</label>
+            <div class="settle-select" data-select="period">
+              <button type="button" class="settle-select-trigger" id="settle-period-filter" aria-haspopup="listbox" aria-expanded="false" aria-controls="settle-period-options" aria-labelledby="settle-period-label settle-period-value"><span id="settle-period-value">全部</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="settle-options" id="settle-period-options" role="listbox" aria-labelledby="settle-period-label" hidden></div>
+            </div>
+          </div>
+          <div class="settle-filter-field" data-filter="status">
+            <label id="settle-status-label">锁账状态</label>
+            <div class="settle-select" data-select="status">
+              <button type="button" class="settle-select-trigger" id="settle-status-filter" aria-haspopup="listbox" aria-expanded="false" aria-controls="settle-status-options" aria-labelledby="settle-status-label settle-status-value"><span id="settle-status-value">全部</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="settle-options" id="settle-status-options" role="listbox" aria-labelledby="settle-status-label" hidden></div>
+            </div>
+          </div>
+          <div class="settle-filter-actions">
+            <button type="button" class="settle-btn" id="settle-reset-filters">清空搜索</button>
+            <button type="submit" class="settle-btn settle-primary">搜索</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="settle-card settle-results" aria-labelledby="settle-title">
+        <header class="settle-toolbar">
+          <h1 id="settle-title">引入剧结算数据-手动</h1>
+          <button type="button" class="settle-btn settle-primary" id="settle-import">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>导入原始数据
+          </button>
+        </header>
+        <div class="settle-table-wrap">
+          <table class="settle-table settle-batch-table">
+            <thead><tr><th scope="col">结算周期</th><th scope="col">批次</th><th scope="col">明细条数</th><th scope="col">合作方账号数</th><th scope="col">锁账状态</th><th scope="col">导入时间</th><th scope="col">锁账时间</th><th scope="col">操作人</th><th scope="col">操作</th></tr></thead>
+            <tbody id="settle-rows"></tbody>
+          </table>
+        </div>
+        <div class="settle-pagination" id="settle-pagination" aria-label="结算单分页"></div>
+      </section>
+      <div class="settle-notice" id="settle-notice" role="status" hidden></div>
+    </main>
+  </div>
+
+  <dialog class="settle-dialog" id="settle-filter-dialog" aria-labelledby="settle-filter-dialog-title">
+    <header><h2 id="settle-filter-dialog-title">自定义筛选条件</h2><button type="button" class="settle-close" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+    <div class="settle-dialog-body">
+      <p class="settle-hint">至少保留一项筛选条件。</p>
+      <div class="settle-options-grid">
+        <label><input type="checkbox" id="settle-configure-period">结算周期</label>
+        <label><input type="checkbox" id="settle-configure-status">锁账状态</label>
+      </div>
+    </div>
+    <footer><button type="button" class="settle-btn" data-close>取消</button><button type="button" class="settle-btn settle-primary" id="settle-filter-apply">应用设置</button></footer>
+  </dialog>
+
+  <dialog class="settle-dialog settle-dialog-import" id="settle-import-dialog" aria-labelledby="settle-import-title">
+    <header>
+      <h2 id="settle-import-title">导入原始数据</h2>
+      <button type="button" class="settle-close" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="settle-dialog-body">
+      <p class="settle-dialog-intro" id="settle-import-intro">一份文件对应一个结算周期。导入后需确认锁账，合作方才能查看。</p>
+      <div class="settle-target-period">
+        <label for="settle-import-period"><span aria-hidden="true">*</span> 结算周期</label>
+        <div>
+          <input type="month" id="settle-import-period" required min="0001-01" max="9999-12" aria-describedby="settle-period-hint">
+          <p class="settle-hint" id="settle-period-hint">请选择年份和月份。源表若为「12月」，将按所选周期校验。</p>
+        </div>
+      </div>
+      <div class="settle-drop" id="settle-drop">
+        <span class="settle-upload-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3h6l4 4v14H6V5a2 2 0 0 1 2-2Zm6 0v5h5m-7 9v-5m-2 2 2-2 2 2"/></svg></span>
+        <div class="settle-file-info"><strong id="settle-file-name">选择或拖入结算数据文件</strong><span>Demo 支持 UTF-8 CSV。币种填写 ISO 4217 代码，如 USD、CNY、EUR。</span></div>
+        <button type="button" class="settle-btn" id="settle-file-pick" aria-describedby="settle-file-feedback">选择文件</button>
+        <input id="settle-file" type="file" accept=".csv,text/csv" hidden>
+      </div>
+      <div class="settle-sample-actions">
+        <button type="button" class="settle-link" id="settle-sample-load">载入演示样例</button>
+        <button type="button" class="settle-link" id="settle-sample-download">下载 CSV 样例</button>
+        <button type="button" class="settle-link" id="settle-file-remove" hidden>移除文件</button>
+      </div>
+      <div class="settle-feedback" id="settle-file-feedback" role="alert" tabindex="-1" hidden></div>
+      <div class="settle-preview" id="settle-import-preview" hidden></div>
+    </div>
+    <footer>
+      <button type="button" class="settle-btn" data-close>取消</button>
+      <button type="button" class="settle-btn settle-primary" id="settle-import-submit" disabled>确认导入</button>
+    </footer>
+  </dialog>
+
+  <dialog class="settle-dialog settle-dialog-detail" id="settle-detail-dialog" aria-labelledby="settle-detail-title">
+    <header>
+      <h2 id="settle-detail-title">结算明细</h2>
+      <button type="button" class="settle-close" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="settle-dialog-body" id="settle-detail-body"></div>
+    <footer><button type="button" class="settle-btn" data-close>关闭</button></footer>
+  </dialog>
+
+  <dialog class="settle-dialog" id="settle-lock-dialog" aria-labelledby="settle-lock-title">
+    <header>
+      <h2 id="settle-lock-title">确认锁账</h2>
+      <button type="button" class="settle-close" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="settle-dialog-body">
+      <p class="settle-dialog-intro" id="settle-lock-summary"></p>
+      <div class="settle-feedback settle-warning">锁账后，涉及的合作方账号即可查看本账号在本批次的明细。本批次将不能再替换或删除。</div>
+      <div class="settle-feedback settle-error" id="settle-lock-error" role="alert" hidden></div>
+    </div>
+    <footer><button type="button" class="settle-btn" data-close autofocus>取消</button><button type="button" class="settle-btn settle-primary" id="settle-lock-submit">确认锁账</button></footer>
+  </dialog>
+
+  <dialog class="settle-dialog" id="settle-delete-dialog" aria-labelledby="settle-delete-title">
+    <header>
+      <h2 id="settle-delete-title">删除草稿</h2>
+      <button type="button" class="settle-close" data-close aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="settle-dialog-body">
+      <p class="settle-dialog-intro" id="settle-delete-summary"></p>
+      <div class="settle-feedback settle-warning">删除后，本批次草稿及其明细将从列表移除。需要重新录入时，可再次提交相应数据。</div>
+      <div class="settle-feedback settle-error" id="settle-delete-error" role="alert" hidden></div>
+    </div>
+    <footer><button type="button" class="settle-btn" data-close autofocus>取消</button><button type="button" class="settle-btn settle-primary" id="settle-delete-submit">确认删除</button></footer>
+  </dialog>
+</section>
+
+<style>
+  .internal-pane { display: grid; grid-template-columns: var(--ui-sidebar-width) minmax(0, 1fr); min-height: calc(100dvh - 60px); background: var(--ui-page-bg); color: var(--ui-text-secondary); font: 13px/1.5 var(--ui-font-sans); }
+  .internal-pane[hidden], .internal-pane [hidden] { display: none !important; }
+  .internal-pane svg { width: 16px; height: 16px; flex: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .internal-pane button { font: inherit; cursor: pointer; }
+  .internal-pane button:focus-visible, .internal-pane input:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+  .internal-pane button:disabled { cursor: default; opacity: var(--ui-disabled-opacity); }
+  .internal-pane .settle-side { padding: 0 10px 16px; background: var(--ui-sidebar-bg); color: var(--ui-text-muted); }
+  .internal-pane .settle-brand { display: flex; align-items: center; gap: 10px; height: 82px; padding: 0 8px; color: var(--ui-surface); font-size: 15px; }
+  .internal-pane .settle-brand-icon, .internal-pane .settle-avatar { display: grid; place-items: center; border-radius: 10px; }
+  .internal-pane .settle-brand-icon { width: 35px; height: 35px; background: var(--ui-primary); }
+  .internal-pane .settle-brand-icon svg { width: 21px; height: 21px; }
+  .internal-pane .settle-nav { display: grid; gap: 4px; }
+  .internal-pane .settle-nav-group { display: flex; align-items: center; height: 38px; gap: 10px; padding: 0 10px; border-radius: 7px; background: var(--ui-on-dark-soft); color: var(--ui-surface); font-size: 12px; }
+  .internal-pane .settle-nav-group svg:first-child { color: var(--ui-primary); }
+  .internal-pane .settle-nav-arrow { margin-left: auto; width: 14px; height: 14px; }
+  .internal-pane .settle-nav-current { display: flex; align-items: center; gap: 8px; height: 30px; padding-left: 26px; border-radius: 5px; background: var(--ui-focus-color); color: var(--ui-surface); font-size: 12px; font-weight: 550; }
+  .internal-pane .settle-nav-current::before { display: block; width: 4px; height: 4px; content: ""; border-radius: 50%; background: var(--ui-primary); }
+  .internal-pane .settle-workspace { min-width: 0; }
+  .internal-pane .settle-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: var(--ui-topbar-height); padding: 0 16px; border-bottom: 1px solid var(--ui-border); background: var(--ui-surface); font-size: 12px; }
+  .internal-pane .settle-tab { display: flex; align-items: center; height: 29px; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 500; }
+  .internal-pane .settle-operator { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .internal-pane .settle-avatar { width: 26px; height: 26px; background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 550; font-size: 11px; }
+  .internal-pane .settle-main { display: grid; align-content: start; gap: var(--ui-filter-card-gap); min-width: 0; padding: 20px; }
+  .internal-pane .settle-card { min-width: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-card-list); background: var(--ui-surface); box-shadow: var(--ui-shadow-list); }
+  .internal-pane .settle-filter-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--ui-filter-header-height); gap: 12px; padding: 0 var(--ui-filter-header-padding-x); }
+  .internal-pane .settle-filter-title, .internal-pane .settle-filter-tools { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+  .internal-pane .settle-filter-title svg { width: 14px; height: 14px; }
+  .internal-pane .settle-filter-tools { gap: var(--ui-filter-tools-gap); }
+  .internal-pane .settle-count { min-width: 16px; padding: 0 4px; border-radius: 4px; background: var(--ui-primary-soft); color: var(--ui-primary); font-size: 10px; line-height: 17px; text-align: center; }
+  .internal-pane .settle-link { display: inline-flex; align-items: center; gap: 4px; min-height: var(--ui-row-action-height); padding: 0; border: 0; background: transparent; color: var(--ui-primary); font-size: 12px; white-space: nowrap; }
+  .internal-pane .settle-link:hover:not(:disabled) { color: var(--ui-primary-hover); text-decoration: underline; }
+  .internal-pane .settle-filter-tools .settle-link { min-height: var(--ui-filter-toggle-height); font-size: 11px; }
+  .internal-pane .settle-filter-tools svg { width: 13px; height: 13px; }
+  .internal-pane .settle-filter-tools [aria-expanded="false"] svg { transform: rotate(180deg); }
+  .internal-pane .settle-filters { display: grid; grid-template-columns: repeat(var(--ui-filter-grid-columns), minmax(0, 1fr)); align-items: end; column-gap: var(--ui-filter-column-gap); row-gap: var(--ui-filter-row-gap); padding: var(--ui-filter-content-padding); border-top: 1px solid var(--ui-border); }
+  .internal-pane .settle-filter-field { min-width: 0; display: grid; gap: var(--ui-filter-field-gap); }
+  .internal-pane .settle-filter-field label { font-size: 11px; line-height: 18px; }
+  .internal-pane .settle-select { position: relative; min-width: 0; }
+  .internal-pane .settle-select-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--ui-filter-control-height); gap: 6px; padding: 0 10px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-primary); font-size: 12px; text-align: left; }
+  .internal-pane .settle-select-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .internal-pane .settle-select-trigger svg { width: 13px; height: 13px; color: var(--ui-text-muted); }
+  .internal-pane .settle-select-trigger[aria-expanded="true"] { border-color: var(--ui-primary); box-shadow: 0 0 0 2px var(--ui-focus-color); }
+  .internal-pane .settle-options { position: absolute; z-index: var(--ui-z-select-menu); top: calc(100% + var(--ui-popover-gap)); left: 0; width: 100%; min-width: 132px; max-height: var(--ui-select-list-max-height); padding: 5px; overflow: auto; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-popover); background: var(--ui-surface); box-shadow: var(--ui-shadow-popover); }
+  .internal-pane .settle-options button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--ui-select-option-height); padding: 7px 10px; border: 0; border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-secondary); text-align: left; font-size: 12px; }
+  .internal-pane .settle-options button[aria-selected="true"], .internal-pane .settle-options button:is(:hover, :focus-visible) { background: var(--ui-primary-soft); color: var(--ui-primary-hover); }
+  .internal-pane .settle-options button:focus-visible { outline-offset: -2px; }
+  .internal-pane .settle-filter-actions { grid-column: -3 / -1; display: flex; justify-content: flex-end; gap: 8px; }
+  .internal-pane .settle-filter-actions .settle-btn { padding: 0 16px; }
+  .internal-pane .settle-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--ui-toolbar-button-height); padding: 0 9px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-button-toolbar); background: var(--ui-surface); color: var(--ui-text-secondary); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .internal-pane .settle-btn svg { width: 14px; height: 14px; }
+  .internal-pane .settle-btn:hover:not(:disabled) { background: var(--ui-primary-soft); color: var(--ui-primary-hover); }
+  .internal-pane .settle-primary { border-color: var(--ui-primary); background: var(--ui-primary); color: var(--ui-surface); }
+  .internal-pane .settle-primary:hover:not(:disabled) { border-color: var(--ui-primary-hover); background: var(--ui-primary-hover); color: var(--ui-surface); }
+  .internal-pane .settle-toolbar { display: flex; align-items: center; justify-content: space-between; min-height: var(--ui-toolbar-height); gap: 12px; padding: 14px 16px; }
+  .internal-pane .settle-toolbar h1 { margin: 0; color: var(--ui-text-primary); font-size: var(--ui-font-size-section); line-height: var(--ui-line-height-section); font-weight: 600; }
+  .internal-pane .settle-table-wrap { overflow: auto; }
+  .internal-pane .settle-table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; font-size: 12px; line-height: var(--ui-line-height-table); }
+  .internal-pane .settle-table th, .internal-pane .settle-table td { padding: 11px 14px; border-bottom: 1px solid var(--ui-border); text-align: center; vertical-align: middle; }
+  .internal-pane .settle-table th { position: sticky; top: 0; z-index: var(--ui-z-table-header); height: var(--ui-table-head-height); padding: 10px 14px; background: var(--ui-page-bg); font-weight: 550; line-height: 20px; white-space: nowrap; }
+  .internal-pane .settle-table td { height: var(--ui-table-row-css-height); background: var(--ui-surface); font-variant-numeric: tabular-nums; }
+  .internal-pane .settle-table tr:hover td { background: var(--ui-primary-soft); }
+  .internal-pane .settle-table .settle-empty { height: 180px; color: var(--ui-text-muted); background: var(--ui-surface); }
+  .internal-pane .settle-empty strong { display: block; margin-bottom: 4px; color: var(--ui-text-secondary); font-size: 13px; font-weight: 550; }
+  .internal-pane .settle-empty svg { display: block; width: 26px; height: 26px; margin: 0 auto 8px; color: var(--ui-text-muted); }
+  .internal-pane .settle-table .settle-name { color: var(--ui-text-primary); font-weight: 550; }
+  .internal-pane .settle-table .settle-text-left { text-align: left; }
+  .internal-pane .settle-table .settle-mono { font: 11px/1.65 var(--ui-font-mono); }
+  .internal-pane .settle-batch-table { min-width: 1040px; }
+  .internal-pane .settle-batch-operators {
+    display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 8px;
+    width: max-content; min-width: 90px; max-width: 160px; margin: 0 auto; text-align: left;
+  }
+  .internal-pane .settle-batch-operators dd { margin: 0; color: var(--ui-text-primary); font-weight: 500; overflow-wrap: anywhere; }
+  .internal-pane .settle-batch-operators dd[data-missing] { color: var(--ui-text-muted); font-weight: 400; }
+  .internal-pane .settle-link.settle-danger:hover:not(:disabled) { color: var(--ui-danger); }
+  .internal-pane .settle-action-group { display: flex; justify-content: center; gap: 12px; }
+  .internal-pane .settle-status { display: inline-flex; align-items: center; gap: 6px; height: var(--ui-status-height); padding: 3px 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-status); background: var(--ui-page-bg); color: var(--ui-text-secondary); font-size: 11px; line-height: 18px; white-space: nowrap; }
+  .internal-pane .settle-status::before { width: 5px; height: 5px; border-radius: 50%; background: var(--ui-text-muted); content: ""; }
+  .internal-pane .settle-status[data-status="locked"] { background: var(--ui-primary-soft); color: var(--ui-success); }
+  .internal-pane .settle-status[data-status="locked"]::before { background: var(--ui-success); }
+  .internal-pane .settle-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 58px; padding: 13px 16px; color: var(--ui-text-muted); font-size: 11px; }
+  .internal-pane .settle-page-number { display: grid; place-items: center; min-width: 29px; height: 29px; border: 1px solid var(--ui-border); border-radius: 5px; background: var(--ui-primary-soft); color: var(--ui-primary); font-weight: 600; }
+  .internal-pane .settle-pagination .settle-btn { min-height: 29px; padding: 0 8px; font-size: 11px; }
+  .internal-pane .settle-dialog { width: min(550px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-dialog); background: var(--ui-surface); color: var(--ui-text-secondary); box-shadow: var(--ui-shadow-dialog); }
+  .internal-pane .settle-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .internal-pane .settle-dialog::backdrop { background: var(--ui-overlay-color); }
+  .internal-pane .settle-dialog-import { width: min(780px, calc(100vw - 48px)); }
+  .internal-pane .settle-dialog-detail { width: min(var(--ui-modal-form-width), calc(100vw - 48px)); }
+  .internal-pane .settle-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 23px 24px 18px; border-bottom: 1px solid var(--ui-border); }
+  .internal-pane .settle-dialog h2 { margin: 0; color: var(--ui-text-primary); font: 600 var(--ui-font-size-dialog)/var(--ui-line-height-dialog) var(--ui-font-sans); }
+  .internal-pane .settle-close { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--ui-radius-control); background: transparent; color: var(--ui-text-secondary); }
+  .internal-pane .settle-close:hover { background: var(--ui-primary-soft); color: var(--ui-primary-hover); }
+  .internal-pane .settle-dialog-body { padding: 16px 24px 20px; overflow: auto; }
+  .internal-pane .settle-dialog > footer { display: flex; justify-content: flex-end; gap: var(--ui-modal-button-gap); padding: 16px 24px; border-top: 1px solid var(--ui-border); }
+  .internal-pane .settle-dialog > footer .settle-btn { min-width: var(--ui-modal-button-min-width); min-height: var(--ui-modal-button-height); padding: 0 12px; border-radius: var(--ui-radius-control); }
+  .internal-pane .settle-hint, .internal-pane .settle-dialog-intro { margin: 0 0 12px; font-size: 12px; line-height: 1.8; }
+  .internal-pane .settle-hint { color: var(--ui-text-muted); }
+  .internal-pane .settle-options-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  .internal-pane .settle-options-grid label { display: flex; align-items: center; gap: 8px; min-height: 37px; padding: 7px 10px; border: 1px solid var(--ui-border); border-radius: 6px; font-size: 12px; cursor: pointer; }
+  .internal-pane .settle-options-grid label:has(input:checked) { background: var(--ui-primary-soft); color: var(--ui-primary); }
+  .internal-pane .settle-options-grid input { margin: 0; accent-color: var(--ui-primary); }
+  .internal-pane .settle-target-period { display: grid; grid-template-columns: var(--ui-form-label-width) minmax(0, 1fr); gap: var(--ui-form-field-gap); align-items: start; margin-bottom: 12px; }
+  .internal-pane .settle-target-period label { padding-top: 10px; font-size: 13px; font-weight: 500; }
+  .internal-pane .settle-target-period label span { color: var(--ui-danger); }
+  .internal-pane .settle-target-period input { width: 100%; min-width: 0; min-height: var(--ui-form-control-height); padding: 0 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface); color: var(--ui-text-primary); font: 13px/1.5 var(--ui-font-sans); }
+  .internal-pane .settle-target-period input:focus { border-color: var(--ui-primary); outline: none; box-shadow: 0 0 0 3px var(--ui-focus-color); }
+  .internal-pane .settle-target-period input[aria-invalid="true"] { border-color: var(--ui-danger); }
+  .internal-pane .settle-target-period input[readonly] { background: var(--ui-page-bg); }
+  .internal-pane .settle-target-period input[readonly]::-webkit-calendar-picker-indicator { display: none; }
+  .internal-pane .settle-target-period .settle-hint { margin: 5px 0 0; font-size: 11px; }
+  .internal-pane .settle-drop { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px; border: 1px dashed var(--ui-border); border-radius: 6px; background: var(--ui-page-bg); }
+  .internal-pane .settle-drop.is-over { border-color: var(--ui-primary); background: var(--ui-primary-soft); }
+  .internal-pane .settle-upload-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-surface); color: var(--ui-primary); }
+  .internal-pane .settle-upload-icon svg { width: 19px; height: 19px; }
+  .internal-pane .settle-file-info { flex: 1; min-width: 0; }
+  .internal-pane .settle-file-info strong, .internal-pane .settle-file-info span { display: block; }
+  .internal-pane .settle-file-info strong { color: var(--ui-text-primary); font-size: 13px; font-weight: 550; overflow-wrap: anywhere; }
+  .internal-pane .settle-file-info span { color: var(--ui-text-muted); font-size: 11px; margin-top: 2px; }
+  .internal-pane .settle-sample-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
+  .internal-pane .settle-feedback { padding: 10px 12px; margin-top: 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-page-bg); font-size: 12px; }
+  .internal-pane .settle-error { background: var(--ui-danger-bg); color: var(--ui-danger); }
+  .internal-pane .settle-warning { background: var(--ui-gold-bg); color: var(--ui-text-secondary); }
+  .internal-pane .settle-feedback ul { margin: 6px 0 0; padding-left: 18px; }
+  .internal-pane .settle-feedback p { margin: 0; }
+  .internal-pane .settle-preview { margin-top: 16px; }
+  .internal-pane .settle-preview-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 10px; font-size: 12px; }
+  .internal-pane .settle-preview-head strong { color: var(--ui-text-primary); font-weight: 550; }
+  .internal-pane .settle-preview .settle-table-wrap, .internal-pane .settle-dialog-detail .settle-table-wrap { border: 1px solid var(--ui-border); border-radius: var(--ui-radius-control); }
+  .internal-pane .settle-preview .settle-table { min-width: 550px; }
+  .internal-pane .settle-detail-table { min-width: 830px; }
+  .internal-pane .settle-dialog .settle-table td { height: 48px; }
+  .internal-pane .settle-dialog .settle-table tr:last-child td { border-bottom: 0; }
+  .internal-pane .settle-notice { position: fixed; z-index: var(--ui-z-toast); left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 80vw; padding: 11px 18px; border-radius: 7px; background: var(--ui-sidebar-bg); color: var(--ui-surface); font-size: 12px; }
+  @media (max-width: 1279px) { .internal-pane .settle-filters { grid-template-columns: repeat(var(--ui-filter-grid-columns-medium), minmax(0, 1fr)); } }
+  @media (max-width: 1150px) { .internal-pane { grid-template-columns: var(--ui-sidebar-width-small) minmax(0, 1fr); } }
+  @media (max-width: 1099px) { .internal-pane .settle-filters { grid-template-columns: repeat(var(--ui-filter-grid-columns-small), minmax(0, 1fr)); } }
+  @media (max-width: 899px) {
+    .internal-pane .settle-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .internal-pane .settle-dialog { max-width: calc(100vw - 32px); }
+  }
+  @media (max-width: 640px) {
+    .internal-pane { display: block; }
+    .internal-pane .settle-side { display: none; }
+    .internal-pane .settle-main { padding: 14px; }
+  }
+  @media (max-width: 520px) {
+    .internal-pane .settle-dialog { width: calc(100vw - 24px); max-width: calc(100vw - 24px); }
+    .internal-pane .settle-dialog > header, .internal-pane .settle-dialog > footer, .internal-pane .settle-dialog-body { padding: 16px; }
+    .internal-pane .settle-options-grid, .internal-pane .settle-target-period { grid-template-columns: 1fr; }
+    .internal-pane .settle-target-period { gap: 5px; }
+    .internal-pane .settle-target-period label { padding-top: 0; }
+    .internal-pane .settle-drop { align-items: start; flex-wrap: wrap; }
+    .internal-pane .settle-file-info { flex: 1 1 calc(100% - 52px); }
+  }
+
+    /* Merchant settlement visual refinement · V1.9 layout polish */
+    .merchant-card {
+      padding: 32px 36px 22px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(41, 52, 70, .06);
+    }
+    .merchant-content { width: min(100%, 1040px); }
+    .merchant-heading { margin-bottom: 20px; align-items: flex-start; }
+    .merchant-card h1 { color: var(--ui-text-primary); font-size: 24px; line-height: 30px; letter-spacing: -.01em; }
+    .merchant-card h1 .merchant-en { margin-top: 2px; color: var(--ui-text-secondary); font-size: 13px; letter-spacing: 0; }
+    .merchant-heading .merchant-export-button { min-height: 36px; padding: 5px 12px; }
+    .merchant-filter {
+      align-items: center;
+      gap: 10px 20px;
+      width: fit-content;
+      min-width: 430px;
+      max-width: 100%;
+      min-height: 64px;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      border-color: var(--ui-border);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .merchant-filter-label {
+      display: flex;
+      min-width: 112px;
+      flex-direction: column;
+      gap: 1px;
+      color: var(--ui-text-primary);
+      font-size: 13px;
+      line-height: 20px;
+    }
+    .merchant-filter-label .merchant-en { color: var(--ui-text-muted); font-size: 11px; font-weight: 400; line-height: 17px; }
+    .merchant-modes {
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--ui-border);
+      border-radius: 7px;
+      background: #fff;
+    }
+    .merchant-modes label span {
+      min-width: 74px;
+      padding: 6px 10px;
+      border-color: transparent;
+      color: var(--ui-text-secondary);
+      text-align: center;
+      line-height: 18px;
+    }
+    .merchant-modes label:hover span { color: #a91b47; background: #fff8fa; }
+    .merchant-modes input:checked + span {
+      border-color: #edbfd0;
+      background: #fff0f5;
+      color: #a91b47;
+      box-shadow: 0 1px 2px rgba(169, 27, 71, .06);
+    }
+    .merchant-modes label .merchant-en { color: inherit; font-size: 11px; line-height: 16px; }
+    .merchant-results { min-height: 180px; }
+    .merchant-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 240px;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 8px;
+      padding: 10px 16px 9px;
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--ui-text-secondary);
+      font-size: 12px;
+      line-height: 18px;
+    }
+    .merchant-columns > span { display: flex; flex-direction: column; gap: 0; }
+    .merchant-columns > :last-child { align-items: flex-end; text-align: right; }
+    .merchant-columns .merchant-en { color: var(--ui-text-muted); font-size: 11px; line-height: 16px; font-weight: 400; }
+    .merchant-columns > :last-child .merchant-en { max-width: 25ch; }
+    .merchant-statements { gap: 10px; }
+    .merchant-statement {
+      border-color: var(--ui-border);
+      border-radius: 9px;
+      box-shadow: 0 1px 4px rgba(41, 52, 70, .035);
+    }
+    .merchant-statement-header {
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 10px 16px;
+      min-height: 58px;
+      padding: 10px 16px;
+      border-bottom-color: #f0e1e7;
+      background: linear-gradient(90deg, #fff8fa 0%, #fff 78%);
+      box-shadow: inset 3px 0 #e79ab4;
+    }
+    .merchant-statement h2 { color: var(--ui-text-primary); font-size: 15px; line-height: 20px; }
+    .merchant-statement h2 .merchant-en { color: var(--ui-text-muted); font-size: 11px; line-height: 16px; font-weight: 400; }
+    .merchant-statement-total {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      align-items: center;
+      gap: 0 8px;
+      width: 330px;
+      color: var(--ui-text-secondary);
+      font-size: 11px;
+      line-height: 16px;
+    }
+    .merchant-statement-total > span:first-child { display: flex; flex-direction: column; align-items: flex-end; gap: 0; }
+    .merchant-statement-total > span:first-child .merchant-en { color: var(--ui-text-muted); font-size: 10px; line-height: 14px; font-weight: 400; }
+    .merchant-statement-amounts { justify-content: flex-start; gap: 6px; }
+    .merchant-statement-amounts strong {
+      padding: 3px 8px;
+      border-color: var(--ui-border);
+      border-radius: 5px;
+      background: #f8fafc;
+      color: var(--ui-text-primary);
+      font-size: 15px;
+      line-height: 20px;
+      letter-spacing: .01em;
+      min-width: 100px;
+      text-align: right;
+    }
+    .merchant-currency-pending { color: var(--ui-text-muted); font-size: 10px; }
+    .merchant-statement table { font-size: 13px; }
+    .merchant-statement td {
+      min-height: 0;
+      padding: 9px 16px;
+      color: var(--ui-text-primary);
+      line-height: 22px;
+    }
+    .merchant-statement td:last-child { width: 240px; color: var(--ui-text-secondary); }
+    .merchant-statement tbody tr:hover { background: var(--ui-primary-soft); }
+    .merchant-page { min-height: 52px; color: var(--ui-text-muted); }
+    @media (max-width: 760px) {
+      .merchant-card { padding: 24px 20px 14px; }
+      .merchant-content { width: 100%; }
+      .merchant-filter { align-items: flex-start; }
+      .merchant-modes { flex: 1 1 auto; }
+      .merchant-columns { grid-template-columns: minmax(0, 1fr) 180px; }
+      .merchant-statement td:last-child { width: 180px; }
+    }
+    @media (max-width: 460px) {
+      .merchant-card { padding: 22px 16px 10px; }
+      .merchant-filter { width: 100%; min-width: 0; gap: 10px; }
+      .merchant-filter-label { min-width: 100%; }
+      .merchant-modes { width: 100%; }
+      .merchant-modes label { flex: 1 1 0; }
+      .merchant-modes label span { min-width: 0; padding-inline: 5px; }
+      .merchant-columns { grid-template-columns: minmax(0, 1fr) 150px; gap: 8px; padding-inline: 12px; }
+      .merchant-columns > :last-child .merchant-en { max-width: 20ch; }
+      .merchant-statement-header, .merchant-statement td { padding-inline: 12px; }
+      .merchant-statement-header { grid-template-columns: 1fr; gap: 6px; }
+      .merchant-statement-total { width: 100%; grid-template-columns: 1fr; justify-content: flex-start; text-align: left; }
+      .merchant-statement-total > span:first-child { align-items: flex-start; }
+      .merchant-statement-amounts { justify-content: flex-start; }
+      .merchant-statement td:last-child { width: 150px; }
+    }
+
+  </style>
+
+<script>
+const settlementAmountLabel = "分成收益-未抵保底";
+document.addEventListener("DOMContentLoaded", () => {
+  const privatePane = document.getElementById("internal-pane");
+  const get = (id) => privatePane.querySelector("#settle-" + id);
+  const app = window.settlementDemo;
+  const operatorSelect = document.getElementById("demo-operator");
+
+  function renderOperator() {
+    get("operator-name").textContent = operatorSelect.value;
+    get("operator-avatar").textContent = operatorSelect.value.charAt(0);
+  }
+
+  operatorSelect.addEventListener("change", renderOperator);
+  renderOperator();
+  const headers = ["书籍id", "cpid", settlementAmountLabel, "币种", "结算周期", "合作方名称", "cp名称", "合作方账号"];
+  // ISO 4217 Currency and Funds codes, SIX List One dated 2026-09-17. Excludes testing and no-currency markers.
+  const currencyCodes = new Set(`
+    AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BOV BRL BSD BTN BWP
+    BYN BZD CAD CDF CHE CHF CHW CLF CLP CNY COP COU CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN
+    ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK
+    JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD
+    MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP
+    PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP
+    SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VED VES VND VUV
+    WST XAD XAF XAG XAU XBA XBB XBC XBD XCD XCG XDR XOF XPD XPF XPT XSU XUA YER ZAR ZMW ZWG
+  `.trim().split(/\s+/));
+  const samplePeriodIndex = headers.indexOf("结算周期");
+  const sampleAccountIndex = headers.indexOf("合作方账号");
+  const sampleRecords = [
+    ["1001", "401", "248.50", "USD", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"],
+    ["1002", "401", "136.20", "CNY", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"],
+    ["2001", "402", "312.80", "USD", "2026-12", "青禾文化", "青禾文化书库", "partner-demo-b"]
+  ];
+  const supplementSamples = [
+    [
+      ["3001", "403", "268.60", "USD", "2026-12", "云帆文化", "云帆文化书库", "partner-demo-c"],
+      ["1003", "401", "158.40", "USD", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"]
+    ],
+    [["2002", "402", "146.20", "EUR", "2026-12", "青禾文化", "青禾文化书库", "partner-demo-b"]]
+  ];
+  function sampleCsv(period, sourceRows) {
+    const records = sourceRows.map((row) => row.map((value, index) => index === samplePeriodIndex ? period : value));
+    return [headers, ...records].map((row) => row.join(",")).join("\r\n");
+  }
+  const books = new Map([
+    ["1001", { name: "纸上微光", cpId: "401" }],
+    ["1002", { name: "海风来信", cpId: "401" }],
+    ["1003", { name: "白昼来信", cpId: "401" }],
+    ["2001", { name: "山间邮局", cpId: "402" }],
+    ["2002", { name: "北岸书简", cpId: "402" }],
+    ["3001", { name: "云端来信", cpId: "403" }]
+  ]);
+  const accountCps = new Map([["partner-demo-a", "401"], ["partner-demo-b", "402"], ["partner-demo-c", "403"]]);
+  const periodFormat = /^\d{4}-(0[1-9]|1[0-2])$/;
+  const dateFormat = new Intl.DateTimeFormat("zh-CN", {
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  });
+  const statusNames = { draft: "待锁账", locked: "已锁账" };
+  const pendingFilters = { period: "", status: "" };
+  const activeFilters = { period: "", status: "" };
+  const filterEnabled = { period: true, status: true };
+  const perPage = 10;
+  let page = 1;
+  let fileVersion = 0;
+  let selectedFile = null;
+  let selectedCsv = null;
+  let importConfirmation = null;
+  let replaceTarget = null;
+  let supplementTarget = null;
+  let lockTarget = null;
+  let deleteTarget = null;
+  let noticeTimer;
+
+  const node = (tag, value, className) => {
+    const el = document.createElement(tag);
+    if (value !== undefined) el.textContent = value;
+    if (className) el.className = className;
+    return el;
+  };
+  const button = (label, handler, className = "settle-btn") => {
+    const el = node("button", label, className);
+    el.type = "button";
+    el.addEventListener("click", handler);
+    return el;
+  };
+  const countAccounts = (rows) => new Set(rows.map((row) => row.account)).size;
+  const matchesDraft = (batch, importedAt) => batch?.status === "draft" && batch.importedAt === importedAt;
+  const batchPeriod = (id, batch) => batch.period ?? id.split("#", 1)[0];
+  const batchNumber = (batch) => batch.batchNo ?? 1;
+  const batchName = (batch) => batchNumber(batch) === 1 ? "首批" : "补录 " + (batchNumber(batch) - 1);
+  const batchLabel = (id, batch) => batchPeriod(id, batch) + " · " + batchName(batch);
+  const rowKey = (account, bookId) => JSON.stringify([account, bookId]);
+  const timeLabel = (time) => time ? dateFormat.format(new Date(time)) : "—";
+  const statusTag = (status) => {
+    const el = node("span", statusNames[status], "settle-status");
+    el.dataset.status = status;
+    return el;
+  };
+
+  function knownPeriods() {
+    return [...new Set(Object.entries(app.getPeriods()).map(([id, batch]) => batchPeriod(id, batch)))].sort().reverse();
+  }
+
+  function periodRowKeys(batches, period, excludedId) {
+    const keys = new Map();
+    for (const [id, batch] of Object.entries(batches)) {
+      if (id === excludedId || batchPeriod(id, batch) !== period) continue;
+      if (batch.status !== "draft" && batch.status !== "locked") continue;
+      for (const row of batch.rows) keys.set(rowKey(row.account, row.bookId), batchName(batch));
+    }
+    return keys;
+  }
+
+  function conflictingRows(rows, batches, period, excludedId) {
+    const prior = periodRowKeys(batches, period, excludedId);
+    const errors = [];
+    for (const row of rows) {
+      const existingBatch = prior.get(rowKey(row.account, row.bookId));
+      if (!existingBatch) continue;
+      const line = row.sourceLine ? "第 " + row.sourceLine + " 行 · " : "";
+      errors.push(line + row.account + " 的书籍id " + row.bookId + " 已存在于本周期的「" + existingBatch + "」。");
+    }
+    return errors;
+  }
+
+  function supplementalImport() {
+    return Boolean(supplementTarget || (replaceTarget && replaceTarget.batchId !== replaceTarget.period));
+  }
+
+  function validSupplementBase(base) {
+    return base?.status === "locked" &&
+      base.importedAt === supplementTarget.importedAt &&
+      base.lockedAt === supplementTarget.lockedAt;
+  }
+
+  function openDialog(dialog, trigger) {
+    const originalOverflow = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = "hidden";
+    dialog.addEventListener("close", () => {
+      document.body.style.overflow = originalOverflow;
+      const focusTarget = trigger.isConnected ? trigger : get("import");
+      focusTarget.focus({ preventScroll: true });
+    }, { once: true });
+  }
+
+  privatePane.querySelectorAll("[data-close]").forEach((control) => {
+    control.addEventListener("click", () => control.closest("dialog").close());
+  });
+
+  function showNotice(message) {
+    const notice = get("notice");
+    notice.textContent = message;
+    notice.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { notice.hidden = true; }, 4000);
+  }
+
+  function selectOptions(key) {
+    if (key === "status") return [["", "全部"], ...Object.entries(statusNames)];
+    return [["", "全部"], ...knownPeriods().map((period) => [period, period])];
+  }
+
+  function closeSelect(control, restoreFocus = false) {
+    control.querySelector(".settle-options").hidden = true;
+    const trigger = control.querySelector(".settle-select-trigger");
+    trigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus) trigger.focus();
+  }
+
+  function closeAllSelects() {
+    privatePane.querySelectorAll(".settle-select").forEach((control) => closeSelect(control));
+  }
+
+  function updateFilterValues() {
+    for (const key of Object.keys(pendingFilters)) {
+      const option = selectOptions(key).find(([value]) => value === pendingFilters[key]);
+      get(key + "-value").textContent = option?.[1] ?? "全部";
+    }
+    const count = Object.values(activeFilters).filter(Boolean).length;
+    get("filter-count").textContent = count;
+    get("filter-count").hidden = !count;
+    get("filter-count").setAttribute("aria-label", "已生效 " + count + " 项");
+  }
+
+  function openSelect(control, focusLast = false) {
+    closeAllSelects();
+    const key = control.dataset.select;
+    const trigger = control.querySelector(".settle-select-trigger");
+    const list = control.querySelector(".settle-options");
+    const options = selectOptions(key).map(([value, label]) => {
+      const option = button(label, () => {
+        pendingFilters[key] = value;
+        updateFilterValues();
+        closeSelect(control, true);
+      });
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", String(value === pendingFilters[key]));
+      option.tabIndex = -1;
+      if (value === pendingFilters[key]) {
+        const mark = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        mark.setAttribute("viewBox", "0 0 24 24");
+        mark.setAttribute("fill", "none");
+        mark.setAttribute("aria-hidden", "true");
+        const tick = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        tick.setAttribute("d", "m5 12 4 4L19 6");
+        mark.append(tick);
+        option.append(mark);
+      }
+      return option;
+    });
+    list.replaceChildren(...options);
+    list.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    const initial = focusLast ? options.at(-1) : list.querySelector('[aria-selected="true"]') || options[0];
+    initial.focus({ preventScroll: true });
+  }
+
+  privatePane.querySelectorAll(".settle-select").forEach((control) => {
+    const trigger = control.querySelector(".settle-select-trigger");
+    const list = control.querySelector(".settle-options");
+    trigger.addEventListener("click", () => {
+      if (list.hidden) openSelect(control);
+      else closeSelect(control);
+    });
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      openSelect(control, event.key === "ArrowUp");
+    });
+    list.addEventListener("keydown", (event) => {
+      const options = [...list.querySelectorAll('[role="option"]')];
+      const current = options.indexOf(document.activeElement);
+      if (event.key === "Escape" || event.key === "Tab") {
+        closeSelect(control, true);
+        if (event.key === "Escape") event.preventDefault();
+        return;
+      }
+      const indexByKey = { ArrowUp: Math.max(0, current - 1), ArrowDown: Math.min(options.length - 1, current + 1), Home: 0, End: options.length - 1 };
+      if (Object.hasOwn(indexByKey, event.key)) {
+        event.preventDefault();
+        options[indexByKey[event.key]].focus();
+      }
+    });
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!event.target.closest(".internal-pane .settle-select")) closeAllSelects();
+  });
+  window.addEventListener("resize", closeAllSelects);
+
+  get("collapse").addEventListener("click", () => {
+    closeAllSelects();
+    const filters = get("filters");
+    filters.hidden = !filters.hidden;
+    get("collapse").setAttribute("aria-expanded", String(!filters.hidden));
+    get("collapse").firstChild.nodeValue = filters.hidden ? "展开" : "收起";
+  });
+
+  get("configure").addEventListener("click", (event) => {
+    for (const key of Object.keys(filterEnabled)) get("configure-" + key).checked = filterEnabled[key];
+    get("filter-apply").disabled = false;
+    openDialog(get("filter-dialog"), event.currentTarget);
+  });
+
+  get("filter-dialog").addEventListener("change", () => {
+    get("filter-apply").disabled = !get("configure-period").checked && !get("configure-status").checked;
+  });
+
+  get("filter-apply").addEventListener("click", () => {
+    for (const key of Object.keys(filterEnabled)) {
+      filterEnabled[key] = get("configure-" + key).checked;
+      privatePane.querySelector('[data-filter="' + key + '"]').hidden = !filterEnabled[key];
+      if (!filterEnabled[key]) pendingFilters[key] = activeFilters[key] = "";
+    }
+    page = 1;
+    updateFilterValues();
+    renderBatches();
+    get("filter-dialog").close();
+  });
+
+  get("filters").addEventListener("submit", (event) => {
+    event.preventDefault();
+    Object.assign(activeFilters, pendingFilters);
+    page = 1;
+    updateFilterValues();
+    renderBatches();
+  });
+
+  get("reset-filters").addEventListener("click", () => {
+    for (const key of Object.keys(pendingFilters)) pendingFilters[key] = activeFilters[key] = "";
+    page = 1;
+    updateFilterValues();
+    renderBatches();
+  });
+
+  function batchOperators(batch) {
+    const cell = node("td");
+    const people = node("dl", undefined, "settle-batch-operators");
+    const locked = batch.status === "locked";
+    const operations = [
+      ["导入人", batch.importedBy, "未记录"],
+      ["锁账人", locked ? batch.lockedBy : null, locked ? "未记录" : "—"]
+    ];
+    for (const [label, person, empty] of operations) {
+      const value = node("dd", person || empty);
+      if (!person) value.dataset.missing = "";
+      people.append(node("dt", label), value);
+    }
+    cell.append(people);
+    return cell;
+  }
+
+  function renderBatches() {
+    const batches = Object.entries(app.getPeriods()).sort(([aId, a], [bId, b]) =>
+      batchPeriod(bId, b).localeCompare(batchPeriod(aId, a)) || batchNumber(a) - batchNumber(b)
+    );
+    const visible = batches.filter(([id, batch]) =>
+      (!activeFilters.period || batchPeriod(id, batch) === activeFilters.period) &&
+      (!activeFilters.status || batch.status === activeFilters.status)
+    );
+    const pageCount = Math.max(1, Math.ceil(visible.length / perPage));
+    page = Math.min(page, pageCount);
+    const body = get("rows");
+    body.replaceChildren();
+
+    if (!visible.length) {
+      const row = node("tr");
+      const cell = node("td", undefined, "settle-empty");
+      cell.colSpan = 9;
+      cell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h3"/></svg>';
+      const title = batches.length ? "没有匹配的结算单" : "暂无结算单";
+      const detail = batches.length ? "可调整筛选条件后重新搜索。" : "点击「导入原始数据」创建待锁账批次。";
+      cell.append(node("strong", title), node("span", detail));
+      row.append(cell);
+      body.append(row);
+    }
+
+    for (const [batchId, batch] of visible.slice((page - 1) * perPage, page * perPage)) {
+      const period = batchPeriod(batchId, batch);
+      const row = node("tr");
+      row.dataset.batchId = batchId;
+      const status = node("td");
+      status.append(statusTag(batch.status));
+      const actions = node("td");
+      const actionGroup = node("div", undefined, "settle-action-group");
+      actionGroup.append(button("查看明细", (event) => showDetails(batchId, batch, event.currentTarget), "settle-link"));
+      if (batch.status === "draft") {
+        actionGroup.append(
+          button("替换数据", (event) => showImport(event.currentTarget, { kind: "replace", period, batchId, importedAt: batch.importedAt, label: batchLabel(batchId, batch) }), "settle-link"),
+          button("删除草稿", (event) => showDelete(batchId, batch, event.currentTarget), "settle-link settle-danger"),
+          button("确认锁账", (event) => showLock(batchId, batch, event.currentTarget), "settle-link")
+        );
+      } else if (batchId === period && batch.status === "locked") {
+        actionGroup.append(button("补录结算单", (event) => showImport(event.currentTarget, {
+          kind: "supplement", period, importedAt: batch.importedAt, lockedAt: batch.lockedAt
+        }), "settle-link"));
+      }
+      actions.append(actionGroup);
+      row.append(
+        node("td", period, "settle-name"),
+        node("td", batchName(batch)),
+        node("td", batch.rows.length),
+        node("td", countAccounts(batch.rows)),
+        status,
+        node("td", timeLabel(batch.importedAt)),
+        node("td", timeLabel(batch.lockedAt)),
+        batchOperators(batch),
+        actions
+      );
+      body.append(row);
+    }
+
+    const pagination = get("pagination");
+    pagination.replaceChildren(node("span", "共 " + visible.length + " 条记录"));
+    if (visible.length) {
+      const previous = button("上一页", () => { page -= 1; renderBatches(); });
+      const next = button("下一页", () => { page += 1; renderBatches(); });
+      const current = node("span", page, "settle-page-number");
+      current.setAttribute("aria-current", "page");
+      previous.disabled = page <= 1;
+      next.disabled = page >= pageCount;
+      pagination.append(previous, current, next);
+    }
+  }
+
+  function detailTable(rows, preview = false) {
+    const wrap = node("div", undefined, "settle-table-wrap");
+    wrap.tabIndex = 0;
+    wrap.setAttribute("aria-label", preview ? "导入预览表格" : "结算明细表格");
+    const table = node("table", undefined, preview ? "settle-table" : "settle-table settle-detail-table");
+    const head = node("thead");
+    const headRow = node("tr");
+    const body = node("tbody");
+    const columns = preview
+      ? [["书籍名", "bookName"], [settlementAmountLabel, "amount"], ["币种", "currency"], ["合作方账号", "account"]]
+      : [["书籍id", "bookId"], ["书籍名", "bookName"], ["cpid", "cpId"], [settlementAmountLabel, "amount"], ["币种", "currency"], ["结算周期", "period"], ["合作方名称", "partnerName"], ["cp名称", "cpName"], ["合作方账号", "account"]];
+    const cellClass = (key) => ({
+      bookName: "settle-text-left settle-name",
+      partnerName: "settle-text-left",
+      cpName: "settle-text-left",
+      bookId: "settle-mono",
+      cpId: "settle-mono",
+      currency: "settle-mono",
+      account: "settle-mono"
+    })[key];
+    for (const [title, key] of columns) {
+      const col = node("th", title, cellClass(key));
+      col.scope = "col";
+      headRow.append(col);
+    }
+    head.append(headRow);
+    for (const item of rows) {
+      const row = node("tr");
+      for (const [, key] of columns) {
+        const value = key === "currency" ? (item.currency || "待确认") : item[key];
+        row.append(node("td", value, cellClass(key)));
+      }
+      body.append(row);
+    }
+    table.append(head, body);
+    wrap.append(table);
+    return wrap;
+  }
+
+  function showDetails(batchId, batch, trigger) {
+    const summary = node("div", undefined, "settle-preview-head");
+    summary.append(node("strong", batchLabel(batchId, batch)), statusTag(batch.status), node("span", batch.rows.length + " 条明细 · " + countAccounts(batch.rows) + " 个合作方账号"));
+    get("detail-body").replaceChildren(summary, detailTable(batch.rows));
+    openDialog(get("detail-dialog"), trigger);
+  }
+
+  function showLock(batchId, batch, trigger) {
+    lockTarget = { batchId, importedAt: batch.importedAt };
+    get("lock-summary").textContent = "拟锁账批次 " + batchLabel(batchId, batch) + "，共 " + batch.rows.length + " 条明细，涉及 " + countAccounts(batch.rows) + " 个合作方账号。";
+    get("lock-error").hidden = true;
+    get("lock-submit").disabled = false;
+    openDialog(get("lock-dialog"), trigger);
+  }
+
+  get("lock-submit").addEventListener("click", () => {
+    const { batchId, importedAt } = lockTarget;
+    const batches = app.getPeriods();
+    const batch = batches[batchId];
+    const indicate = (message) => {
+      get("lock-error").textContent = message;
+      get("lock-error").hidden = false;
+    };
+    if (!matchesDraft(batch, importedAt)) {
+      indicate("当前批次已变更。请关闭弹窗并查看最新批次。");
+      get("lock-submit").disabled = true;
+      return;
+    }
+    const period = batchPeriod(batchId, batch);
+    const conflicts = conflictingRows(batch.rows, batches, period, batchId);
+    if (conflicts.length) {
+      indicate("明细与本周期其他批次重复，无法锁账。 " + conflicts[0]);
+      return;
+    }
+    get("lock-submit").disabled = true;
+    try {
+      app.setPeriod(batchId, {
+        ...batch, period, batchNo: batchNumber(batch), status: "locked",
+        lockedAt: new Date().toISOString(), lockedBy: operatorSelect.value
+      });
+      get("lock-dialog").close();
+      showNotice(batchLabel(batchId, batch) + " 已锁账，合作方可查看结算单。");
+    } catch {
+      get("lock-submit").disabled = false;
+      indicate("锁账失败，数据仍为待锁账。请重试。");
+    }
+  });
+
+  function showDelete(batchId, batch, trigger) {
+    const label = batchLabel(batchId, batch);
+    deleteTarget = { batchId, label, importedAt: batch.importedAt };
+    get("delete-summary").textContent = "删除 " + label + " 的待锁账草稿？该草稿包含 " + batch.rows.length + " 条明细。";
+    get("delete-error").hidden = true;
+    get("delete-submit").disabled = false;
+    openDialog(get("delete-dialog"), trigger);
+  }
+
+  get("delete-submit").addEventListener("click", () => {
+    const { batchId, label, importedAt } = deleteTarget;
+    const submit = get("delete-submit");
+    const indicate = (message) => {
+      get("delete-error").textContent = message;
+      get("delete-error").hidden = false;
+    };
+    const staleMessage = "当前批次已变更。请关闭弹窗并查看最新批次。";
+    submit.disabled = true;
+    if (!matchesDraft(app.getPeriods()[batchId], importedAt)) {
+      indicate(staleMessage);
+      return;
+    }
+    try {
+      if (!app.deletePeriod(batchId, importedAt)) {
+        indicate(staleMessage);
+        return;
+      }
+      get("delete-dialog").close();
+      showNotice(label + " 已删除草稿，可重新录入。");
+    } catch {
+      submit.disabled = false;
+      indicate("删除失败，草稿已保留。请重试。");
+    }
+  });
+
+  function parseCsv(text) {
+    const rows = [];
+    let fields = [];
+    let value = "";
+    let line = 1;
+    let rowLine = 1;
+    let quoted = false;
+    let quoteEnded = false;
+    const appendField = () => {
+      fields.push(value.trim());
+      value = "";
+      quoteEnded = false;
+    };
+    const appendRow = () => {
+      appendField();
+      if (fields.some(Boolean)) rows.push({ line: rowLine, fields });
+      fields = [];
+      rowLine = line + 1;
+    };
+    const source = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    for (let i = 0; i < source.length; i += 1) {
+      const char = source[i];
+      if (quoted) {
+        if (char === '"' && source[i + 1] === '"') {
+          value += '"';
+          i += 1;
+        } else if (char === '"') {
+          quoted = false;
+          quoteEnded = true;
+        } else {
+          value += char;
+          if (char === "\n") line += 1;
+        }
+        continue;
+      }
+      if (char === ",") appendField();
+      else if (char === "\n") {
+        appendRow();
+        line += 1;
+      } else if (char === '"' && !quoteEnded && !value.trim()) {
+        value = "";
+        quoted = true;
+      } else if (char === '"' || (quoteEnded && char.trim())) {
+        throw new Error("第 " + line + " 行 CSV 引号格式错误。");
+      } else if (!quoteEnded) {
+        value += char;
+      }
+    }
+    if (quoted) throw new Error("第 " + rowLine + " 行 CSV 引号未闭合。");
+    appendRow();
+    return rows;
+  }
+
+  function validateCsv(text, targetPeriod) {
+    let csv;
+    try {
+      csv = parseCsv(text);
+    } catch (error) {
+      return { errors: [error.message] };
+    }
+    const [header, ...records] = csv;
+    const importedHeaders = header?.fields.map((name, index) =>
+      name === "结算金额" && headers[index] === settlementAmountLabel ? settlementAmountLabel : name);
+    if (importedHeaders?.length !== headers.length || headers.some((name, index) => importedHeaders[index] !== name)) {
+      return { errors: ["表头需按顺序包含 " + headers.join("、") + "。"] };
+    }
+    if (!records.length) return { errors: ["文件没有结算明细。"] };
+
+    const errors = [];
+    const rows = [];
+    const lineKeys = new Map();
+    const targetMonth = Number(targetPeriod.slice(5));
+
+    for (const record of records) {
+      const { line, fields: values } = record;
+      const lineError = (message) => errors.push("第 " + line + " 行 · " + message);
+      if (values.length !== headers.length) {
+        lineError("列数有误，应为 " + headers.length + " 列。");
+        continue;
+      }
+      const empty = headers.filter((_, index) => !values[index]);
+      if (empty.length) {
+        lineError(empty.join("、") + "必填。");
+        continue;
+      }
+      const [bookId, cpId, amountValue, currencyValue, rawPeriod, partnerName, cpName, account] = values;
+      const currency = /^[A-Za-z]{3}$/.test(currencyValue) ? currencyValue.toUpperCase() : "";
+      const book = books.get(bookId);
+      const assignedCp = accountCps.get(account);
+      if (!book) lineError("未找到该书籍id。");
+      else if (cpId !== book.cpId) lineError("书籍id 与 cpid 的归属不一致。");
+      if (!assignedCp) lineError("合作方账号不存在。");
+      else if (cpId !== assignedCp) lineError("合作方账号未关联该 cpid。");
+      const legacyMonth = /^(0?[1-9]|1[0-2])月$/.exec(rawPeriod);
+      if (!legacyMonth && !periodFormat.test(rawPeriod)) {
+        lineError("结算周期须填写 YYYY-MM 或 M月，例如 2026-12 或 12月。");
+      } else if (legacyMonth ? Number(legacyMonth[1]) !== targetMonth : rawPeriod !== targetPeriod) {
+        lineError("文件结算周期与所选周期 " + targetPeriod + " 不一致。");
+      }
+      if (!/^-?\d+(\.\d{1,2})?$/.test(amountValue)) lineError(settlementAmountLabel + "须为数字，最多两位小数。");
+      if (!currencyCodes.has(currency)) lineError("币种须填写有效的 ISO 4217 代码，例如 USD、CNY、EUR。");
+      const key = rowKey(account, bookId);
+      if (lineKeys.has(key)) lineError("与第 " + lineKeys.get(key) + " 行的账号和书籍id 重复。");
+      else lineKeys.set(key, line);
+      const [amountUnits, amountCents = ""] = amountValue.split(".");
+      const amount = amountUnits + "." + amountCents.padEnd(2, "0");
+      rows.push({ bookId, bookName: book?.name, cpId, amount, currency, period: targetPeriod, rawPeriod, partnerName, cpName, account, sourceLine: line });
+    }
+    if (errors.length) return { errors };
+    return { rows, period: targetPeriod };
+  }
+
+  function fileFeedback(message, kind, details = []) {
+    const feedback = get("file-feedback");
+    feedback.hidden = !message;
+    feedback.className = "settle-feedback" + (kind ? " settle-" + kind : "");
+    feedback.replaceChildren();
+    if (message) feedback.append(node("p", message));
+    if (details.length) {
+      const list = node("ul");
+      for (const detail of details.slice(0, 20)) list.append(node("li", detail));
+      if (details.length > 20) list.append(node("li", "另有 " + (details.length - 20) + " 项问题。"));
+      feedback.append(list);
+    }
+  }
+
+  function importButtonLabel() {
+    if (replaceTarget) return "继续替换";
+    return supplementTarget ? "确认补录" : "确认导入";
+  }
+
+  function resetImport() {
+    fileVersion += 1;
+    selectedFile = null;
+    selectedCsv = null;
+    importConfirmation = null;
+    get("import-period").removeAttribute("aria-invalid");
+    get("file").value = "";
+    get("file-name").textContent = "选择或拖入结算数据文件";
+    get("file-pick").textContent = "选择文件";
+    get("file-pick").removeAttribute("aria-invalid");
+    get("file-remove").hidden = true;
+    get("import-preview").hidden = true;
+    get("import-preview").replaceChildren();
+    get("import-submit").textContent = importButtonLabel();
+    get("import-submit").disabled = true;
+    get("import-submit").removeAttribute("aria-busy");
+    fileFeedback("");
+  }
+
+  function loadParsedCsv(text) {
+    selectedCsv = text;
+    selectedFile = null;
+    importConfirmation = null;
+    get("import-preview").hidden = true;
+    get("import-submit").textContent = importButtonLabel();
+    get("import-submit").disabled = true;
+    get("file-pick").removeAttribute("aria-invalid");
+    const monthInput = get("import-period");
+    const targetPeriod = monthInput.value;
+    if (!monthInput.validity.valid || !periodFormat.test(targetPeriod)) {
+      monthInput.setAttribute("aria-invalid", "true");
+      fileFeedback("请选择结算周期的年份和月份，再校验文件。", "error");
+      return;
+    }
+    monthInput.removeAttribute("aria-invalid");
+    const batches = app.getPeriods();
+    const batchId = replaceTarget?.batchId ?? targetPeriod;
+    const existing = supplementTarget ? undefined : batches[batchId];
+    if (replaceTarget && (targetPeriod !== replaceTarget.period || !matchesDraft(existing, replaceTarget.importedAt))) {
+      fileFeedback("当前草稿已变更，请关闭弹窗并查看最新批次。", "error");
+      return;
+    }
+    if (supplementTarget && (targetPeriod !== supplementTarget.period || !validSupplementBase(batches[targetPeriod]))) {
+      fileFeedback("首批已变更，请关闭弹窗并从最新的首批重新发起补录。", "error");
+      return;
+    }
+    const candidate = validateCsv(text, targetPeriod);
+    if (candidate.errors || existing?.status === "locked") {
+      get("file-pick").setAttribute("aria-invalid", "true");
+      const errors = candidate.errors ?? [targetPeriod + " 已锁账。新增明细可从首批发起「补录结算单」。"];
+      fileFeedback("文件未通过校验，本次未导入任何记录。", "error", errors);
+      return;
+    }
+    const conflicts = conflictingRows(candidate.rows, batches, targetPeriod, supplementTarget ? null : batchId);
+    if (conflicts.length) {
+      get("file-pick").setAttribute("aria-invalid", "true");
+      fileFeedback("明细与本周期其他批次重复，请删除这些行后重新提交。", "error", conflicts);
+      return;
+    }
+    selectedFile = { ...candidate, draftVersion: existing?.importedAt ?? null };
+    if (existing?.status === "draft") {
+      fileFeedback(batchLabel(batchId, existing) + " 已有待锁账草稿，提交时需确认替换。", "warning");
+    } else {
+      fileFeedback("");
+    }
+    const summary = node("div", undefined, "settle-preview-head");
+    const visibleRows = candidate.rows.slice(0, 4);
+    summary.append(node("strong", "校验通过"), node("span", (replaceTarget?.label ?? candidate.period) + " · " + candidate.rows.length + " 条明细 · " + countAccounts(candidate.rows) + " 个合作方账号"));
+    if (candidate.rows.length > visibleRows.length) summary.append(node("span", "预览前 " + visibleRows.length + " 条"));
+    const preview = get("import-preview");
+    preview.replaceChildren(summary, detailTable(visibleRows, true));
+    preview.hidden = false;
+    get("import-submit").disabled = false;
+  }
+
+  function prepareFile(name) {
+    resetImport();
+    get("file-name").textContent = name;
+    get("file-pick").textContent = "重新选择";
+    get("file-remove").hidden = false;
+    return fileVersion;
+  }
+
+  async function readFile(file) {
+    if (!file) return;
+    const version = prepareFile(file.name);
+    if (!/\.csv$/i.test(file.name)) {
+      get("file-pick").setAttribute("aria-invalid", "true");
+      fileFeedback("请选择 UTF-8 编码的 CSV 文件。", "error");
+      return;
+    }
+    get("import-submit").setAttribute("aria-busy", "true");
+    get("import-submit").textContent = "校验中…";
+    try {
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+      if (version === fileVersion) loadParsedCsv(text);
+    } catch {
+      if (version === fileVersion) {
+        get("file-pick").setAttribute("aria-invalid", "true");
+        fileFeedback("无法读取文件。请检查 UTF-8 编码后重新选择。", "error");
+      }
+    } finally {
+      if (version === fileVersion) {
+        get("import-submit").removeAttribute("aria-busy");
+        get("import-submit").textContent = importButtonLabel();
+      }
+    }
+  }
+
+  function showImport(trigger, target = null) {
+    replaceTarget = target?.kind === "replace" ? target : null;
+    supplementTarget = target?.kind === "supplement" ? target : null;
+    resetImport();
+    const monthInput = get("import-period");
+    monthInput.value = target?.period ?? "";
+    monthInput.readOnly = Boolean(target);
+    let title = "导入原始数据";
+    let intro = "一份文件对应一个结算周期。导入后需确认锁账，合作方才能查看。";
+    let hint = "请选择年份和月份。源表若为「12月」，将按所选周期校验。";
+    if (replaceTarget) {
+      title = "替换数据";
+      intro = "上传该批次的完整修正版。替换后，以新文件中的明细为准。";
+      hint = "仅替换「" + target.label + "」的草稿。";
+    } else if (supplementTarget) {
+      title = "补录结算单";
+      intro = "上传本周期需补录的明细。可新增合作方或为已有合作方补录尚未录入的书籍。";
+      hint = "补录将生成独立批次，需要单独确认锁账。";
+    }
+    get("import-title").textContent = title;
+    get("import-intro").textContent = intro;
+    get("period-hint").textContent = hint;
+    openDialog(get("import-dialog"), trigger);
+  }
+
+  get("import").addEventListener("click", (event) => showImport(event.currentTarget));
+  const revalidatePeriod = () => {
+    if (selectedCsv !== null) loadParsedCsv(selectedCsv);
+  };
+  get("import-period").addEventListener("input", revalidatePeriod);
+  get("import-period").addEventListener("change", revalidatePeriod);
+  get("import-dialog").addEventListener("close", () => { fileVersion += 1; });
+  get("file-pick").addEventListener("click", () => get("file").click());
+  get("file").addEventListener("change", () => readFile(get("file").files[0]));
+  get("file-remove").addEventListener("click", () => {
+    resetImport();
+    get("file-pick").focus();
+  });
+  function chooseSample(period) {
+    if (!supplementalImport()) return { name: "结算数据演示样例.csv", text: sampleCsv(period, sampleRecords) };
+    const priorKeys = periodRowKeys(app.getPeriods(), period, replaceTarget?.batchId);
+    for (const group of supplementSamples) {
+      const available = group.filter((row) => !priorKeys.has(rowKey(row[sampleAccountIndex], row[0])));
+      if (available.length) return { name: "补录结算演示样例.csv", text: sampleCsv(period, available) };
+    }
+    fileFeedback("本周期的补录样例已全部使用。", "warning");
+    return null;
+  }
+
+  get("sample-load").addEventListener("click", () => {
+    const monthInput = get("import-period");
+    if (!monthInput.value) monthInput.value = "2026-12";
+    const sample = chooseSample(monthInput.value);
+    if (!sample) return;
+    prepareFile(sample.name);
+    loadParsedCsv(sample.text);
+  });
+  get("sample-download").addEventListener("click", () => {
+    const monthInput = get("import-period");
+    const period = monthInput.validity.valid ? monthInput.value : "2026-12";
+    const sample = chooseSample(period);
+    if (!sample) return;
+    const download = node("a");
+    const url = URL.createObjectURL(new Blob(["\uFEFF", sample.text], { type: "text/csv;charset=utf-8" }));
+    download.href = url;
+    download.download = sample.name;
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  get("drop").addEventListener("dragover", (event) => {
+    event.preventDefault();
+    get("drop").classList.add("is-over");
+  });
+  get("drop").addEventListener("dragleave", () => get("drop").classList.remove("is-over"));
+  get("drop").addEventListener("drop", (event) => {
+    event.preventDefault();
+    get("drop").classList.remove("is-over");
+    if (event.dataTransfer.files.length > 1) {
+      resetImport();
+      fileFeedback("每次仅可导入一份结算文件。", "error");
+      return;
+    }
+    readFile(event.dataTransfer.files[0]);
+  });
+
+  get("import-submit").addEventListener("click", () => {
+    if (!selectedFile) return;
+    const { period, rows, draftVersion } = selectedFile;
+    const batches = app.getPeriods();
+    const targetId = replaceTarget?.batchId ?? period;
+    const existing = supplementTarget ? undefined : batches[targetId];
+    const submit = get("import-submit");
+    const block = (message, details) => {
+      submit.disabled = true;
+      fileFeedback(message, "error", details);
+    };
+    if (supplementTarget && !validSupplementBase(batches[period])) {
+      block("首批已变更，请关闭弹窗并从最新的首批重新发起补录。");
+      return;
+    }
+    if (existing?.status === "locked") {
+      block(period + " 已锁账。新增明细可从首批发起「补录结算单」。");
+      return;
+    }
+    const draftChanged = draftVersion === null ? Boolean(existing) : !matchesDraft(existing, draftVersion);
+    if (draftChanged || (replaceTarget && !matchesDraft(existing, replaceTarget.importedAt))) {
+      block("当前草稿已变更，请关闭弹窗并查看最新批次。");
+      return;
+    }
+    const conflicts = conflictingRows(rows, batches, period, supplementTarget ? null : targetId);
+    if (conflicts.length) {
+      block("明细与本周期其他批次重复，请删除这些行后重新提交。", conflicts);
+      return;
+    }
+    if (existing?.status === "draft" && importConfirmation !== existing.importedAt) {
+      importConfirmation = existing.importedAt;
+      submit.textContent = "确认替换并导入";
+      fileFeedback("将全量替换「" + batchLabel(targetId, existing) + "」的 " + existing.rows.length + " 条明细。取消可保留原批次。", "warning");
+      return;
+    }
+    const batchId = supplementTarget ? period + "#" + crypto.randomUUID() : targetId;
+    const batchNo = supplementTarget
+      ? 1 + Object.entries(batches).reduce((max, [id, batch]) => batchPeriod(id, batch) === period ? Math.max(max, batchNumber(batch)) : max, 1)
+      : existing ? batchNumber(existing) : 1;
+    const entry = {
+      period, batchNo, status: "draft", rows,
+      importedAt: new Date().toISOString(), importedBy: operatorSelect.value,
+      lockedAt: null, lockedBy: null
+    };
+    submit.disabled = true;
+    try {
+      app.setPeriod(batchId, entry);
+      get("import-dialog").close();
+      showNotice(batchLabel(batchId, entry) + " 导入成功，状态为待锁账。");
+    } catch {
+      submit.disabled = false;
+      fileFeedback("导入失败，请重试。", "error");
+    }
+  });
+
+  window.addEventListener("settlementchange", () => {
+    const periods = knownPeriods();
+    if (pendingFilters.period && !periods.includes(pendingFilters.period)) pendingFilters.period = "";
+    if (activeFilters.period && !periods.includes(activeFilters.period)) activeFilters.period = "";
+    updateFilterValues();
+    renderBatches();
+  });
+  renderBatches();
+});
+</script>
+  <section class="merchant-pane" id="merchant-pane" aria-label="版权合作平台 / Copyright Partner Portal" hidden>
+    <header class="merchant-topbar">
+      <div class="merchant-brand"><span class="merchant-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4c2-1 5-.8 8.6 1.2 3.6 2 5.4 4.5 5.4 6.8s-1.8 4.8-5.4 6.8C11 20.8 8 21 6 20c-2-1.2-2-4.6-2-8s0-6.8 2-8Z"/><path d="m9 8 6 4-6 4Z" fill="currentColor" stroke="none"/></svg></span><span class="merchant-brand-label">DramaBox版权合作平台 <span class="merchant-en" lang="en">Copyright Partner Portal</span></span></div>
+      <div class="merchant-account"><span class="merchant-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg></span><span id="merchant-account-name">星河阅读</span></div>
+    </header>
+    <div class="merchant-layout">
+      <aside class="merchant-sidebar" aria-label="版权合作平台导航 / Copyright Partner Navigation">
+        <button type="button" class="merchant-nav-toggle" id="merchant-nav-toggle" aria-label="收起菜单 / Collapse Menu" aria-controls="merchant-nav" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+        </button>
+        <nav class="merchant-nav" id="merchant-nav" aria-label="平台菜单 / Main Menu">
+          <span title="首页 / Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg><span class="merchant-nav-label">首页 <span class="merchant-en" lang="en">Home</span></span></span>
+          <span title="短剧管理 / Dramas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2v8l-4-2"/></svg><span class="merchant-nav-label">短剧管理 <span class="merchant-en" lang="en">Dramas</span></span></span>
+          <span title="合同管理 / Contracts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12h8m-8 4h8"/></svg><span class="merchant-nav-label">合同管理 <span class="merchant-en" lang="en">Contracts</span></span></span>
+          <a href="#merchant-pane" aria-current="page" aria-label="结算单 / Settlement Statements" title="结算单 / Settlement Statements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8m-8 4h5"/></svg><span class="merchant-nav-label">结算单 <span class="merchant-en" lang="en">Settlement Statements</span></span></a>
+          <span title="账号信息 / Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg><span class="merchant-nav-label">账号信息 <span class="merchant-en" lang="en">Account</span></span></span>
+          <span title="消息中心 / Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16c2-2 2-3 2-7a5 5 0 0 1 10 0c0 4 0 5 2 7zM10 20h4"/></svg><span class="merchant-nav-label">消息中心 <span class="merchant-en" lang="en">Messages</span></span></span>
+        </nav>
+      </aside>
+      <main class="merchant-main">
+        <section class="merchant-card" aria-labelledby="merchant-title">
+          <div class="merchant-content">
+            <div class="merchant-heading">
+              <h1 id="merchant-title">结算单 <span class="merchant-en" lang="en">Settlement Statements</span></h1>
+              <button type="button" class="merchant-export-button" id="merchant-export-open" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m-4-4 4 4 4-4M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg><span>导出季度结算单 <span class="merchant-en" lang="en">Export Quarterly Statement</span></span>
+              </button>
+            </div>
+            <div class="merchant-filter" aria-label="结算周期筛选 / Statement Period Filter">
+              <span class="merchant-filter-label" id="merchant-filter-label">结算周期 <span class="merchant-en" lang="en">Statement Period</span></span>
+              <div class="merchant-modes" role="radiogroup" aria-labelledby="merchant-filter-label">
+                <label><input class="visually-hidden" type="radio" name="merchant-mode" value="all" checked><span>全部 <span class="merchant-en" lang="en">All</span></span></label>
+                <label><input class="visually-hidden" type="radio" name="merchant-mode" value="year"><span>按年份 <span class="merchant-en" lang="en">By Year</span></span></label>
+                <label><input class="visually-hidden" type="radio" name="merchant-mode" value="month"><span>按月份 <span class="merchant-en" lang="en">By Month</span></span></label>
+              </div>
+              <details class="merchant-picker" id="merchant-picker" hidden>
+                <summary><span id="merchant-picker-label"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <div class="merchant-picker-menu">
+                  <div class="merchant-year-options" id="merchant-year-options" role="group" aria-label="年份多选 / Select Multiple Years"></div>
+                  <div class="merchant-month-picker" id="merchant-month-picker" hidden>
+                    <div class="merchant-month-years" id="merchant-month-years" role="group" aria-label="选择年份 / Select Year"></div>
+                    <div class="merchant-month-grid" id="merchant-month-grid" role="group" aria-label="选择月份 / Select Month"></div>
+                  </div>
+                  <div class="merchant-picker-footer">
+                    <span class="merchant-selection-count" id="merchant-selection-count" aria-live="polite"></span>
+                    <button type="button" id="merchant-clear">清空选择 <span class="merchant-en" lang="en">Clear</span></button>
+                    <button type="button" class="merchant-picker-done" id="merchant-done">完成 <span class="merchant-en" lang="en">Done</span></button>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="merchant-results">
+              <div class="merchant-columns" id="merchant-columns" aria-hidden="true" hidden><span>书籍名 <span class="merchant-en" lang="en">Book Title</span></span><span>分成收益-未抵保底 <span class="merchant-en" lang="en">Revenue Share (Before Minimum Guarantee Offset)</span></span></div>
+              <div class="merchant-statements" id="merchant-statements"></div>
+              <p class="merchant-empty" id="merchant-empty" role="status">暂无结算数据 <span class="merchant-en" lang="en">No settlement data</span></p>
+            </div>
+            <nav class="merchant-page" aria-label="结算明细分页 / Statement Pagination">
+              <span id="merchant-total" role="status">共 0 条 <span class="merchant-en" lang="en">0 records</span></span>
+              <button type="button" id="merchant-prev" aria-label="上一页 / Previous Page" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+              <span id="merchant-page" aria-current="page">1</span>
+              <button type="button" id="merchant-next" aria-label="下一页 / Next Page" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+            </nav>
+          </div>
+        </section>
+      </main>
+    </div>
+    <dialog class="merchant-export-dialog" id="merchant-export-dialog" aria-labelledby="merchant-export-title" aria-describedby="merchant-export-description">
+      <header>
+        <h2 id="merchant-export-title">导出季度结算单 <span class="merchant-en" lang="en">Export Quarterly Statement</span></h2>
+        <p id="merchant-export-description">同一季度的三个月均发布结算单后可导出。 <span class="merchant-en" lang="en">Export is available once statements for all three months of the quarter are published.</span></p>
+      </header>
+      <div class="merchant-export-body">
+        <div class="merchant-export-fields">
+          <div class="merchant-export-field">
+            <label for="merchant-export-year">年份 <span class="merchant-en" lang="en">Year</span></label>
+            <select id="merchant-export-year" autofocus></select>
+          </div>
+          <div class="merchant-export-field">
+            <label for="merchant-export-quarter">季度 <span class="merchant-en" lang="en">Quarter</span></label>
+            <select id="merchant-export-quarter">
+              <option value="1">第一季度 / Q1 (Jan–Mar)</option>
+              <option value="2">第二季度 / Q2 (Apr–Jun)</option>
+              <option value="3">第三季度 / Q3 (Jul–Sep)</option>
+              <option value="4">第四季度 / Q4 (Oct–Dec)</option>
+            </select>
+          </div>
+        </div>
+        <ul class="merchant-export-months" id="merchant-export-months" aria-label="月份发布状态 / Monthly Publication Status" aria-live="polite"></ul>
+        <div class="merchant-export-template">
+          <div>
+            <span class="merchant-export-template-label">演示模板 <span class="merchant-en" lang="en">Demo Template</span></span>
+            <p id="merchant-export-template-help">原模板含邮寄联系方式，演示版只在浏览器本地读取。正式版由后台预置模板，选季度即可下载。 <span class="merchant-en" lang="en">The demo reads the original Excel file in your browser to protect the mailing details. The live portal uses a preset template, so you can download by quarter.</span></p>
+            <p class="merchant-export-template-status" id="merchant-export-template-status" role="status" hidden></p>
+          </div>
+          <button type="button" class="merchant-export-button" id="merchant-export-choose-template" aria-describedby="merchant-export-template-help">选择原 Excel <span class="merchant-en" lang="en">Choose Original Excel</span></button>
+          <input type="file" id="merchant-export-template-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        </div>
+        <p class="merchant-export-feedback" id="merchant-export-feedback" role="status" hidden></p>
+      </div>
+      <footer>
+        <button type="button" class="merchant-export-button" id="merchant-export-cancel">关闭 <span class="merchant-en" lang="en">Close</span></button>
+        <button type="button" class="merchant-export-button merchant-export-primary" id="merchant-export-download" disabled>导出 Excel <span class="merchant-en" lang="en">Download Excel</span></button>
+      </footer>
+    </dialog>
+  </section>
+  <script>
+async function readQuarterSettlementTemplate(file) {
+  const sheetNamespace = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const themeNamespace = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+  const xmlNamespace = 'http://www.w3.org/XML/1998/namespace';
+  const failure = '无法读取结算单模板，请选择原始的 Excel 结算单工作簿。';
+  const unsupported = '此浏览器无法解压结算单模板，请使用新版 Chrome 或 Edge。';
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const parser = new DOMParser();
+  const serializer = new XMLSerializer();
+
+  function requireTemplate(condition) {
+    if (!condition) throw new Error(failure);
+  }
+
+  function children(node, name) {
+    return node ? [...node.children].filter((child) =>
+      child.localName === name && child.namespaceURI === sheetNamespace) : [];
+  }
+
+  function oneChild(node, name) {
+    return children(node, name)[0];
+  }
+
+  function parseXml(markup, root, namespace = sheetNamespace) {
+    requireTemplate(!/<!DOCTYPE/i.test(markup));
+    const xml = parser.parseFromString(markup, 'application/xml');
+    requireTemplate(xml.documentElement.localName === root && xml.documentElement.namespaceURI === namespace);
+    return xml;
+  }
+
+  async function readBytes(from, to) {
+    requireTemplate(Number.isSafeInteger(from) && Number.isSafeInteger(to) && 0 <= from && from <= to && to <= file.size);
+    return new DataView(await file.slice(from, to).arrayBuffer());
+  }
+
+  async function locateParts() {
+    const tailStart = Math.max(file.size - 65557, 0);
+    const tail = await readBytes(tailStart, file.size);
+    let eocd;
+    for (let offset = tail.byteLength - 22; offset >= 0; offset--) {
+      if (tail.getUint32(offset, true) === 0x06054b50 &&
+          offset + 22 + tail.getUint16(offset + 20, true) === tail.byteLength) {
+        eocd = offset;
+        break;
+      }
+    }
+    requireTemplate(eocd !== undefined);
+    const partCount = tail.getUint16(eocd + 10, true);
+    const directoryLength = tail.getUint32(eocd + 12, true);
+    const directoryStart = tail.getUint32(eocd + 16, true);
+    requireTemplate(tail.getUint16(eocd + 4, true) === 0 && tail.getUint16(eocd + 6, true) === 0 &&
+      partCount === tail.getUint16(eocd + 8, true) && partCount !== 65535 &&
+      directoryLength < 16 * 1024 * 1024 && directoryStart + directoryLength <= tailStart + eocd);
+    const directory = await readBytes(directoryStart, directoryStart + directoryLength);
+    const partNames = new Set([
+      'xl/worksheets/sheet1.xml', 'xl/sharedStrings.xml', 'xl/styles.xml', 'xl/theme/theme1.xml'
+    ]);
+    const parts = new Map();
+    let offset = 0;
+
+    for (let index = 0; index < partCount; index++) {
+      requireTemplate(offset + 46 <= directory.byteLength && directory.getUint32(offset, true) === 0x02014b50);
+      const nameLength = directory.getUint16(offset + 28, true);
+      const extraLength = directory.getUint16(offset + 30, true);
+      const commentLength = directory.getUint16(offset + 32, true);
+      const nextOffset = offset + 46 + nameLength + extraLength + commentLength;
+      requireTemplate(nextOffset <= directory.byteLength);
+      const name = new TextDecoder().decode(new Uint8Array(directory.buffer, offset + 46, nameLength));
+      if (partNames.has(name)) {
+        requireTemplate(!parts.has(name));
+        parts.set(name, {
+          flags: directory.getUint16(offset + 8, true),
+          method: directory.getUint16(offset + 10, true),
+          compressedSize: directory.getUint32(offset + 20, true),
+          size: directory.getUint32(offset + 24, true),
+          localOffset: directory.getUint32(offset + 42, true)
+        });
+      }
+      offset = nextOffset;
+    }
+    requireTemplate(parts.has('xl/worksheets/sheet1.xml') &&
+      parts.has('xl/styles.xml') && parts.has('xl/theme/theme1.xml'));
+    return { parts, directoryStart };
+  }
+
+  async function readPart(name, archive) {
+    const part = archive.parts.get(name);
+    if (!part) return null;
+    requireTemplate((part.flags & 1) === 0 && (part.method === 0 || part.method === 8) &&
+      part.size <= 32 * 1024 * 1024 && part.localOffset + 30 <= archive.directoryStart);
+    const local = await readBytes(part.localOffset, part.localOffset + 30);
+    requireTemplate(local.getUint32(0, true) === 0x04034b50 && local.getUint16(6, true) === part.flags &&
+      local.getUint16(8, true) === part.method);
+    const nameLength = local.getUint16(26, true);
+    const start = part.localOffset + 30 + nameLength + local.getUint16(28, true);
+    const localName = await readBytes(part.localOffset + 30, part.localOffset + 30 + nameLength);
+    requireTemplate(decoder.decode(localName) === name && start + part.compressedSize <= archive.directoryStart);
+    if (part.method === 0) {
+      requireTemplate(part.size === part.compressedSize);
+      return decoder.decode(await readBytes(start, start + part.size));
+    }
+
+    let decompressor;
+    try {
+      decompressor = new DecompressionStream('deflate-raw');
+    } catch {
+      throw new Error(unsupported);
+    }
+    const stream = file.slice(start, start + part.compressedSize).stream();
+    const reader = stream.pipeThrough(decompressor).getReader();
+    const bytes = new Uint8Array(part.size);
+    let received = 0;
+    try {
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        requireTemplate(received + chunk.value.length <= bytes.length);
+        bytes.set(chunk.value, received);
+        received += chunk.value.length;
+      }
+      requireTemplate(received === bytes.length);
+      return decoder.decode(bytes);
+    } finally {
+      await reader.cancel().catch(() => {});
+      reader.releaseLock();
+    }
+  }
+
+  try {
+    requireTemplate(file instanceof Blob && file.size >= 22);
+    const archive = await locateParts();
+    const [sheetMarkup, stringMarkup, styleMarkup, theme] = await Promise.all([
+      readPart('xl/worksheets/sheet1.xml', archive),
+      readPart('xl/sharedStrings.xml', archive),
+      readPart('xl/styles.xml', archive),
+      readPart('xl/theme/theme1.xml', archive)
+    ]);
+    const sheet = parseXml(sheetMarkup, 'worksheet');
+    const styles = parseXml(styleMarkup, 'styleSheet');
+    parseXml(theme, 'theme', themeNamespace);
+
+    const shared = stringMarkup ? parseXml(stringMarkup, 'sst').documentElement : null;
+    const stringItems = children(shared, 'si');
+    const root = sheet.documentElement;
+    const sheetData = oneChild(root, 'sheetData');
+    const coordinates = new Map();
+    const allRows = new Map();
+    for (const row of children(sheetData, 'row')) {
+      const number = Number(row.getAttribute('r'));
+      requireTemplate(Number.isInteger(number) && number > 0 && !allRows.has(number));
+      allRows.set(number, row);
+      for (const cell of children(row, 'c')) {
+        const reference = cell.getAttribute('r');
+        requireTemplate(reference && !coordinates.has(reference));
+        coordinates.set(reference, cell);
+      }
+    }
+
+    function cellStringItem(cell) {
+      const types = cell?.getAttribute('t');
+      if (types === 's') {
+        const index = oneChild(cell, 'v')?.textContent;
+        requireTemplate(index !== undefined && /^\d+$/.test(index) && Number(index) < stringItems.length);
+        return stringItems[Number(index)];
+      }
+      if (types === 'inlineStr') {
+        const item = oneChild(cell, 'is');
+        requireTemplate(item);
+        return item;
+      }
+      return null;
+    }
+
+    function textOfCell(cell) {
+      const item = cellStringItem(cell);
+      return item ? [...item.children].map((part) => {
+        if (part.namespaceURI !== sheetNamespace) return '';
+        if (part.localName === 't') return part.textContent;
+        return part.localName === 'r' ? (oneChild(part, 't')?.textContent ?? '') : '';
+      }).join('') : '';
+    }
+
+    const requiredText = ['A8', 'D10', 'D11', 'A13', 'A14', 'A15', 'A16', 'A17', 'A18'];
+    const mergeRefs = children(oneChild(root, 'mergeCells'), 'mergeCell').map((range) => range.getAttribute('ref'));
+    requireTemplate(mergeRefs.includes('A8:D8') && textOfCell(coordinates.get('A13')).includes('备注') &&
+      textOfCell(coordinates.get('A21')).trim() === '结算详情' &&
+      requiredText.every((reference) => textOfCell(coordinates.get(reference)).trim().length > 0));
+    const format = oneChild(root, 'sheetFormatPr');
+    requireTemplate(format && Number(format.getAttribute('defaultRowHeight')) > 0);
+    const cols = children(oneChild(root, 'cols'), 'col');
+    const columnWidths = [1, 2, 3, 4, 5].map((number) => {
+      const column = cols.findLast((col) => Number(col.getAttribute('min')) <= number && Number(col.getAttribute('max')) >= number);
+      const width = column?.getAttribute('width') || format.getAttribute('defaultColWidth');
+      requireTemplate(width && /^\d+(?:\.\d+)?$/.test(width) && Number(width) > 0);
+      return width;
+    });
+
+    const block = [];
+    for (let number = 8; number <= 20; number++) {
+      const original = allRows.get(number);
+      if (!original) continue;
+      const row = original.cloneNode(false);
+      const keptCells = children(original, 'c').filter((cell) => /^[A-D]\d+$/.test(cell.getAttribute('r')));
+      for (const sourceCell of keptCells) {
+        const reference = sourceCell.getAttribute('r');
+        requireTemplate(Number(reference.slice(1)) === number && !oneChild(sourceCell, 'f'));
+        const cell = sourceCell.cloneNode(false);
+        const item = cellStringItem(sourceCell);
+        if (item) {
+          requireTemplate(requiredText.includes(reference));
+          cell.setAttribute('t', 'inlineStr');
+          const inline = sheet.createElementNS(sheetNamespace, 'is');
+          for (const part of item.children) inline.append(part.cloneNode(true));
+          for (const span of inline.getElementsByTagNameNS(sheetNamespace, 't')) {
+            span.setAttributeNS(xmlNamespace, 'xml:space', 'preserve');
+          }
+          cell.append(inline);
+        } else {
+          requireTemplate(!oneChild(sourceCell, 'v') && !sourceCell.hasAttribute('t'));
+        }
+        row.append(cell);
+      }
+      if (row.children.length) block.push(row);
+    }
+
+    return {
+      styles,
+      theme,
+      sheetFormat: serializer.serializeToString(format),
+      columnWidths,
+      blockRows(startRow) {
+        requireTemplate(Number.isInteger(startRow) && 1 <= startRow && startRow + 12 <= 1048576);
+        return block.map((original) => {
+          const row = original.cloneNode(true);
+          const nextNumber = startRow + Number(row.getAttribute('r')) - 8;
+          row.setAttribute('r', String(nextNumber));
+          for (const cell of children(row, 'c')) {
+            cell.setAttribute('r', cell.getAttribute('r')[0] + nextNumber);
+          }
+          return serializer.serializeToString(row);
+        });
+      }
+    };
+  } catch (error) {
+    throw new Error(error?.message === unsupported ? unsupported : failure);
+  }
+}
+
+function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template }) {
+  const xmlHead = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const spreadsheet = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const officeRels = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const packageRels = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const excelCentsLimit = 999999999999999n;
+  const escapeXml = (value) => String(value)
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+    .replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[char]);
+
+  const selectedYear = String(year);
+  const quarterNumber = Number(String(quarter).replace(/^Q/i, ''));
+  const displayPartner = String(partnerName ?? '').trim();
+  if (!displayPartner || !/^(?!0000)\d{4}$/.test(selectedYear) || !Number.isInteger(quarterNumber) || quarterNumber < 1 || quarterNumber > 4) {
+    throw new Error('请选择有效的合作方、年份和季度。');
+  }
+  const firstMonth = (quarterNumber - 1) * 3 + 1;
+  const monthKey = (month) => selectedYear + '-' + String(month).padStart(2, '0');
+  const periodStart = monthKey(firstMonth);
+  const periodEnd = monthKey(firstMonth + 2);
+  const absolute = (cents) => cents < 0n ? -cents : cents;
+
+  function parseCents(amount) {
+    const match = /^(-?\d+)(?:\.(\d{1,2}))?$/.exec(String(amount));
+    if (!match) throw new Error('结算明细包含无效金额，请检查所选季度数据。');
+    return BigInt(match[1] + (match[2] ?? '').padEnd(2, '0'));
+  }
+
+  function formatCents(cents, withThousands = false) {
+    const magnitude = absolute(cents);
+    const units = String(magnitude / 100n);
+    const integer = withThousands ? units.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : units;
+    return (cents < 0n ? '-' : '') + integer + '.' + String(magnitude % 100n).padStart(2, '0');
+  }
+
+  const details = rows.map((row) => {
+    const period = String(row.period);
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period) || period < periodStart || period > periodEnd) {
+      throw new Error('结算明细超出所选季度，请重新选择季度。');
+    }
+    const suppliedCurrency = String(row.currency ?? '').trim().toUpperCase();
+    return {
+      period,
+      bookName: row.bookName ?? '',
+      currency: /^[A-Z]{3}$/.test(suppliedCurrency) ? suppliedCurrency : '',
+      cents: parseCents(row.amount)
+    };
+  }).sort((left, right) => left.period.localeCompare(right.period));
+
+  const months = new Map();
+  const quarterTotals = new Map();
+  function accumulate(totals, currency, cents) {
+    const subtotal = totals.get(currency) ?? { cents: 0n, magnitude: 0n };
+    subtotal.cents += cents;
+    subtotal.magnitude += absolute(cents);
+    totals.set(currency, subtotal);
+  }
+  details.forEach(({ period, currency, cents }, index) => {
+    if (!months.has(period)) months.set(period, { start: index, end: index, totals: new Map() });
+    const month = months.get(period);
+    month.end = index;
+    if (!currency) return;
+    accumulate(month.totals, currency, cents);
+    accumulate(quarterTotals, currency, cents);
+  });
+
+  const rowsForSummary = [...months].flatMap(([period, month]) =>
+    [...month.totals].sort(([left], [right]) => left.localeCompare(right))
+      .map(([currency, subtotal]) => ({ period, currency, subtotal, month }))
+  );
+  const quarterly = [...quarterTotals].sort(([left], [right]) => left.localeCompare(right));
+  const summaryFirstRow = 4;
+  const summaryLastRow = summaryFirstRow - 1 + Math.max(rowsForSummary.length, 1);
+  const confirmationRow = summaryLastRow + quarterly.length + 1;
+  const detailLabelRow = confirmationRow + 13;
+  const firstDetailRow = detailLabelRow + 2;
+  const lastRow = firstDetailRow + details.length - 1;
+  if (lastRow > 1048576) throw new Error('结算明细超出 Excel 单工作表行数限制。');
+
+  const style = {
+    title: 1, header: 2, center: 3, text: 4, amount: 5, amountText: 6,
+    total: 7, totalAmount: 8, totalText: 9
+  };
+  const templateStyles = template.styles.cloneNode(true);
+  const templateFonts = templateStyles.querySelector('fonts');
+  const templateBorders = templateStyles.querySelector('borders');
+  const templateCellStyles = templateStyles.querySelector('cellXfs');
+  const fontOffset = templateFonts.childElementCount;
+  const borderOffset = templateBorders.childElementCount;
+  const cellStyleOffset = templateCellStyles.childElementCount;
+  const sheetRows = [];
+  const merges = [];
+  const text = (value, s = style.text) => ({ value, s });
+  const blank = (s) => text(null, s);
+  function cellMarkup(column, row, { value, s, format, formula }) {
+    const ref = String.fromCharCode(65 + column) + row;
+    const styles = ' s="' + (cellStyleOffset + s) + '"';
+    if (value === null) return '<c r="' + ref + '"' + styles + '/>';
+    if (format === 'number') {
+      const formulaMarkup = formula ? '<f>' + escapeXml(formula) + '</f>' : '';
+      return '<c r="' + ref + '"' + styles + '>' + formulaMarkup + '<v>' + value + '</v></c>';
+    }
+    return '<c r="' + ref + '"' + styles + ' t="inlineStr"><is><t xml:space="preserve">' + escapeXml(value) + '</t></is></c>';
+  }
+  function addRow(row, height, cells) {
+    sheetRows.push('<row r="' + row + '" ht="' + height + '" customHeight="1">' +
+      cells.map((cell, column) => cellMarkup(column, row, cell)).join('') + '</row>');
+  }
+  function amount(cents, canUseNumber, formula, total = false) {
+    if (!canUseNumber) return text(formatCents(cents, true), total ? style.totalText : style.amountText);
+    return { value: formatCents(cents), s: total ? style.totalAmount : style.amount, format: 'number', formula };
+  }
+
+  addRow(1, 28, [text(selectedYear + ' 年第 ' + quarterNumber + ' 季度结算确认书', style.title), blank(style.title), blank(style.title)]);
+  merges.push('A1:C1');
+  const partnerRowHeight = Math.max(22, 10 + 12 * Math.ceil(displayPartner.length / 46));
+  addRow(2, partnerRowHeight, [text('公司全称', style.center), text(displayPartner, style.center), blank(style.center), blank(style.center)]);
+  merges.push('B2:D2');
+  addRow(3, 22, ['月份', '分成项目', settlementAmountLabel, '币种'].map((label) => text(label, style.header)));
+
+  if (!rowsForSummary.length) {
+    addRow(summaryFirstRow, 22, [text(details.length ? '币种待确认的记录见下方明细' : '暂无结算明细'), blank(style.text), blank(style.text), blank(style.text)]);
+    merges.push('A4:D4');
+  }
+  rowsForSummary.forEach(({ period, currency, subtotal, month }, index) => {
+    const row = summaryFirstRow + index;
+    const rowStart = firstDetailRow + month.start;
+    const rowEnd = firstDetailRow + month.end;
+    const formula = 'ROUND(SUMIF($E$' + rowStart + ':$E$' + rowEnd + ',D' + row + ',$D$' + rowStart + ':$D$' + rowEnd + '),2)';
+    addRow(row, 22, [
+      text(period, style.center), text('剧结算', style.center),
+      amount(subtotal.cents, subtotal.magnitude <= excelCentsLimit, formula), text(currency, style.center)
+    ]);
+  });
+
+  quarterly.forEach(([currency, subtotal], index) => {
+    const row = summaryLastRow + 1 + index;
+    const formula = 'ROUND(SUMIF($D$' + summaryFirstRow + ':$D$' + summaryLastRow + ',D' + row + ',$C$' + summaryFirstRow + ':$C$' + summaryLastRow + '),2)';
+    addRow(row, 27, [
+      text('季度合计', style.total), blank(style.total),
+      amount(subtotal.cents, subtotal.magnitude <= excelCentsLimit, formula, true), text(currency, style.total)
+    ]);
+    merges.push('A' + row + ':B' + row);
+  });
+
+  sheetRows.push(...template.blockRows(confirmationRow));
+  merges.push('A' + confirmationRow + ':D' + confirmationRow);
+  addRow(detailLabelRow, 24, [text('结算详情', style.header), blank(style.header), blank(style.header), blank(style.header), blank(style.header)]);
+  merges.push('A' + detailLabelRow + ':E' + detailLabelRow);
+  addRow(detailLabelRow + 1, 24, ['时间', '合作方名称', '书籍名称', settlementAmountLabel, '币种'].map((label) => text(label, style.header)));
+  details.forEach(({ period, bookName, currency, cents }, index) => {
+    const wraps = Math.max(1, Math.ceil(String(bookName).length / 25), Math.ceil(displayPartner.length / 18), Math.ceil(formatCents(cents, true).length / 28));
+    addRow(firstDetailRow + index, Math.min(90, 10 + 12 * wraps), [
+      text(period, style.center), text(displayPartner), text(bookName),
+      amount(cents, absolute(cents) <= excelCentsLimit), text(currency || '待确认', style.center)
+    ]);
+  });
+
+  const sheetXml = xmlHead + '<worksheet xmlns="' + spreadsheet + '">' +
+    '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:E' + lastRow + '"/><sheetViews><sheetView workbookViewId="0" showGridLines="0">' +
+    '<selection activeCell="A1" sqref="A1"/></sheetView></sheetViews>' + template.sheetFormat +
+    '<cols>' + [...template.columnWidths.slice(0, 4), '13'].map((width, index) => {
+      const column = index + 1;
+      return '<col min="' + column + '" max="' + column + '" width="' + width + '" customWidth="1"/>';
+    }).join('') + '</cols><sheetData>' + sheetRows.join('') + '</sheetData>' +
+    '<mergeCells count="' + merges.length + '">' + merges.map((ref) => '<mergeCell ref="' + ref + '"/>').join('') +
+    '</mergeCells><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>' +
+    '<pageSetup paperSize="1" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+
+  function xf(font, border, horizontal, format = 0, wrap = false) {
+    return '<xf numFmtId="' + format + '" fontId="' + (fontOffset + font) + '" fillId="0" borderId="' + (borderOffset + border) +
+      '" xfId="0" applyFont="1" applyBorder="1" applyNumberFormat="1" applyAlignment="1">' +
+      '<alignment horizontal="' + horizontal + '" vertical="center"' + (wrap ? ' wrapText="1"' : '') + '/></xf>';
+  }
+  function border(sides) {
+    const names = ['left', 'right', 'top', 'bottom'];
+    return '<border>' + names.map((side) => sides.includes(side)
+      ? '<' + side + ' style="thin"><color rgb="FF444444"/></' + side + '>'
+      : '<' + side + '/>').join('') + '<diagonal/></border>';
+  }
+  const allEdges = ['left', 'right', 'top', 'bottom'];
+  const borders = [[], ['top', 'bottom'], allEdges].map(border);
+  const fonts = [[11, false], [14, false], [11, true]].map(([size, bold]) =>
+    '<font>' + (bold ? '<b/>' : '') + '<sz val="' + size + '"/><color rgb="FF202020"/><name val="微软雅黑"/><family val="2"/></font>'
+  );
+  const cellStyles = [
+    xf(0, 0, 'left'), xf(1, 1, 'center', 0, true), xf(2, 2, 'center'), xf(0, 2, 'center'), xf(0, 2, 'left', 0, true),
+    xf(0, 2, 'right', 4), xf(0, 2, 'right', 49, true), xf(2, 2, 'center'), xf(2, 2, 'right', 4), xf(2, 2, 'right', 49, true)
+  ];
+  // Keep the original style IDs for the template rows and append the styles for generated cells.
+  for (const [group, entries] of [[templateFonts, fonts], [templateBorders, borders], [templateCellStyles, cellStyles]]) {
+    const extra = new DOMParser().parseFromString('<styles xmlns="' + spreadsheet + '">' + entries.join('') + '</styles>', 'application/xml');
+    group.append(...extra.documentElement.children);
+    group.setAttribute('count', String(group.childElementCount));
+  }
+  const stylesXml = new XMLSerializer().serializeToString(templateStyles);
+
+  const files = {
+    '[Content_Types].xml': xmlHead + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+    '_rels/.rels': xmlHead + '<Relationships xmlns="' + packageRels + '"><Relationship Id="rId1" Type="' +
+      officeRels + '/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml': xmlHead + '<workbook xmlns="' + spreadsheet + '" xmlns:r="' + officeRels + '">' +
+      '<bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="季度结算单" sheetId="1" r:id="rId1"/></sheets>' +
+      '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>',
+    'xl/_rels/workbook.xml.rels': xmlHead + '<Relationships xmlns="' + packageRels + '">' +
+      '<Relationship Id="rId1" Type="' + officeRels + '/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="' + officeRels + '/styles" Target="styles.xml"/>' +
+      '<Relationship Id="rId3" Type="' + officeRels + '/theme" Target="theme/theme1.xml"/></Relationships>',
+    'xl/styles.xml': stylesXml,
+    'xl/theme/theme1.xml': template.theme,
+    'xl/worksheets/sheet1.xml': sheetXml
+  };
+  return new Blob(zipStoredParts(files), { type: mimeType });
+
+  function zipStoredParts(entries) {
+    const encoder = new TextEncoder();
+    const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
+      let crc = value;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+      return crc >>> 0;
+    });
+    const local = [];
+    const central = [];
+    let offset = 0;
+    let centralSize = 0;
+    for (const [path, xml] of Object.entries(entries)) {
+      const name = encoder.encode(path);
+      const data = encoder.encode(xml);
+      let crc = 0xffffffff;
+      for (const byte of data) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+      crc = (crc ^ 0xffffffff) >>> 0;
+
+      const fileHeader = new DataView(new ArrayBuffer(30));
+      fileHeader.setUint32(0, 0x04034b50, true);
+      fileHeader.setUint16(4, 20, true);
+      fileHeader.setUint16(6, 0x0800, true);
+      fileHeader.setUint16(12, 0x0021, true);
+      fileHeader.setUint32(14, crc, true);
+      fileHeader.setUint32(18, data.length, true);
+      fileHeader.setUint32(22, data.length, true);
+      fileHeader.setUint16(26, name.length, true);
+      local.push(fileHeader.buffer, name, data);
+
+      const directoryHeader = new DataView(new ArrayBuffer(46));
+      directoryHeader.setUint32(0, 0x02014b50, true);
+      directoryHeader.setUint16(4, 20, true);
+      directoryHeader.setUint16(6, 20, true);
+      directoryHeader.setUint16(8, 0x0800, true);
+      directoryHeader.setUint16(14, 0x0021, true);
+      directoryHeader.setUint32(16, crc, true);
+      directoryHeader.setUint32(20, data.length, true);
+      directoryHeader.setUint32(24, data.length, true);
+      directoryHeader.setUint16(28, name.length, true);
+      directoryHeader.setUint32(42, offset, true);
+      central.push(directoryHeader.buffer, name);
+      offset += 30 + name.length + data.length;
+      centralSize += 46 + name.length;
+    }
+    const end = new DataView(new ArrayBuffer(22));
+    const fileCount = Object.keys(entries).length;
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, fileCount, true);
+    end.setUint16(10, fileCount, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    return [...local, ...central, end.buffer];
+  }
+}
+  </script>
+  <script>
+    const storageKey = 'copyright-partner-settlement-demo-v1';
+    let memoryPeriods = {};
+    let hasLocalStorage = true;
+
+    function getPeriods() {
+      if (hasLocalStorage) {
+        try {
+          return JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
+        } catch {
+          hasLocalStorage = false;
+        }
+      }
+      return memoryPeriods;
+    }
+
+    function savePeriods(periods) {
+      memoryPeriods = periods;
+      if (hasLocalStorage) {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(periods));
+        } catch {
+          hasLocalStorage = false;
+        }
+      }
+      window.dispatchEvent(new Event('settlementchange'));
+    }
+
+    window.settlementDemo = {
+      getPeriods,
+      setPeriod(batchId, entry) {
+        savePeriods({ ...getPeriods(), [batchId]: entry });
+      },
+      deletePeriod(batchId, expectedImportedAt) {
+        const periods = getPeriods();
+        const batch = periods[batchId];
+        if (batch?.status !== 'draft' || batch.importedAt !== expectedImportedAt) return false;
+        delete periods[batchId];
+        savePeriods(periods);
+        return true;
+      }
+    };
+
+    const internal = document.getElementById('internal-pane');
+    const merchant = document.getElementById('merchant-pane');
+    const demoAccounts = document.getElementById('demo-accounts');
+    const demoOperators = document.getElementById('demo-operators');
+    const accountSelect = document.getElementById('demo-account');
+    const merchantName = document.getElementById('merchant-account-name');
+    const modes = [...document.querySelectorAll('input[name="merchant-mode"]')];
+    const picker = document.getElementById('merchant-picker');
+    const pickerLabel = document.getElementById('merchant-picker-label');
+    const yearOptions = document.getElementById('merchant-year-options');
+    const monthPicker = document.getElementById('merchant-month-picker');
+    const monthYears = document.getElementById('merchant-month-years');
+    const monthGrid = document.getElementById('merchant-month-grid');
+    const selectionCount = document.getElementById('merchant-selection-count');
+    const clearOptions = document.getElementById('merchant-clear');
+    const statementList = document.getElementById('merchant-statements');
+    const statementColumns = document.getElementById('merchant-columns');
+    const historyButton = document.getElementById('demo-history');
+    const historyStatus = document.getElementById('demo-history-status');
+    const emptyMessage = document.getElementById('merchant-empty');
+    const total = document.getElementById('merchant-total');
+    const pageNumber = document.getElementById('merchant-page');
+    const previous = document.getElementById('merchant-prev');
+    const next = document.getElementById('merchant-next');
+    const navToggle = document.getElementById('merchant-nav-toggle');
+    const resetDialog = document.getElementById('demo-reset-dialog');
+    const exportTrigger = document.getElementById('merchant-export-open');
+    const exportDialog = document.getElementById('merchant-export-dialog');
+    const exportYear = document.getElementById('merchant-export-year');
+    const exportQuarter = document.getElementById('merchant-export-quarter');
+    const exportMonths = document.getElementById('merchant-export-months');
+    const exportFeedback = document.getElementById('merchant-export-feedback');
+    const exportDownload = document.getElementById('merchant-export-download');
+    const templateChoose = document.getElementById('merchant-export-choose-template');
+    const templateFile = document.getElementById('merchant-export-template-file');
+    const templateStatus = document.getElementById('merchant-export-template-status');
+    let quarterTemplate = null;
+    let readingTemplate = false;
+    let exporting = false;
+    const pageSize = 20;
+    const selectedPeriods = new Set();
+    let mode = 'all';
+    let currentYearKey = '';
+    let currentMonthKey = '';
+    let activeYear = '';
+    let page = 1;
+
+    function visibleSettlement() {
+      const account = accountSelect.value;
+      const visible = new Map();
+      const batches = Object.entries(getPeriods())
+        .map(([id, batch]) => ({ ...batch, period: batch.period ?? id }))
+        .filter(batch => batch.status === 'locked')
+        .sort((a, b) => b.period.localeCompare(a.period) || (a.batchNo ?? 1) - (b.batchNo ?? 1));
+      for (const batch of batches) {
+        const rows = batch.rows
+          .filter(row => row.account === account)
+          .map(({ bookName, amount, currency }) => ({ bookName, amount, currency }));
+        if (!rows.length) continue;
+        if (!visible.has(batch.period)) visible.set(batch.period, []);
+        visible.get(batch.period).push(...rows);
+      }
+      return visible;
+    }
+
+    function showBilingual(element, [chinese, english]) {
+      const translation = document.createElement('span');
+      translation.className = 'merchant-en';
+      translation.lang = 'en';
+      translation.textContent = english;
+      element.replaceChildren(chinese + ' ', translation);
+    }
+
+    const englishMonth = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' });
+    const monthNames = Array.from({ length: 12 }, (_, month) => englishMonth.format(Date.UTC(2026, month, 1)));
+    const bookTitle = ['书籍名', 'Book Title'];
+    const revenueShare = [settlementAmountLabel, 'Revenue Share (Before Minimum Guarantee Offset)'];
+    const currencyPending = ['币种待确认', 'Currency Pending'];
+
+    function periodLabels(period) {
+      const [year, month] = period.split('-');
+      return month
+        ? [`${year}年${Number(month)}月`, `${monthNames[Number(month) - 1]} ${year}`]
+        : [`${year}年`, year];
+    }
+
+    function selectionLabels(count, byYear) {
+      const unit = byYear ? 'year' : 'month';
+      return [`已选 ${count} ${byYear ? '年' : '个月'}`, `${count} ${unit}${count === 1 ? '' : 's'} selected`];
+    }
+
+    function quarterMonths(year, quarter) {
+      const firstMonth = (quarter - 1) * 3 + 1;
+      return Array.from({ length: 3 }, (_, index) => year + '-' + String(firstMonth + index).padStart(2, '0'));
+    }
+
+    function quarterSettlement(visible, year, quarter) {
+      return quarterMonths(year, quarter).map(period => {
+        const entries = visible.get(period) ?? [];
+        let state = 'ready';
+        if (!entries.length) state = 'missing';
+        else if (entries.some(entry => !/^[A-Z]{3}$/.test(entry.currency ?? ''))) state = 'currency';
+        return { period, entries, state };
+      });
+    }
+
+    function setExportFeedback(message, error = false) {
+      if (message) showBilingual(exportFeedback, message);
+      else exportFeedback.replaceChildren();
+      exportFeedback.toggleAttribute('data-error', error);
+      exportFeedback.hidden = !message;
+    }
+
+    function renderQuarterExport(visible = visibleSettlement()) {
+      if (!exportDialog.open) return;
+      const months = quarterSettlement(visible, exportYear.value, Number(exportQuarter.value));
+      const labels = {
+        ready: ['已发布', 'Published'],
+        missing: ['尚未发布', 'Not Published'],
+        currency: currencyPending
+      };
+      exportMonths.replaceChildren(...months.map(({ period, state }) => {
+        const item = document.createElement('li');
+        item.dataset.state = state;
+        const month = document.createElement('span');
+        showBilingual(month, periodLabels(period));
+        const status = document.createElement('span');
+        showBilingual(status, labels[state]);
+        item.append(month, status);
+        return item;
+      }));
+      exportDownload.disabled = exporting || readingTemplate || !quarterTemplate || months.some(month => month.state !== 'ready');
+    }
+
+    function openQuarterExport() {
+      const visible = visibleSettlement();
+      const today = new Date();
+      const latestPeriod = visible.keys().next().value;
+      const years = [...new Set([...visible.keys()].map(period => period.slice(0, 4)))];
+      if (!years.length) years.push(String(today.getFullYear()));
+      exportYear.replaceChildren(...years.map(year => new Option(periodLabels(year).join(' / '), year)));
+      const year = years[0];
+      const latestMonth = latestPeriod ? Number(latestPeriod.slice(5)) : today.getMonth() + 1;
+      const latestReady = [4, 3, 2, 1].find(quarter =>
+        quarterSettlement(visible, year, quarter).every(month => month.state === 'ready'));
+      exportQuarter.value = String(latestReady ?? Math.ceil(latestMonth / 3));
+      setExportFeedback();
+      picker.open = false;
+      exportDialog.showModal();
+      renderQuarterExport(visible);
+    }
+
+    async function loadQuarterTemplate(file) {
+      if (readingTemplate || !file) return;
+      readingTemplate = true;
+      templateChoose.disabled = true;
+      templateStatus.removeAttribute('data-error');
+      showBilingual(templateStatus, ['正在读取模板…', 'Reading template…']);
+      templateStatus.hidden = false;
+      setExportFeedback();
+      renderQuarterExport();
+      try {
+        quarterTemplate = await readQuarterSettlementTemplate(file);
+        showBilingual(templateStatus, ['原版模板已载入。', 'Original template loaded.']);
+        showBilingual(templateChoose, ['更换模板', 'Change Template']);
+      } catch {
+        templateStatus.toggleAttribute('data-error', true);
+        showBilingual(templateStatus, quarterTemplate
+          ? ['新模板读取失败，仍使用已载入的模板。', 'Could not read the new file. The previous template is still in use.']
+          : ['读取失败，请选择原版结算单 .xlsx。', 'Could not read the file. Choose the original .xlsx statement.']);
+      } finally {
+        readingTemplate = false;
+        templateChoose.disabled = false;
+        renderQuarterExport();
+      }
+    }
+
+    async function downloadQuarter() {
+      if (exporting || readingTemplate || !quarterTemplate || !exportDialog.open) return;
+      const year = exportYear.value;
+      const quarter = Number(exportQuarter.value);
+      const months = quarterSettlement(visibleSettlement(), year, quarter);
+      if (months.some(month => month.state !== 'ready')) {
+        setExportFeedback();
+        renderQuarterExport();
+        return;
+      }
+
+      const account = accountSelect.value;
+      const partnerName = accountSelect.selectedOptions[0].dataset.merchantName;
+      const rows = months.flatMap(({ period, entries }) => entries.map(entry => ({ period, ...entry })));
+      exporting = true;
+      exportDownload.disabled = true;
+      exportDownload.setAttribute('aria-busy', 'true');
+      showBilingual(exportDownload, ['生成中…', 'Generating…']);
+      setExportFeedback();
+      try {
+        const workbook = makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template: quarterTemplate });
+        if (!exportDialog.open || account !== accountSelect.value) return;
+        const url = URL.createObjectURL(workbook);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = partnerName + '-' + year + 'Q' + quarter + '-季度结算单.xlsx';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setExportFeedback(['Excel 文件已生成。', 'Excel file generated.']);
+      } catch {
+        setExportFeedback(['导出失败，请重试。', 'Export failed. Try again.'], true);
+      } finally {
+        exporting = false;
+        exportDownload.removeAttribute('aria-busy');
+        showBilingual(exportDownload, ['导出 Excel', 'Download Excel']);
+        renderQuarterExport();
+      }
+    }
+
+    function showMode(nextMode) {
+      mode = nextMode;
+      selectedPeriods.clear();
+      activeYear = '';
+      picker.open = false;
+      page = 1;
+    }
+
+    function makeChoice(value, labels, disabled = false) {
+      const label = document.createElement('label');
+      label.className = 'merchant-choice';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = value;
+      input.disabled = disabled;
+      const title = document.createElement('span');
+      showBilingual(title, labels);
+      if (value.includes('-')) {
+        input.className = 'visually-hidden';
+        input.setAttribute('aria-label', periodLabels(value).join(' / '));
+        if (disabled) label.title = '此月暂无可见结算数据 / No published statement for this month';
+      }
+      label.append(input, title);
+      return label;
+    }
+
+    function renderYearOptions(years) {
+      const key = years.join(',');
+      if (currentYearKey !== key) {
+        currentYearKey = key;
+        yearOptions.replaceChildren(...years.map(year => makeChoice(year, periodLabels(year))));
+        monthYears.replaceChildren(...years.map(year => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.dataset.year = year;
+          const text = document.createElement('span');
+          showBilingual(text, periodLabels(year));
+          const badge = document.createElement('span');
+          badge.className = 'merchant-year-count';
+          badge.setAttribute('aria-hidden', 'true');
+          button.append(text, badge);
+          return button;
+        }));
+      }
+      for (const input of yearOptions.querySelectorAll('input')) input.checked = selectedPeriods.has(input.value);
+    }
+
+    function renderMonthOptions(years, allowed) {
+      if (!years.includes(activeYear)) activeYear = years[0];
+      const counts = new Map();
+      for (const period of selectedPeriods) {
+        const year = period.slice(0, 4);
+        counts.set(year, (counts.get(year) || 0) + 1);
+      }
+      for (const button of monthYears.querySelectorAll('button')) {
+        const year = button.dataset.year;
+        const count = counts.get(year);
+        const badge = button.lastElementChild;
+        button.setAttribute('aria-pressed', String(year === activeYear));
+        const yearLabels = periodLabels(year);
+        const countLabels = count ? selectionLabels(count, false) : ['', ''];
+        button.setAttribute('aria-label', yearLabels.map((label, index) =>
+          count ? label + ', ' + countLabels[index] : label).join(' / '));
+        badge.hidden = !count;
+        badge.textContent = count || '';
+      }
+      const available = [...allowed].filter(period => period.startsWith(activeYear + '-'));
+      const key = activeYear + ':' + available.join(',');
+      if (currentMonthKey !== key) {
+        currentMonthKey = key;
+        const months = Array.from({length: 12}, (_, i) => {
+          const month = i + 1;
+          const value = activeYear + '-' + String(month).padStart(2, '0');
+          return makeChoice(value, [month + '月', monthNames[i]], !allowed.has(value));
+        });
+        monthGrid.replaceChildren(...months);
+      }
+      for (const input of monthGrid.querySelectorAll('input')) input.checked = selectedPeriods.has(input.value);
+    }
+
+    function renderOptions(available) {
+      if (!available.length && mode !== 'all') showMode('all');
+      for (const radio of modes) {
+        radio.checked = radio.value === mode;
+        radio.disabled = radio.value !== 'all' && !available.length;
+      }
+      picker.hidden = mode === 'all';
+      if (mode === 'all') return;
+
+      const years = [...new Set(available.map(period => period.slice(0, 4)))];
+      const allowed = new Set(mode === 'year' ? years : available);
+      for (const value of selectedPeriods) {
+        if (!allowed.has(value)) selectedPeriods.delete(value);
+      }
+      const count = selectedPeriods.size;
+      const byYear = mode === 'year';
+      const labels = selectionLabels(count, byYear);
+      const selectLabel = byYear ? ['选择年份', 'Select Years'] : ['选择年月', 'Select Months'];
+      picker.dataset.mode = mode;
+      showBilingual(pickerLabel, count === 1 ? periodLabels([...selectedPeriods][0]) : count ? labels : selectLabel);
+      showBilingual(selectionCount, labels);
+      clearOptions.disabled = count === 0;
+      yearOptions.hidden = mode !== 'year';
+      monthPicker.hidden = mode !== 'month';
+
+      renderYearOptions(years);
+      if (mode === 'month') renderMonthOptions(years, allowed);
+    }
+
+    function renderRows(rows, visible) {
+      const groups = new Map();
+      for (const row of rows) {
+        if (!groups.has(row.period)) groups.set(row.period, []);
+        groups.get(row.period).push(row);
+      }
+      const statements = [];
+      for (const [period, entries] of groups) {
+        const article = document.createElement('article');
+        article.className = 'merchant-statement';
+        const header = document.createElement('header');
+        header.className = 'merchant-statement-header';
+        const heading = document.createElement('h2');
+        showBilingual(heading, periodLabels(period));
+        header.append(heading, renderSettlementTotal(visible.get(period)));
+
+        const table = document.createElement('table');
+        const [chinesePeriod, englishPeriod] = periodLabels(period);
+        table.setAttribute('aria-label', chinesePeriod + '结算明细 / ' + englishPeriod + ' Statement Details');
+        const headings = table.createTHead().insertRow();
+        headings.className = 'visually-hidden';
+        for (const labels of [bookTitle, revenueShare]) {
+          const cell = document.createElement('th');
+          cell.scope = 'col';
+          showBilingual(cell, labels);
+          headings.append(cell);
+        }
+        const body = table.createTBody();
+        for (const {bookName, amount, currency} of entries) {
+          const row = body.insertRow();
+          row.insertCell().textContent = bookName;
+          const amountCell = row.insertCell();
+          if (currency) {
+            amountCell.textContent = currency + ' ' + amount;
+          } else {
+            const pending = document.createElement('span');
+            pending.className = 'merchant-currency-pending';
+            showBilingual(pending, currencyPending);
+            amountCell.append(amount, pending);
+          }
+        }
+        article.append(header, table);
+        statements.push(article);
+      }
+      statementColumns.hidden = !statements.length;
+      statementList.replaceChildren(...statements);
+    }
+
+    function renderSettlementTotal(rows) {
+      const byCurrency = new Map();
+      let pendingCount = 0;
+      for (const row of rows) {
+        if (!row.currency) {
+          pendingCount += 1;
+          continue;
+        }
+        if (!byCurrency.has(row.currency)) byCurrency.set(row.currency, []);
+        byCurrency.get(row.currency).push(row);
+      }
+
+      const total = document.createElement('div');
+      total.className = 'merchant-statement-total';
+      const label = document.createElement('span');
+      showBilingual(label, ['本期合计', 'Period Total']);
+      total.append(label);
+      if (byCurrency.size) {
+        const amounts = document.createElement('div');
+        amounts.className = 'merchant-statement-amounts';
+        for (const [currency, entries] of byCurrency) {
+          const money = document.createElement('strong');
+          money.textContent = currency + ' ' + settlementTotal(entries);
+          amounts.append(money);
+        }
+        total.append(amounts);
+      }
+      if (pendingCount) {
+        const pending = document.createElement('span');
+        pending.className = 'merchant-currency-pending';
+        showBilingual(pending, byCurrency.size
+          ? [`${pendingCount} 条币种待确认`, `${pendingCount} ${pendingCount === 1 ? 'record' : 'records'} with currency pending`]
+          : currencyPending);
+        total.append(pending);
+      }
+      return total;
+    }
+
+    function settlementTotal(rows) {
+      let totalCents = 0n;
+      for (const { amount } of rows) {
+        const [whole, fraction = ''] = amount.split('.');
+        totalCents += BigInt(whole + fraction.padEnd(2, '0'));
+      }
+
+      const negative = totalCents < 0n;
+      const absoluteCents = negative ? -totalCents : totalCents;
+      const whole = absoluteCents / 100n;
+      const fraction = String(absoluteCents % 100n).padStart(2, '0');
+      return (negative ? '-' : '') + whole + '.' + fraction;
+    }
+
+    function renderMerchant() {
+      const visible = visibleSettlement();
+      renderOptions([...visible.keys()]);
+      const rows = [...visible].flatMap(([period, entries]) => {
+        const filterValue = mode === 'year' ? period.slice(0, 4) : period;
+        return mode === 'all' || selectedPeriods.has(filterValue)
+          ? entries.map(entry => ({ period, ...entry }))
+          : [];
+      });
+      const lastPage = Math.max(1, Math.ceil(rows.length / pageSize));
+      page = Math.min(page, lastPage);
+      const start = (page - 1) * pageSize;
+      renderRows(rows.slice(start, start + pageSize), visible);
+      merchantName.textContent = accountSelect.selectedOptions[0].dataset.merchantName;
+      emptyMessage.hidden = rows.length > 0;
+      const emptyLabel = !visible.size
+        ? ['暂无结算数据', 'No settlement data']
+        : ['暂无符合条件的结算数据', 'No statements match the selected period'];
+      const selectPeriod = visible.size && !selectedPeriods.size && mode !== 'all';
+      const selectLabel = mode === 'year' ? ['请选择要查看的年份', 'Select a year to view statements']
+        : ['请选择要查看的月份', 'Select a month to view statements'];
+      const emptyText = document.createElement('span');
+      showBilingual(emptyText, selectPeriod ? selectLabel : emptyLabel);
+      emptyMessage.replaceChildren(emptyText);
+      showBilingual(total, [`共 ${rows.length} 条`, `${rows.length} ${rows.length === 1 ? 'record' : 'records'}`]);
+      pageNumber.textContent = String(page);
+      previous.disabled = page === 1;
+      next.disabled = page === lastPage;
+      renderQuarterExport(visible);
+    }
+
+    function loadMerchantHistory() {
+  const existing = getPeriods();
+  const occupied = new Set(Object.entries(existing).map(([batchId, batch]) => batch.period ?? batchId.split("#", 1)[0]));
+  const catalog = {
+    "1001": { bookName: "纸上微光", cpId: "401", partnerName: "星河阅读", cpName: "星河阅读书库", account: "partner-demo-a" },
+    "1002": { bookName: "海风来信", cpId: "401", partnerName: "星河阅读", cpName: "星河阅读书库", account: "partner-demo-a" },
+    "2001": { bookName: "山间邮局", cpId: "402", partnerName: "青禾文化", cpName: "青禾文化书库", account: "partner-demo-b" },
+    "3001": { bookName: "云端来信", cpId: "403", partnerName: "云帆文化", cpName: "云帆文化书库", account: "partner-demo-c" }
+  };
+  // These dates, amounts, and operators belong to the demo fixture.
+  const history = [
+    { period: "2025-11", reviewMonth: "2025-12", books: [["1001", "99.80", "USD"], ["2001", "108.40", "USD"]] },
+    { period: "2025-12", reviewMonth: "2026-01", books: [["1001", "121.50", "USD"], ["1002", "140.90", "CNY"], ["3001", "254.30", "USD"]] },
+    { period: "2026-01", reviewMonth: "2026-02", books: [["1002", "149.60", "CNY"], ["2001", "172.80", "USD"]] },
+    { period: "2026-02", reviewMonth: "2026-03", books: [["1001", "120.00", "USD"], ["1002", "800.00", "CNY"], ["2001", "180.20", "USD"]] },
+    { period: "2026-03", reviewMonth: "2026-04", books: [["1001", "86.25", "USD"], ["1002", "240.50", "CNY"], ["3001", "230.10", "USD"]] },
+    { period: "2026-04", reviewMonth: "2026-05", books: [["1001", "120.35", "USD"], ["1002", "80.15", "USD"]] },
+    { period: "2026-05", reviewMonth: "2026-06", books: [["1001", "145.30", "USD"]] },
+    { period: "2026-06", reviewMonth: "2026-07", books: [["1001", "92.40", "USD"], ["1002", "61.85", "USD"]] },
+    { period: "2026-10", reviewMonth: "2026-11", books: [["1001", "120.00", "USD"], ["1002", "800.00", "CNY"], ["2001", "174.30", "EUR"]] },
+    { period: "2026-11", reviewMonth: "2026-12", books: [["1001", "206.90", "USD"], ["1002", "125.60", "CNY"], ["3001", "282.10", "USD"]] }
+  ];
+  const updated = { ...existing };
+  let added = 0;
+
+  for (const { period, reviewMonth, books } of history) {
+    if (occupied.has(period)) continue;
+    updated[period] = {
+      period,
+      batchNo: 1,
+      status: "locked",
+      importedAt: reviewMonth + "-04T02:00:00.000Z",
+      importedBy: "运营 A",
+      lockedAt: reviewMonth + "-05T02:00:00.000Z",
+      lockedBy: "财务 B",
+      rows: books.map(([bookId, amount, currency]) => ({ ...catalog[bookId], bookId, amount, currency, period, rawPeriod: period }))
+    };
+    added += 1;
+  }
+
+  if (added) savePeriods(updated);
+  return added;
+}
+
+    function renderView() {
+      const merchantView = location.hash === '#merchant-pane';
+      internal.hidden = merchantView;
+      merchant.hidden = !merchantView;
+      demoAccounts.hidden = !merchantView;
+      demoOperators.hidden = merchantView;
+      historyButton.hidden = !merchantView;
+      historyStatus.hidden = !merchantView || !historyStatus.textContent;
+      document.getElementById('show-internal').setAttribute('aria-current', merchantView ? 'false' : 'page');
+      document.getElementById('show-merchant').setAttribute('aria-current', merchantView ? 'page' : 'false');
+      if (merchantView) renderMerchant();
+      else {
+        picker.open = false;
+        if (exportDialog.open) exportDialog.close();
+      }
+    }
+
+    for (const link of document.querySelectorAll('.demo-switch a')) {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (location.hash === link.hash) return;
+        history.pushState(null, '', link.hash);
+        renderView();
+        window.scrollTo(0, 0);
+      });
+    }
+
+    exportTrigger.addEventListener('click', openQuarterExport);
+    exportDownload.addEventListener('click', downloadQuarter);
+    templateChoose.addEventListener('click', () => {
+      templateFile.value = '';
+      templateFile.click();
+    });
+    templateFile.addEventListener('change', () => loadQuarterTemplate(templateFile.files[0]));
+    document.getElementById('merchant-export-cancel').addEventListener('click', () => exportDialog.close());
+    exportDialog.addEventListener('close', () => {
+      if (!merchant.hidden) exportTrigger.focus();
+    });
+    for (const select of [exportYear, exportQuarter]) {
+      select.addEventListener('change', () => {
+        setExportFeedback();
+        renderQuarterExport();
+      });
+    }
+
+    accountSelect.addEventListener('change', () => {
+      showMode('all');
+      renderMerchant();
+    });
+    for (const radio of modes) {
+      radio.addEventListener('change', () => {
+        if (!radio.checked) return;
+        showMode(radio.value);
+        renderMerchant();
+        if (mode !== 'all') picker.open = true;
+      });
+    }
+    monthYears.addEventListener('click', event => {
+      const button = event.target.closest('button[data-year]');
+      if (!button) return;
+      activeYear = button.dataset.year;
+      renderMerchant();
+    });
+    picker.addEventListener('change', event => {
+      const input = event.target;
+      if (input.type !== 'checkbox') return;
+      if (input.checked) selectedPeriods.add(input.value);
+      else selectedPeriods.delete(input.value);
+      page = 1;
+      renderMerchant();
+    });
+    clearOptions.addEventListener('click', () => {
+      selectedPeriods.clear();
+      page = 1;
+      renderMerchant();
+      (mode === 'year' ? yearOptions : monthGrid).querySelector('input:enabled')?.focus();
+    });
+    function closePicker() {
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    }
+    document.getElementById('merchant-done').addEventListener('click', closePicker);
+    document.addEventListener('click', event => {
+      if (picker.open && !event.target.closest('.merchant-picker, .merchant-modes')) picker.open = false;
+    });
+    document.querySelector('.merchant-filter').addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !picker.open) return;
+      closePicker();
+    });
+    historyButton.addEventListener('click', () => {
+      showMode('all');
+      const count = loadMerchantHistory();
+      historyStatus.textContent = count ? `已载入 ${count} 个演示账期` : '多账期样例已载入';
+      historyStatus.hidden = false;
+      if (!count) renderMerchant();
+    });
+    previous.addEventListener('click', () => {
+      page -= 1;
+      renderMerchant();
+    });
+    next.addEventListener('click', () => {
+      page += 1;
+      renderMerchant();
+    });
+    navToggle.addEventListener('click', () => {
+      const collapsed = merchant.classList.toggle('is-collapsed');
+      navToggle.setAttribute('aria-expanded', String(!collapsed));
+      navToggle.setAttribute('aria-label', collapsed ? '展开菜单 / Expand Menu' : '收起菜单 / Collapse Menu');
+    });
+    document.getElementById('demo-reset').addEventListener('click', () => {
+      resetDialog.returnValue = 'cancel';
+      resetDialog.showModal();
+    });
+    resetDialog.addEventListener('close', () => {
+      if (resetDialog.returnValue !== 'reset') return;
+      historyStatus.textContent = '';
+      historyStatus.hidden = true;
+      showMode('all');
+      savePeriods({});
+    });
+    window.addEventListener('hashchange', renderView);
+    window.addEventListener('settlementchange', () => renderMerchant());
+    window.addEventListener('storage', event => {
+      if (event.key === storageKey || event.key === null) window.dispatchEvent(new Event('settlementchange'));
+    });
+    renderView();
+  </script>
+</body>
+</html>
