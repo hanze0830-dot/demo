@@ -199,6 +199,10 @@ td{height:var(--ui-table-row-css-height);line-height:1.65;background:white}
 td.name{text-align:left;color:var(--ui-text-primary);font-weight:550;font-size:13px;min-width:132px}
 td.id{font-family:var(--ui-font-mono);font-size:11px}
 .results tr:hover td{background:var(--ui-primary-soft)}
+.row-actions{position:sticky;right:0;min-width:76px;border-left:1px solid var(--ui-border);z-index:var(--ui-z-table-action)}
+th.row-actions{z-index:var(--ui-z-table-action-header)}
+.row-actions::before{content:"";position:absolute;top:-1px;bottom:-1px;right:100%;width:var(--ui-table-fixed-shadow-width);background:var(--ui-table-fixed-shadow-right);pointer-events:none}
+.row-actions .link{min-height:var(--ui-row-action-height);padding:0}
 .pagination{min-height:58px;padding:13px 16px;display:flex;align-items:center;gap:12px;font-size:11px}
 .pagination .counter{margin-left:auto}
 .blank td{height:180px}
@@ -278,6 +282,10 @@ textarea.editor-control{height:112px;min-height:96px;padding:10px 12px;line-heig
 .editor-option[aria-selected="true"],.editor-option.active,.editor-option:hover{background:var(--ui-primary-soft);color:var(--ui-primary-hover)}
 .editor-option svg{visibility:hidden;flex:none}
 .editor-option[aria-selected="true"] svg{visibility:visible}
+.editor-option-info{display:grid;flex:1;gap:4px;min-width:0;overflow-wrap:anywhere}
+.editor-option-info strong{color:var(--ui-text-primary);font-size:13px;font-weight:550}
+.editor-option-info small{color:var(--ui-text-secondary);font-size:11px}
+.editor-source-type{flex:none;padding:2px 6px;border-radius:var(--ui-radius-status);background:var(--ui-primary-soft);color:var(--ui-primary);font-size:11px}
 .editor-empty{padding:10px;color:var(--ui-text-muted);font-size:12px;text-align:center}
 .editor-files{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .editor-files ul{flex-basis:100%;list-style:none;margin:0;padding:0}
@@ -290,6 +298,16 @@ textarea.editor-control{height:112px;min-height:96px;padding:10px 12px;line-heig
 .editor-repeat-row .link:not(:disabled):hover,.editor-files li .link:hover{color:var(--ui-danger)}
 .editor-repeat-row .editor-error{grid-column:1/-1;margin-top:-4px}
 .editor-repeat .editor-empty{border:1px dashed var(--ui-border);border-radius:var(--ui-radius-control);text-align:left}
+.editor-relation{display:block;border:1px solid var(--ui-border);border-radius:var(--ui-radius-card-form);padding:14px}
+.editor-section .editor-relation>header{margin-bottom:10px}
+.editor-relation h3{margin:0;color:var(--ui-text-primary);font-size:13px;font-weight:600}
+.editor-relation header .link{min-height:var(--ui-row-action-height)}
+.editor-source-details{margin-top:12px;border:1px solid var(--ui-border);border-radius:var(--ui-radius-control);background:var(--ui-page-bg)}
+.editor-source-details h4{margin:0;padding:10px 12px;border-bottom:1px solid var(--ui-border);font-size:12px;font-weight:550;color:var(--ui-text-primary)}
+.editor-source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.editor-source-grid>div{padding:8px 12px;min-width:0}
+.editor-source-grid dt{font-size:11px;color:var(--ui-text-secondary)}
+.editor-source-grid dd{margin:4px 0 0;font-size:13px;color:var(--ui-text-primary);overflow-wrap:anywhere}
 @media(max-width:1150px){
   #createDialog{--editor-label-width:var(--ui-form-label-width-small);--editor-field-gap:10px;--editor-column-gap:var(--ui-form-column-gap-small)}
 }
@@ -301,6 +319,7 @@ textarea.editor-control{height:112px;min-height:96px;padding:10px 12px;line-heig
   #createDialog[data-module="script"]{width:calc(100vw - 24px)}
   .editor-field{grid-template-columns:minmax(0,1fr);gap:6px}
   .editor-label{padding:0}
+  .editor-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 </style>
@@ -483,6 +502,7 @@ function drawList() {
   const target = $("list");
   const header = tag("tr");
   type.columns.forEach(field => header.append(tag("th",field)));
+  header.append(tag("th","操作","row-actions"));
   target.tHead.replaceChildren(header);
   const shown = filteredRecords();
   const pages = Math.max(1, Math.ceil(shown.length / 20));
@@ -496,12 +516,20 @@ function drawList() {
       const className = field === "附件" ? "files" : field === type.name || field === "改编关联" ? "name" : /ID$/.test(field) ? "id" : "";
       row.append(tag("td",knownLabel(record,field) || "—",className));
     }
+    const actions = tag("td",null,"row-actions");
+    const edit = tag("button","编辑","link");
+    edit.type = "button";
+    edit.dataset.editId = record[type.id];
+    edit.setAttribute("aria-label","编辑 " + record[type.name]);
+    edit.addEventListener("click",() => showEditor(record,edit));
+    actions.append(edit);
+    row.append(actions);
     data.append(row);
   }
   if (!rows.length) {
     const row = tag("tr","","blank");
     const cell = tag("td","暂无匹配数据");
-    cell.colSpan = type.columns.length;
+    cell.colSpan = type.columns.length + 1;
     row.append(cell);
     data.append(row);
   }
@@ -1058,7 +1086,7 @@ dialog.addEventListener("close",() => { $("importToast").hidden = true; state.fo
 const params = new URLSearchParams(location.search);
 const route = params.get("module");
 changeTab(route === "source" ? "source" : "script");
-if ((route === "script" || route === "source") && params.get("dialog") !== "create") showImport();
+if ((route === "script" || route === "source") && !params.has("dialog")) showImport();
 
 const createDialog = $("createDialog");
 const createForm = $("createForm");
@@ -1066,6 +1094,9 @@ const createFields = new Map();
 let tempFiles = [];
 let createUid = 0;
 let activeSelect = null;
+let formRecord = {};
+let editingId;
+let formTrigger;
 
 function iconRef(name) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
@@ -1136,6 +1167,7 @@ function field(grid, name, input, options = {}) {
 function inputField(grid, name, options = {}) {
   const input = control(options.placeholder || "请输入" + name,{max:limits[name],...options});
   input.name = name;
+  input.value = formRecord[name] || "";
   return field(grid,name,input,options);
 }
 
@@ -1150,7 +1182,7 @@ function radioField(grid, name, values, initial, changed) {
     input.type = "radio";
     input.name = name;
     input.value = value;
-    input.checked = value === initial;
+    input.checked = value === (formRecord[name] || initial);
     input.setAttribute("aria-describedby",item.error.id);
     if (changed) input.addEventListener("change",() => changed(value));
     const label = tag("label",null,"editor-choice");
@@ -1179,6 +1211,7 @@ function closeSelect(restore = false) {
 function positionSelect() {
   const {button,list} = activeSelect;
   const rect = button.getBoundingClientRect();
+  activeSelect.anchorTop = rect.top;
   const gutter = 12;
   const gap = 6;
   const below = innerHeight - rect.bottom - gutter - gap;
@@ -1196,12 +1229,23 @@ function drawOptions() {
   const term = search.value.trim().toLocaleLowerCase();
   const visible = options.filter(([,text]) => text.toLocaleLowerCase().includes(term));
   list.replaceChildren();
-  for (const [value,text] of visible) {
-    const row = tag("div",text,"editor-option");
+  for (const [value,text,source] of visible) {
+    const row = tag("div",null,"editor-option");
     row.id = "create-option-" + list.children.length;
     row.dataset.value = value;
     row.setAttribute("role","option");
     row.setAttribute("aria-selected",String(values.includes(value)));
+    if (source) {
+      const info = tag("div",null,"editor-option-info");
+      const identifiers = source["改编源类型"] === "小说"
+        ? [["书籍ID",source["改编源书籍ID"]]]
+        : [["短剧ID",source["改编源短剧ID"]],["剧本ID",source["改编源剧本ID"]]];
+      const metadata = identifiers.filter(([,id]) => id).map(([label,id]) => label + " " + id);
+      if (source["改编来源"]) metadata.push(source["改编来源"]);
+      info.append(tag("strong",text));
+      if (metadata.length) info.append(tag("small",metadata.join(" · ")));
+      row.append(info,tag("span",source["改编源类型"],"editor-source-type"));
+    } else row.append(tag("span",text));
     row.append(iconRef("check"));
     list.append(row);
   }
@@ -1262,7 +1306,7 @@ function chooseOption(value) {
   else closeSelect(true);
 }
 
-function picker(name, entries, {multiple = false,clear = false} = {}) {
+function picker(name, entries, {label = name,multiple = false,clear = false,initial = "",onSelect} = {}) {
   const button = action("", "editor-control editor-select");
   const title = tag("span");
   button.append(title,iconRef("chevron"));
@@ -1271,15 +1315,17 @@ function picker(name, entries, {multiple = false,clear = false} = {}) {
   const input = tag("input");
   input.type = "hidden";
   input.name = name;
-  const values = [];
+  const values = splitList(initial);
   const options = clear ? [["","清空选择"],...entries] : entries;
   const repaint = () => {
     input.value = values.join(",");
     button.classList.toggle("placeholder",!values.length);
     title.textContent = values.map(value => entries.find(entry => entry[0] === value)?.[1]).join("、") || "请选择";
+    button.title = values.length ? title.textContent : "";
+    onSelect?.(values[0]);
     button.dispatchEvent(new Event("input",{bubbles:true}));
   };
-  const config = {button,label:name,options,values,multiple,repaint};
+  const config = {button,label,options,values,multiple,repaint};
   button.addEventListener("click",() => openSelect(config));
   button.addEventListener("keydown",event => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -1292,7 +1338,7 @@ function picker(name, entries, {multiple = false,clear = false} = {}) {
 }
 
 function pickerField(grid, label, name, entries, options = {}) {
-  const {button,input} = picker(name,entries,options);
+  const {button,input} = picker(name,entries,{...options,initial:formRecord[name]});
   const item = field(grid,label,button,options);
   item.body.prepend(input);
   button.setAttribute("aria-labelledby",item.label.id + " " + button.id);
@@ -1329,17 +1375,17 @@ function renderFileField(grid) {
   const render = () => {
     count.textContent = tempFiles.length + " / 10";
     choose.disabled = tempFiles.length >= 10;
-    list.replaceChildren(...tempFiles.map((file,index) => {
+    list.replaceChildren(...tempFiles.map((filename,index) => {
       const row = tag("li");
       const remove = action("移除");
-      remove.setAttribute("aria-label","移除 " + file.name);
+      remove.setAttribute("aria-label","移除 " + filename);
       remove.onclick = () => {
         tempFiles.splice(index,1);
         clearError(choose);
         render();
         (list.children[index]?.querySelector("button") || choose).focus();
       };
-      row.append(tag("span",file.name),remove);
+      row.append(tag("span",filename),remove);
       return row;
     }));
   };
@@ -1354,7 +1400,7 @@ function renderFileField(grid) {
     }
     if (tempFiles.length + files.length > 10) { invalid(choose,"每个剧本最多添加 10 个附件。"); return; }
     clearError(choose);
-    tempFiles.push(...files);
+    tempFiles.push(...files.map(file => file.name));
     render();
   };
   box.append(choose,input,count,list);
@@ -1362,9 +1408,30 @@ function renderFileField(grid) {
   render();
 }
 
+function renderSourceDetails(panel, source) {
+  panel.hidden = !source;
+  panel.replaceChildren();
+  if (!source) return;
+  const details = tag("dl",null,"editor-source-grid");
+  for (const [label,value] of [
+    ["改编源内容类型",source["改编源类型"]],
+    ["改编源书籍ID",source["改编源书籍ID"]],
+    ["改编源短剧ID",source["改编源短剧ID"]],
+    ["改编源作者",source["改编源作者"]],
+    ["改编源剧本ID",source["改编源剧本ID"]],
+    ["改编来源",source["改编来源"]],
+    ["改编CP",knownLabel(source,"改编CP名称")],
+  ]) {
+    const pair = tag("div");
+    pair.append(tag("dt",label),tag("dd",value || "—"));
+    details.append(pair);
+  }
+  panel.append(tag("h4","改编内容详情"),details);
+}
+
 function repeatedRows(grid, kind) {
   const isDrama = kind === "短剧ID / 名称";
-  const item = field(grid,kind,null,{wide:true});
+  const item = isDrama ? field(grid,kind,null,{wide:true}) : null;
   const rows = tag("div",null,"editor-repeat");
   const add = action(isDrama ? "添加短剧" : "新增关联","btn");
   add.prepend(iconRef("plus"));
@@ -1375,16 +1442,17 @@ function repeatedRows(grid, kind) {
     empty.hidden = Boolean(entries.length);
     add.disabled = !isDrama && entries.length >= 5;
     entries.forEach((row,i) => {
-      const name = (isDrama ? "短剧" : "改编关联") + " " + (i + 1);
+      const name = (isDrama ? "短剧" : "关联") + " " + (i + 1);
       row.querySelector(".editor-control").setAttribute("aria-label",name + (isDrama ? " ID" : " 改编源内容名称"));
-      row.querySelector(".editor-select")?.setAttribute("aria-label",name + " 改编源内容名称");
+      const title = row.querySelector("h3");
+      if (title) title.textContent = "关联 #" + (i + 1);
       row.querySelector("[data-remove]").setAttribute("aria-label","删除" + name);
       row.querySelector("[data-remove]").disabled = isDrama && entries.length === 1;
     });
   }
 
-  function addRow(focus = true) {
-    const row = tag("div",null,"editor-repeat-row" + (isDrama ? " editor-drama-row" : ""));
+  function addRow(value = "",focus = true) {
+    const row = tag("div",null,"editor-repeat-row " + (isDrama ? "editor-drama-row" : "editor-relation"));
     const error = tag("p",null,"editor-error");
     error.id = "create-repeat-error-" + (++createUid);
     const remove = action("删除");
@@ -1393,15 +1461,35 @@ function repeatedRows(grid, kind) {
     if (isDrama) {
       first = control("输入短剧ID",{numeric:true});
       first.name = "短剧ID";
+      first.value = value;
       const name = control("短剧名称自动回显",{readOnly:true});
       name.setAttribute("aria-label","短剧名称");
+      name.value = dramas[value] || "";
       first.oninput = () => { name.value = dramas[first.value.trim()] || ""; };
-      row.append(first,name);
+      row.append(first,name,remove,error);
     } else {
-      const entries = records.source.map(source => [source["改编源ID"],source["改编源内容名称"]]);
-      const {button,input} = picker("改编源ID",entries);
+      const head = tag("header");
+      head.append(tag("h3"),remove);
+      const details = tag("section",null,"editor-source-details");
+      const sources = new Map(records.source.map(source => [source["改编源ID"],source]));
+      const entries = [...sources].map(([id,source]) => [id,source["改编源内容名称"],source]);
+      const {button,input} = picker("改编源ID",entries,{
+        label:"改编源内容名称",
+        initial:value,
+        onSelect:id => renderSourceDetails(details,sources.get(id)),
+      });
       first = button;
-      row.append(button,input);
+      const selectGrid = tag("div",null,"editor-field");
+      const label = tag("label","改编源内容名称","editor-label");
+      const star = tag("span","*","editor-required");
+      star.setAttribute("aria-hidden","true");
+      label.prepend(star);
+      button.id = error.id + "-control";
+      label.htmlFor = button.id;
+      const content = tag("div");
+      content.append(button,input,error);
+      selectGrid.append(label,content);
+      row.append(head,selectGrid,details);
     }
     first.setAttribute("aria-describedby",error.id);
     remove.onclick = () => {
@@ -1410,17 +1498,22 @@ function repeatedRows(grid, kind) {
       updateRows();
       (adjacent?.querySelector(".editor-control") || add).focus();
     };
-    row.append(remove,error);
     rows.append(row);
     updateRows();
     if (focus) first.focus();
   }
   add.onclick = () => addRow();
   rows.append(empty);
-  item.body.prepend(rows,add);
-  if (isDrama) addRow(false);
-  else updateRows();
-  return item.row;
+  if (isDrama) {
+    item.body.prepend(rows,add);
+    const ids = splitList(formRecord["短剧ID"] || "");
+    for (const id of ids.length ? ids : [""]) addRow(id,false);
+  } else {
+    grid.parentElement.querySelector("header").append(add);
+    grid.replaceWith(rows);
+    for (const id of splitLines(formRecord["改编源ID"] || "")) addRow(id,false);
+  }
+  updateRows();
 }
 
 function scriptForm() {
@@ -1445,7 +1538,7 @@ function scriptForm() {
   inputField(writing,"备注",{wide:true,multiline:true});
   const related = editorSection("关联信息");
   repeatedRows(related.grid,"改编源内容名称");
-  related.section.hidden = true;
+  related.section.hidden = formRecord["创作类型"] !== "改编";
 }
 
 function sourceForm() {
@@ -1468,15 +1561,18 @@ function sourceForm() {
   inputField(grid,"改编源剧本ID",{numeric:true});
   inputField(grid,"改编来源",{required:true});
   pickerField(grid,"改编CP","改编CPID",Object.entries(sourcePartners),{clear:true});
-  typeChanged("小说");
+  typeChanged(formRecord["改编源类型"] || "小说");
 }
 
-function showCreate() {
+function showEditor(record, trigger = $("add")) {
   createForm.replaceChildren();
   createFields.clear();
-  tempFiles = [];
+  formRecord = record || {};
+  editingId = record?.[current().id];
+  formTrigger = trigger;
+  tempFiles = splitLines(formRecord["附件"] || "");
   createDialog.dataset.module = state.tab;
-  $("createTitle").textContent = current().add;
+  $("createTitle").textContent = editingId ? current().add.replace("新增","编辑") : current().add;
   if (state.tab === "script") scriptForm();
   else sourceForm();
   createDialog.showModal();
@@ -1484,17 +1580,25 @@ function showCreate() {
   createFields.get(current().name).input.focus({preventScroll:true});
 }
 
-$("add").addEventListener("click",showCreate);
+$("add").addEventListener("click",() => showEditor());
 $("closeCreate").onclick = $("cancelCreate").onclick = () => createDialog.close();
 createDialog.addEventListener("close",() => {
   closeSelect();
   tempFiles = [];
   createForm.replaceChildren();
   createFields.clear();
-  $("add").focus({preventScroll:true});
+  const rowButton = [...$("list").querySelectorAll("[data-edit-id]")].find(button => button.dataset.editId === editingId);
+  (formTrigger?.isConnected ? formTrigger : rowButton || $("add")).focus({preventScroll:true});
+  formRecord = {};
+  editingId = undefined;
+  formTrigger = undefined;
 });
 createForm.addEventListener("input",event => clearError(event.target));
-createForm.addEventListener("scroll",() => closeSelect(),{passive:true});
+createForm.addEventListener("scroll",() => {
+  if (activeSelect && Math.abs(activeSelect.button.getBoundingClientRect().top - activeSelect.anchorTop) > 0.5) {
+    closeSelect();
+  }
+},{passive:true});
 window.addEventListener("resize",() => closeSelect());
 createDialog.addEventListener("click",event => {
   if (activeSelect && !editorMenu.contains(event.target) && !activeSelect.button.contains(event.target)) closeSelect();
@@ -1563,12 +1667,12 @@ createForm.addEventListener("submit",event => {
     const ids = row["创作类型"] === "改编" ? data.getAll("改编源ID") : [];
     const links = [...createForm.querySelectorAll('input[name="改编源ID"]')];
     ids.forEach((value,index) => {
-      const target = links[index].closest(".editor-repeat-row").querySelector("button");
+      const target = links[index].closest(".editor-repeat-row").querySelector(".editor-select");
       if (!value) fail(target,"请选择改编源内容名称。");
       else if (ids.indexOf(value) !== index) fail(target,"改编源已关联。");
     });
     row["改编源ID"] = ids.join("\n");
-    row["附件"] = tempFiles.map(file => file.name).join("\n");
+    row["附件"] = tempFiles.join("\n");
   } else {
     for (const name of ["改编源内容名称","改编来源"]) {
       if (!row[name]) fail(createFields.get(name).input,"请输入" + name);
@@ -1578,14 +1682,29 @@ createForm.addEventListener("submit",event => {
     if (row[name] && !numericId(row[name])) fail(createFields.get(name).input,"请输入整数。");
   }
   if (first) { first.focus(); return; }
-  row[current().id] = String(state.nextId[state.tab]++);
-  records[state.tab].unshift(row);
+  const type = current();
+  const record = {...formRecord,...row};
+  if (state.tab === "source") {
+    const hiddenType = row["改编源类型"] === "小说" ? "短剧" : "小说";
+    for (const field of sourceFields[hiddenType]) delete record[field];
+  }
+  if (editingId) {
+    const index = records[state.tab].findIndex(item => item[type.id] === editingId);
+    records[state.tab][index] = record;
+  } else {
+    record[type.id] = String(state.nextId[state.tab]++);
+    records[state.tab].unshift(record);
+  }
   drawList();
   createDialog.close();
-  toast("已新增" + (state.tab === "script" ? "剧本" : "改编源"));
+  toast((editingId ? "已保存" : "已新增") + (state.tab === "script" ? "剧本" : "改编源"));
 });
 
-if (params.get("dialog") === "create") showCreate();
+if (params.get("dialog") === "create") showEditor();
+if (params.get("dialog") === "edit") {
+  const sample = records[state.tab][1];
+  showEditor(sample,[...$("list").querySelectorAll("[data-edit-id]")].find(button => button.dataset.editId === sample[current().id]));
+}
 
 </script>
 </body>
