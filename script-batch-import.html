@@ -585,7 +585,7 @@ function showImport(attachment = false) {
   if (attachment) {
     $("dialogTitle").textContent = "附件批量导入";
     $("dialogSubtitle").textContent = "压缩包根目录下，每个文件夹以剧本名称命名。附件直接放在对应文件夹内。";
-    $("importRule").textContent = "例如  雾港来信 / 分集大纲.docx、雾港来信 / 正文.pdf\n仅新增附件，已有同名文件跳过。每个剧本最多 10 个附件，单个文件不超过 20 MB。\n支持 fdx、pdf、doc、docx、txt。";
+    $("importRule").textContent = "例如  雾港来信 / 分集大纲.docx、雾港来信 / 正文.pdf\n仅新增附件。已有正文.pdf 时，新文件自动命名为正文 (1).pdf，序号已占用时顺延。\n每个剧本最多 10 个附件，单个文件不超过 20 MB。支持 fdx、pdf、doc、docx、txt。";
   }
   updateControls();
   dialog.showModal();
@@ -745,7 +745,7 @@ async function importAttachments(file) {
   const parts = await unzip(bytes, name => !name.split("/").some(part => part.startsWith(".") || part === "__MACOSX"), true)
     .catch(() => { throw Error("无法读取压缩包，请检查文件是否损坏、加密或包含重复路径。"); });
   const scripts = records.script.map(record => ({...record}));
-  let added = 0, skipped = 0;
+  let added = 0, renamed = 0;
   for (const [path,entry] of parts) {
     const segments = path.split("/");
     if (segments.length !== 2 || path.includes("\\")) throw Error("请将附件直接放在以剧本名称命名的一级文件夹内。");
@@ -755,7 +755,12 @@ async function importAttachments(file) {
     if (matches.length !== 1) throw Error(folder + (matches.length ? "匹配到多个剧本" : "未找到对应剧本"));
     const record = matches[0];
     const files = record["附件"]?.split("\n") || [];
-    if (files.includes(name)) { skipped++; continue; }
+    let filename = name;
+    const dot = name.lastIndexOf(".");
+    for (let index = 1; files.includes(filename); index++) {
+      filename = name.slice(0, dot) + " (" + index + ")" + name.slice(dot);
+    }
+    if (filename !== name) renamed++;
     if (!/\.(fdx|pdf|docx?|txt)$/i.test(name) || entry.expanded > 20*1024*1024 || files.length >= 10) {
       throw Error(path + " 违反附件格式、大小或数量限制");
     }
@@ -773,14 +778,14 @@ async function importAttachments(file) {
       for (const byte of value) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
     }
     if (length !== entry.expanded || ((crc ^ 0xffffffff) >>> 0) !== entry.crc) throw Error("附件校验失败");
-    record["附件"] = [...files,name].join("\n");
+    record["附件"] = [...files,filename].join("\n");
     added++;
   }
-  if (!added && !skipped) throw Error("压缩包内没有附件");
+  if (!added) throw Error("压缩包内没有附件");
   records.script = scripts;
   drawList();
   dialog.close();
-  toast("附件导入完成，新增 " + added + " 个，跳过同名附件 " + skipped + " 个",5000);
+  toast("附件导入完成，新增 " + added + " 个，其中自动重命名 " + renamed + " 个",5000);
 }
 
 async function readWorkbook(file) {
