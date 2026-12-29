@@ -608,7 +608,7 @@
       </div>
       <div class="settle-drop" id="settle-drop">
         <span class="settle-upload-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3h6l4 4v14H6V5a2 2 0 0 1 2-2Zm6 0v5h5m-7 9v-5m-2 2 2-2 2 2"/></svg></span>
-        <div class="settle-file-info"><strong id="settle-file-name">选择或拖入结算数据文件</strong><span>Demo 支持 UTF-8 CSV。币种填写 ISO 4217 代码，如 USD、CNY、EUR。</span></div>
+        <div class="settle-file-info"><strong id="settle-file-name">选择或拖入结算数据文件</strong><span>Demo 支持 UTF-8 CSV。合作方名称、CP 名称和合作方账号由系统匹配，可在预览中核对。</span></div>
         <button type="button" class="settle-btn" id="settle-file-pick" aria-describedby="settle-file-feedback">选择文件</button>
         <input id="settle-file" type="file" accept=".csv,text/csv" hidden>
       </div>
@@ -835,7 +835,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   operatorSelect.addEventListener("change", renderOperator);
   renderOperator();
-  const headers = ["书籍id", "cpid", settlementAmountLabel, "币种", "结算周期", "合作方名称", "cp名称", "合作方账号"];
+  const headers = ["书籍id", "cpid", settlementAmountLabel, "币种", "结算周期"];
   // ISO 4217 Currency and Funds codes, SIX List One dated 2026-09-17. Excludes testing and no-currency markers.
   const currencyCodes = new Set(`
     AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BOV BRL BSD BTN BWP
@@ -848,18 +848,17 @@ document.addEventListener("DOMContentLoaded", () => {
     WST XAD XAF XAG XAU XBA XBB XBC XBD XCD XCG XDR XOF XPD XPF XPT XSU XUA YER ZAR ZMW ZWG
   `.trim().split(/\s+/));
   const samplePeriodIndex = headers.indexOf("结算周期");
-  const sampleAccountIndex = headers.indexOf("合作方账号");
   const sampleRecords = [
-    ["1001", "401", "248.50", "USD", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"],
-    ["1002", "401", "136.20", "CNY", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"],
-    ["2001", "402", "312.80", "USD", "2026-12", "青禾文化", "青禾文化书库", "partner-demo-b"]
+    ["1001", "401", "248.50", "USD", "2026-12"],
+    ["1002", "401", "136.20", "CNY", "2026-12"],
+    ["2001", "402", "312.80", "USD", "2026-12"]
   ];
   const supplementSamples = [
     [
-      ["3001", "403", "268.60", "USD", "2026-12", "云帆文化", "云帆文化书库", "partner-demo-c"],
-      ["1003", "401", "158.40", "USD", "2026-12", "星河阅读", "星河阅读书库", "partner-demo-a"]
+      ["3001", "403", "268.60", "USD", "2026-12"],
+      ["1003", "401", "158.40", "USD", "2026-12"]
     ],
-    [["2002", "402", "146.20", "EUR", "2026-12", "青禾文化", "青禾文化书库", "partner-demo-b"]]
+    [["2002", "402", "146.20", "EUR", "2026-12"]]
   ];
   function sampleCsv(period, sourceRows) {
     const records = sourceRows.map((row) => row.map((value, index) => index === samplePeriodIndex ? period : value));
@@ -873,7 +872,11 @@ document.addEventListener("DOMContentLoaded", () => {
     ["2002", { name: "北岸书简", cpId: "402" }],
     ["3001", { name: "云端来信", cpId: "403" }]
   ]);
-  const accountCps = new Map([["partner-demo-a", "401"], ["partner-demo-b", "402"], ["partner-demo-c", "403"]]);
+  const cpRelations = new Map([
+    ["401", { cpName: "星河阅读书库", partners: [{ account: "partner-demo-a", partnerName: "星河阅读" }] }],
+    ["402", { cpName: "青禾文化书库", partners: [{ account: "partner-demo-b", partnerName: "青禾文化" }] }],
+    ["403", { cpName: "云帆文化书库", partners: [{ account: "partner-demo-c", partnerName: "云帆文化" }] }]
+  ]);
   const periodFormat = /^\d{4}-(0[1-9]|1[0-2])$/;
   const dateFormat = new Intl.DateTimeFormat("zh-CN", {
     year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
@@ -1215,8 +1218,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const headRow = node("tr");
     const body = node("tbody");
     const columns = preview
-      ? [["书籍名", "bookName"], [settlementAmountLabel, "amount"], ["币种", "currency"], ["合作方账号", "account"]]
-      : [["书籍id", "bookId"], ["书籍名", "bookName"], ["cpid", "cpId"], [settlementAmountLabel, "amount"], ["币种", "currency"], ["结算周期", "period"], ["合作方名称", "partnerName"], ["cp名称", "cpName"], ["合作方账号", "account"]];
+      ? [["书籍名", "bookName"], [settlementAmountLabel, "amount"], ["币种", "currency"], ["合作方名称", "partnerName"], ["CP 名称", "cpName"], ["合作方账号", "account"]]
+      : [["书籍id", "bookId"], ["书籍名", "bookName"], ["cpid", "cpId"], [settlementAmountLabel, "amount"], ["币种", "currency"], ["结算周期", "period"], ["合作方名称", "partnerName"], ["CP 名称", "cpName"], ["合作方账号", "account"]];
     const cellClass = (key) => ({
       bookName: "settle-text-left settle-name",
       partnerName: "settle-text-left",
@@ -1413,14 +1416,27 @@ document.addEventListener("DOMContentLoaded", () => {
         lineError(empty.join("、") + "必填。");
         continue;
       }
-      const [bookId, cpId, amountValue, currencyValue, rawPeriod, partnerName, cpName, account] = values;
+      const [bookId, cpId, amountValue, currencyValue, rawPeriod] = values;
       const currency = /^[A-Za-z]{3}$/.test(currencyValue) ? currencyValue.toUpperCase() : "";
       const book = books.get(bookId);
-      const assignedCp = accountCps.get(account);
-      if (!book) lineError("未找到该书籍id。");
-      else if (cpId !== book.cpId) lineError("书籍id 与 cpid 的归属不一致。");
-      if (!assignedCp) lineError("合作方账号不存在。");
-      else if (cpId !== assignedCp) lineError("合作方账号未关联该 cpid。");
+      if (!book) {
+        lineError("未找到书籍id " + bookId + "。");
+        continue;
+      }
+      if (cpId !== book.cpId) {
+        lineError("书籍id " + bookId + " 与 cpid " + cpId + " 的归属不一致。");
+        continue;
+      }
+      const relation = cpRelations.get(cpId);
+      if (!relation?.partners.length) {
+        lineError("cpid " + cpId + " 未匹配到合作方账号，请检查关联配置。");
+        continue;
+      }
+      if (relation.partners.length !== 1) {
+        lineError("cpid " + cpId + " 匹配到多个合作方账号，请核对关联配置。");
+        continue;
+      }
+      const { cpName, partners: [{ account, partnerName }] } = relation;
       const legacyMonth = /^(0?[1-9]|1[0-2])月$/.exec(rawPeriod);
       if (!legacyMonth && !periodFormat.test(rawPeriod)) {
         lineError("结算周期须填写 YYYY-MM 或 M月，例如 2026-12 或 12月。");
@@ -1430,11 +1446,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!/^-?\d+(\.\d{1,2})?$/.test(amountValue)) lineError(settlementAmountLabel + "须为数字，最多两位小数。");
       if (!currencyCodes.has(currency)) lineError("币种须填写有效的 ISO 4217 代码，例如 USD、CNY、EUR。");
       const key = rowKey(account, bookId);
-      if (lineKeys.has(key)) lineError("与第 " + lineKeys.get(key) + " 行的账号和书籍id 重复。");
+      if (lineKeys.has(key)) lineError(account + " 的书籍id " + bookId + " 与第 " + lineKeys.get(key) + " 行重复。");
       else lineKeys.set(key, line);
       const [amountUnits, amountCents = ""] = amountValue.split(".");
       const amount = amountUnits + "." + amountCents.padEnd(2, "0");
-      rows.push({ bookId, bookName: book?.name, cpId, amount, currency, period: targetPeriod, rawPeriod, partnerName, cpName, account, sourceLine: line });
+      rows.push({ bookId, bookName: book.name, cpId, amount, currency, period: targetPeriod, rawPeriod, partnerName, cpName, account, sourceLine: line });
     }
     if (errors.length) return { errors };
     return { rows, period: targetPeriod };
@@ -1610,7 +1626,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!supplementalImport()) return { name: "结算数据演示样例.csv", text: sampleCsv(period, sampleRecords) };
     const priorKeys = periodRowKeys(app.getPeriods(), period, replaceTarget?.batchId);
     for (const group of supplementSamples) {
-      const available = group.filter((row) => !priorKeys.has(rowKey(row[sampleAccountIndex], row[0])));
+      const available = group.filter(([bookId, cpId]) =>
+        !priorKeys.has(rowKey(cpRelations.get(cpId).partners[0].account, bookId)));
       if (available.length) return { name: "补录结算演示样例.csv", text: sampleCsv(period, available) };
     }
     fileFeedback("本周期的补录样例已全部使用。", "warning");
