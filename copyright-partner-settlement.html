@@ -608,7 +608,7 @@
       </div>
       <div class="settle-drop" id="settle-drop">
         <span class="settle-upload-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3h6l4 4v14H6V5a2 2 0 0 1 2-2Zm6 0v5h5m-7 9v-5m-2 2 2-2 2 2"/></svg></span>
-        <div class="settle-file-info"><strong id="settle-file-name">选择或拖入结算数据文件</strong><span>Demo 支持 UTF-8 CSV。合作方名称、CP 名称和合作方账号由系统匹配，可在预览中核对。</span></div>
+        <div class="settle-file-info"><strong id="settle-file-name">选择或拖入结算数据文件</strong><span>Demo 支持 UTF-8 CSV。结算主体只允许 storymatrix 或 newsreading，其他三项由系统匹配。</span></div>
         <button type="button" class="settle-btn" id="settle-file-pick" aria-describedby="settle-file-feedback">选择文件</button>
         <input id="settle-file" type="file" accept=".csv,text/csv" hidden>
       </div>
@@ -818,6 +818,16 @@
     .internal-pane .settle-file-info { flex: 1 1 calc(100% - 52px); }
   }
 
+.merchant-subject-filter{display:flex;align-items:center;gap:18px;width:100%;min-width:0;margin-bottom:10px;padding:0 18px;min-height:52px;border:0;border-left:4px solid #a91b47;border-radius:8px;background:#fff8fa}
+.merchant-subject-label{display:flex;flex-direction:column;gap:1px;min-width:126px;color:#304d63;line-height:20px;font-weight:600}
+.merchant-subject-label .merchant-en{font-size:11px;color:#63778a;font-weight:400;line-height:16px}
+.merchant-subject-modes{display:flex;gap:0;padding:0;border:0;background:transparent}
+.merchant-subject-modes label span{min-width:136px;padding:7px 14px;border:0;border-bottom:2px solid transparent;border-radius:0;color:#536c7c;text-align:center;line-height:18px}
+.merchant-subject-modes label:hover span{background:#fff0f5;color:#a91b47}
+.merchant-subject-modes input:checked+span{border-bottom-color:#a91b47;color:#a91b47;background:transparent;font-weight:600}
+.merchant-subject-modes input:focus-visible+span{outline:2px solid var(--merchant-pink);outline-offset:1px}
+@media(max-width:940px){.merchant-subject-filter{display:flex;gap:8px 12px;padding:10px 12px}}
+@media(max-width:760px){.merchant-subject-filter{align-items:flex-start;flex-wrap:wrap}.merchant-subject-label{width:100%}.merchant-subject-modes{width:100%}.merchant-subject-modes label{flex:1 1 0}.merchant-subject-modes label span{min-width:0;padding-inline:5px}}
 </style>
 
 <script>
@@ -835,7 +845,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   operatorSelect.addEventListener("change", renderOperator);
   renderOperator();
-  const headers = ["书籍id", "cpid", settlementAmountLabel, "币种", "结算周期"];
+  const headers = ["书籍id", "cpid", settlementAmountLabel, "币种", "结算周期", "结算主体"];
   // ISO 4217 Currency and Funds codes, SIX List One dated 2026-09-17. Excludes testing and no-currency markers.
   const currencyCodes = new Set(`
     AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BOV BRL BSD BTN BWP
@@ -848,17 +858,19 @@ document.addEventListener("DOMContentLoaded", () => {
     WST XAD XAF XAG XAU XBA XBB XBC XBD XCD XCG XDR XOF XPD XPF XPT XSU XUA YER ZAR ZMW ZWG
   `.trim().split(/\s+/));
   const samplePeriodIndex = headers.indexOf("结算周期");
+  const subjectValues = ["storymatrix", "newsreading"];
+  const subjectIndex = headers.indexOf("结算主体");
   const sampleRecords = [
-    ["1001", "401", "248.50", "USD", "2026-12"],
-    ["1002", "401", "136.20", "CNY", "2026-12"],
-    ["2001", "402", "312.80", "USD", "2026-12"]
+    ["1001", "401", "248.50", "USD", "2026-12", "storymatrix"],
+    ["1002", "401", "136.20", "CNY", "2026-12", "storymatrix"],
+    ["2001", "402", "312.80", "USD", "2026-12", "newsreading"]
   ];
   const supplementSamples = [
     [
-      ["3001", "403", "268.60", "USD", "2026-12"],
-      ["1003", "401", "158.40", "USD", "2026-12"]
+      ["3001", "403", "268.60", "USD", "2026-12", "newsreading"],
+      ["1003", "401", "158.40", "USD", "2026-12", "storymatrix"]
     ],
-    [["2002", "402", "146.20", "EUR", "2026-12"]]
+    [["2002", "402", "146.20", "EUR", "2026-12", "newsreading"]]
   ];
   function sampleCsv(period, sourceRows) {
     const records = sourceRows.map((row) => row.map((value, index) => index === samplePeriodIndex ? period : value));
@@ -877,6 +889,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ["402", { cpName: "青禾文化书库", partners: [{ account: "partner-demo-b", partnerName: "青禾文化" }] }],
     ["403", { cpName: "云帆文化书库", partners: [{ account: "partner-demo-c", partnerName: "云帆文化" }] }]
   ]);
+  const subjectRelations = new Map(subjectValues.flatMap(subject =>
+    [...cpRelations].map(([cpId, relation]) => [subject + "|" + cpId, relation])));
   const periodFormat = /^\d{4}-(0[1-9]|1[0-2])$/;
   const dateFormat = new Intl.DateTimeFormat("zh-CN", {
     year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
@@ -915,7 +929,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const batchNumber = (batch) => batch.batchNo ?? 1;
   const batchName = (batch) => batchNumber(batch) === 1 ? "首批" : "补录 " + (batchNumber(batch) - 1);
   const batchLabel = (id, batch) => batchPeriod(id, batch) + " · " + batchName(batch);
-  const rowKey = (account, bookId) => JSON.stringify([account, bookId]);
+  const rowSubject = (row) => row.subject || "storymatrix";
+  const rowKey = (subject, account, bookId) => JSON.stringify([subject, account, bookId]);
   const timeLabel = (time) => time ? dateFormat.format(new Date(time)) : "—";
   const statusTag = (status) => {
     const el = node("span", statusNames[status], "settle-status");
@@ -932,7 +947,7 @@ document.addEventListener("DOMContentLoaded", () => {
     for (const [id, batch] of Object.entries(batches)) {
       if (id === excludedId || batchPeriod(id, batch) !== period) continue;
       if (batch.status !== "draft" && batch.status !== "locked") continue;
-      for (const row of batch.rows) keys.set(rowKey(row.account, row.bookId), batchName(batch));
+      for (const row of batch.rows) keys.set(rowKey(rowSubject(row), row.account, row.bookId), batchName(batch));
     }
     return keys;
   }
@@ -941,10 +956,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const prior = periodRowKeys(batches, period, excludedId);
     const errors = [];
     for (const row of rows) {
-      const existingBatch = prior.get(rowKey(row.account, row.bookId));
+      const existingBatch = prior.get(rowKey(rowSubject(row), row.account, row.bookId));
       if (!existingBatch) continue;
       const line = row.sourceLine ? "第 " + row.sourceLine + " 行 · " : "";
-      errors.push(line + row.account + " 的书籍id " + row.bookId + " 已存在于本周期的「" + existingBatch + "」。");
+      errors.push(line + rowSubject(row) + " / " + row.account + " 的书籍id " + row.bookId + " 已存在于本周期的「" + existingBatch + "」。");
     }
     return errors;
   }
@@ -1218,8 +1233,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const headRow = node("tr");
     const body = node("tbody");
     const columns = preview
-      ? [["书籍名", "bookName"], [settlementAmountLabel, "amount"], ["币种", "currency"], ["合作方名称", "partnerName"], ["CP 名称", "cpName"], ["合作方账号", "account"]]
-      : [["书籍id", "bookId"], ["书籍名", "bookName"], ["cpid", "cpId"], [settlementAmountLabel, "amount"], ["币种", "currency"], ["结算周期", "period"], ["合作方名称", "partnerName"], ["CP 名称", "cpName"], ["合作方账号", "account"]];
+      ? [["书籍名", "bookName"], [settlementAmountLabel, "amount"], ["币种", "currency"], ["结算主体", "subject"], ["合作方名称", "partnerName"], ["CP 名称", "cpName"], ["合作方账号", "account"]]
+      : [["书籍id", "bookId"], ["书籍名", "bookName"], ["cpid", "cpId"], [settlementAmountLabel, "amount"], ["币种", "currency"], ["结算周期", "period"], ["结算主体", "subject"], ["合作方名称", "partnerName"], ["CP 名称", "cpName"], ["合作方账号", "account"]];
     const cellClass = (key) => ({
       bookName: "settle-text-left settle-name",
       partnerName: "settle-text-left",
@@ -1227,6 +1242,7 @@ document.addEventListener("DOMContentLoaded", () => {
       bookId: "settle-mono",
       cpId: "settle-mono",
       currency: "settle-mono",
+      subject: "settle-mono",
       account: "settle-mono"
     })[key];
     for (const [title, key] of columns) {
@@ -1416,7 +1432,7 @@ document.addEventListener("DOMContentLoaded", () => {
         lineError(empty.join("、") + "必填。");
         continue;
       }
-      const [bookId, cpId, amountValue, currencyValue, rawPeriod] = values;
+      const [bookId, cpId, amountValue, currencyValue, rawPeriod, subject] = values;
       const currency = /^[A-Za-z]{3}$/.test(currencyValue) ? currencyValue.toUpperCase() : "";
       const book = books.get(bookId);
       if (!book) {
@@ -1427,13 +1443,17 @@ document.addEventListener("DOMContentLoaded", () => {
         lineError("书籍id " + bookId + " 与 cpid " + cpId + " 的归属不一致。");
         continue;
       }
-      const relation = cpRelations.get(cpId);
+      if (!subjectValues.includes(subject)) {
+        lineError("结算主体只允许 storymatrix 或 newsreading。");
+        continue;
+      }
+      const relation = subjectRelations.get(subject + "|" + cpId);
       if (!relation?.partners.length) {
-        lineError("cpid " + cpId + " 未匹配到合作方账号，请检查关联配置。");
+        lineError(subject + " / cpid " + cpId + " 未匹配到合作方账号，请检查关联配置。");
         continue;
       }
       if (relation.partners.length !== 1) {
-        lineError("cpid " + cpId + " 匹配到多个合作方账号，请核对关联配置。");
+        lineError(subject + " / cpid " + cpId + " 匹配到多个合作方账号，请核对关联配置。");
         continue;
       }
       const { cpName, partners: [{ account, partnerName }] } = relation;
@@ -1445,12 +1465,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (!/^-?\d+(\.\d{1,2})?$/.test(amountValue)) lineError(settlementAmountLabel + "须为数字，最多两位小数。");
       if (!currencyCodes.has(currency)) lineError("币种须填写有效的 ISO 4217 代码，例如 USD、CNY、EUR。");
-      const key = rowKey(account, bookId);
-      if (lineKeys.has(key)) lineError(account + " 的书籍id " + bookId + " 与第 " + lineKeys.get(key) + " 行重复。");
+      const key = rowKey(subject, account, bookId);
+      if (lineKeys.has(key)) lineError(subject + " / " + account + " 的书籍id " + bookId + " 与第 " + lineKeys.get(key) + " 行重复。");
       else lineKeys.set(key, line);
       const [amountUnits, amountCents = ""] = amountValue.split(".");
       const amount = amountUnits + "." + amountCents.padEnd(2, "0");
-      rows.push({ bookId, bookName: book.name, cpId, amount, currency, period: targetPeriod, rawPeriod, partnerName, cpName, account, sourceLine: line });
+      rows.push({ bookId, bookName: book.name, cpId, amount, currency, period: targetPeriod, rawPeriod, subject, partnerName, cpName, account, sourceLine: line });
     }
     if (errors.length) return { errors };
     return { rows, period: targetPeriod };
@@ -1626,8 +1646,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!supplementalImport()) return { name: "结算数据演示样例.csv", text: sampleCsv(period, sampleRecords) };
     const priorKeys = periodRowKeys(app.getPeriods(), period, replaceTarget?.batchId);
     for (const group of supplementSamples) {
-      const available = group.filter(([bookId, cpId]) =>
-        !priorKeys.has(rowKey(cpRelations.get(cpId).partners[0].account, bookId)));
+      const available = group.filter(([bookId, cpId, , , , subject]) => {
+        const relation = subjectRelations.get(subject + "|" + cpId);
+        return relation?.partners.length === 1 &&
+          !priorKeys.has(rowKey(subject, relation.partners[0].account, bookId));
+      });
       if (available.length) return { name: "补录结算演示样例.csv", text: sampleCsv(period, available) };
     }
     fileFeedback("本周期的补录样例已全部使用。", "warning");
@@ -1762,6 +1785,13 @@ document.addEventListener("DOMContentLoaded", () => {
               <button type="button" class="merchant-export-button" id="merchant-export-open" aria-haspopup="dialog">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m-4-4 4 4 4-4M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg><span>导出季度结算单 <span class="merchant-en" lang="en">Export Quarterly Statement</span></span>
               </button>
+            </div>
+            <div class="merchant-subject-filter" id="merchant-subject-filter" aria-label="结算主体筛选 / Settlement Entity Filter">
+              <span class="merchant-subject-label">结算主体 <span class="merchant-en" lang="en">Settlement Entity</span></span>
+              <div class="merchant-subject-modes" role="radiogroup" aria-label="选择结算主体 / Select Settlement Entity">
+                <label><input class="visually-hidden" type="radio" name="merchant-subject" value="storymatrix" checked><span>storymatrix</span></label>
+                <label><input class="visually-hidden" type="radio" name="merchant-subject" value="newsreading"><span>newsreading</span></label>
+              </div>
             </div>
             <div class="merchant-filter" aria-label="结算周期筛选 / Statement Period Filter">
               <span class="merchant-filter-label" id="merchant-filter-label">结算周期 <span class="merchant-en" lang="en">Statement Period</span></span>
@@ -2415,6 +2445,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
     const accountSelect = document.getElementById('demo-account');
     const merchantName = document.getElementById('merchant-account-name');
     const modes = [...document.querySelectorAll('input[name="merchant-mode"]')];
+    const subjectModes = [...document.querySelectorAll('input[name="merchant-subject"]')];
     const picker = document.getElementById('merchant-picker');
     const pickerLabel = document.getElementById('merchant-picker-label');
     const yearOptions = document.getElementById('merchant-year-options');
@@ -2450,6 +2481,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
     const pageSize = 20;
     const selectedPeriods = new Set();
     let mode = 'all';
+    let settlementSubject = 'storymatrix';
     let currentYearKey = '';
     let currentMonthKey = '';
     let activeYear = '';
@@ -2464,7 +2496,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
         .sort((a, b) => b.period.localeCompare(a.period) || (a.batchNo ?? 1) - (b.batchNo ?? 1));
       for (const batch of batches) {
         const rows = batch.rows
-          .filter(row => row.account === account)
+          .filter(row => row.account === account && (row.subject || 'storymatrix') === settlementSubject)
           .map(({ bookName, amount, currency }) => ({ bookName, amount, currency }));
         if (!rows.length) continue;
         if (!visible.has(batch.period)) visible.set(batch.period, []);
@@ -2610,7 +2642,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
         const url = URL.createObjectURL(workbook);
         const link = document.createElement('a');
         link.href = url;
-        link.download = partnerName + '-' + year + 'Q' + quarter + '-季度结算单.xlsx';
+        link.download = partnerName + '-' + settlementSubject + '-' + year + 'Q' + quarter + '-季度结算单.xlsx';
         document.body.append(link);
         link.click();
         link.remove();
@@ -2877,16 +2909,16 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
   };
   // These dates, amounts, and operators belong to the demo fixture.
   const history = [
-    { period: "2025-11", reviewMonth: "2025-12", books: [["1001", "99.80", "USD"], ["2001", "108.40", "USD"]] },
-    { period: "2025-12", reviewMonth: "2026-01", books: [["1001", "121.50", "USD"], ["1002", "140.90", "CNY"], ["3001", "254.30", "USD"]] },
-    { period: "2026-01", reviewMonth: "2026-02", books: [["1002", "149.60", "CNY"], ["2001", "172.80", "USD"]] },
-    { period: "2026-02", reviewMonth: "2026-03", books: [["1001", "120.00", "USD"], ["1002", "800.00", "CNY"], ["2001", "180.20", "USD"]] },
-    { period: "2026-03", reviewMonth: "2026-04", books: [["1001", "86.25", "USD"], ["1002", "240.50", "CNY"], ["3001", "230.10", "USD"]] },
-    { period: "2026-04", reviewMonth: "2026-05", books: [["1001", "120.35", "USD"], ["1002", "80.15", "USD"]] },
-    { period: "2026-05", reviewMonth: "2026-06", books: [["1001", "145.30", "USD"]] },
-    { period: "2026-06", reviewMonth: "2026-07", books: [["1001", "92.40", "USD"], ["1002", "61.85", "USD"]] },
-    { period: "2026-10", reviewMonth: "2026-11", books: [["1001", "120.00", "USD"], ["1002", "800.00", "CNY"], ["2001", "174.30", "EUR"]] },
-    { period: "2026-11", reviewMonth: "2026-12", books: [["1001", "206.90", "USD"], ["1002", "125.60", "CNY"], ["3001", "282.10", "USD"]] }
+    { period: "2025-11", reviewMonth: "2025-12", books: [["1001", "99.80", "USD", "storymatrix"], ["2001", "108.40", "USD", "newsreading"]] },
+    { period: "2025-12", reviewMonth: "2026-01", books: [["1001", "121.50", "USD", "storymatrix"], ["1002", "140.90", "CNY", "storymatrix"], ["3001", "254.30", "USD", "newsreading"]] },
+    { period: "2026-01", reviewMonth: "2026-02", books: [["1002", "149.60", "CNY", "storymatrix"], ["2001", "172.80", "USD", "newsreading"]] },
+    { period: "2026-02", reviewMonth: "2026-03", books: [["1001", "120.00", "USD", "storymatrix"], ["1002", "800.00", "CNY", "storymatrix"], ["2001", "180.20", "USD", "newsreading"]] },
+    { period: "2026-03", reviewMonth: "2026-04", books: [["1001", "86.25", "USD", "storymatrix"], ["1002", "240.50", "CNY", "storymatrix"], ["3001", "230.10", "USD", "newsreading"]] },
+    { period: "2026-04", reviewMonth: "2026-05", books: [["1001", "120.35", "USD", "storymatrix"], ["1002", "80.15", "USD", "newsreading"]] },
+    { period: "2026-05", reviewMonth: "2026-06", books: [["1001", "145.30", "USD", "storymatrix"]] },
+    { period: "2026-06", reviewMonth: "2026-07", books: [["1001", "92.40", "USD", "storymatrix"], ["1002", "61.85", "USD", "newsreading"]] },
+    { period: "2026-10", reviewMonth: "2026-11", books: [["1001", "120.00", "USD", "storymatrix"], ["1002", "800.00", "CNY", "storymatrix"], ["2001", "174.30", "EUR", "newsreading"]] },
+    { period: "2026-11", reviewMonth: "2026-12", books: [["1001", "206.90", "USD", "storymatrix"], ["1002", "125.60", "CNY", "storymatrix"], ["3001", "282.10", "USD", "newsreading"]] }
   ];
   const updated = { ...existing };
   let added = 0;
@@ -2901,7 +2933,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
       importedBy: "运营 A",
       lockedAt: reviewMonth + "-05T02:00:00.000Z",
       lockedBy: "财务 B",
-      rows: books.map(([bookId, amount, currency]) => ({ ...catalog[bookId], bookId, amount, currency, period, rawPeriod: period }))
+      rows: books.map(([bookId, amount, currency, subject]) => ({ ...catalog[bookId], bookId, amount, currency, subject: subject || "storymatrix", period, rawPeriod: period }))
     };
     added += 1;
   }
@@ -2960,6 +2992,16 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
       showMode('all');
       renderMerchant();
     });
+    for (const radio of subjectModes) {
+      radio.addEventListener('change', () => {
+        if (!radio.checked) return;
+        settlementSubject = radio.value;
+        selectedPeriods.clear();
+        page = 1;
+        showMode('all');
+        renderMerchant();
+      });
+    }
     for (const radio of modes) {
       radio.addEventListener('change', () => {
         if (!radio.checked) return;
