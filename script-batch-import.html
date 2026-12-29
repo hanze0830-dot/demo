@@ -210,7 +210,7 @@ h1{margin:0;color:var(--ui-text-primary);font-size:var(--ui-font-size-dialog);li
 .dialog-head p{font-size:12px;margin:6px 24px 0 0}
 .dialog-head .close{position:absolute;right:24px;top:24px}
 .dialog-body{overflow:auto;padding:20px 24px}
-.info{padding:12px 14px;border:1px solid var(--ui-border);border-radius:5px;background:var(--ui-page-bg);font-size:12px}
+.info{white-space:pre-line;line-height:1.8;padding:12px 14px;border:1px solid var(--ui-border);border-radius:5px;background:var(--ui-page-bg);font-size:12px}
 .upload{border:1px dashed var(--ui-border);border-radius:6px;padding:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .upload small{color:var(--ui-text-secondary)}
 .file-name{overflow-wrap:anywhere}
@@ -219,7 +219,8 @@ h1{margin:0;color:var(--ui-text-primary);font-size:var(--ui-font-size-dialog);li
 .dialog-foot .left{margin-right:auto}
 .demo-control{margin:16px 0 0;border-top:1px solid var(--ui-border);padding-top:12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 18px;z-index:var(--ui-z-toast);border-radius:7px;background:var(--ui-sidebar-bg);color:white;font-size:12px;max-width:80vw}
-dialog .toast{z-index:var(--ui-z-dialog-toast);max-width:min(80vw,670px);max-height:40vh;overflow:auto;overflow-wrap:anywhere;line-height:18px}
+td.files{min-width:150px;white-space:pre-line;overflow-wrap:anywhere;text-align:left}
+ dialog .toast{z-index:var(--ui-z-dialog-toast);max-width:min(80vw,670px);max-height:40vh;overflow:auto;overflow-wrap:anywhere;line-height:18px}
 @media(max-width:1279px){.filter-grid{grid-template-columns:repeat(var(--ui-filter-grid-columns-medium),minmax(0,1fr))}}
 @media(max-width:1150px){.layout{grid-template-columns:var(--ui-sidebar-width-small) minmax(0,1fr)}}
 @media(max-width:1099px){.filter-grid{grid-template-columns:repeat(var(--ui-filter-grid-columns-small),minmax(0,1fr))}}
@@ -264,6 +265,7 @@ dialog .toast{z-index:var(--ui-z-dialog-toast);max-width:min(80vw,670px);max-hei
         <div class="bar">
           <button class="btn primary" id="add" type="button" disabled title="原系统入口，仅展示"><svg class="svg"><use href="#plus"/></svg><span></span></button>
           <button class="btn" id="import" type="button"><svg class="svg"><use href="#up"/></svg><span></span></button>
+          <button class="btn" id="attachments" type="button"><svg class="svg"><use href="#up"/></svg>附件批量导入</button>
           <button class="btn" id="export" type="button"><svg class="svg"><use href="#down"/></svg>导出</button>
           <button class="btn spacer" id="refreshBtn" type="button" aria-label="刷新"><svg class="svg"><use href="#refresh"/></svg></button>
         </div>
@@ -278,12 +280,12 @@ dialog .toast{z-index:var(--ui-z-dialog-toast);max-width:min(80vw,670px);max-hei
   <div class="dialog-body">
     <p class="info" id="importRule"></p>
     <div id="uploadPane">
-      <p><button class="btn" type="button" id="template"><svg class="svg"><use href="#down"/></svg>下载导入模板</button></p>
+      <p id="templateRow"><button class="btn" type="button" id="template"><svg class="svg"><use href="#down"/></svg>下载导入模板</button></p>
       <div class="upload">
         <button type="button" class="btn" id="choose">选择文件</button><input type="file" id="file" accept=".xlsx" hidden>
         <button type="button" class="link" id="remove" hidden>移除文件</button><span class="file-name" id="filename"></span><small id="fileHint">支持 .xlsx。首行表头保持原样。</small>
       </div>
-      <div class="demo-control"><span>演示操作</span><button type="button" class="link" id="sample">使用演示数据</button><span><button type="button" class="link" id="validSample">使用正确数据</button></span></div>
+      <div class="demo-control" id="examples"><span>演示操作</span><button type="button" class="link" id="sample">使用演示数据</button><span><button type="button" class="link" id="validSample">使用正确数据</button></span></div>
     </div>
   </div>
   <footer class="dialog-foot">
@@ -306,7 +308,7 @@ const types = {
   script: {
     schema: payload[0], id: "剧本ID", name: "剧本名称", title: "剧本批量导入", action: "批量导入", add: "新增剧本",
     filters: ["剧本ID","剧本名称","备注","短剧ID","短剧名称","创作类型","剧本语种","剧本分类","剧本CP名称"],
-    columns: ["剧本ID","剧本名称","剧本别名","剧本语种","剧本分类","编剧","总编（笔名）","剧本CPID","剧本CP名称","创作类型","短剧ID","短剧名称","改编关联","备注"],
+    columns: ["剧本ID","剧本名称","剧本别名","剧本语种","剧本分类","编剧","总编（笔名）","剧本CPID","剧本CP名称","创作类型","短剧ID","短剧名称","改编关联","附件","备注"],
   },
   source: {
     schema: payload[1], id: "改编源ID", name: "改编源内容名称", title: "改编源批量导入", action: "导入改编源", add: "新增改编源",
@@ -319,7 +321,7 @@ const sourcePartners = {"5201":"演示改编组 A","5202":"演示改编组 B"};
 const dramas = {"7001":"雾港","7002":"纸月"};
 const records = {
   script: [
-    {"剧本ID":"1001","剧本名称":"雾港来信","剧本语种":"中文简体","剧本分类":"真人剧","剧本CPID":"4101","编剧":"示例编剧","创作类型":"原创","短剧ID":"7001"},
+    {"附件":"初稿.pdf","剧本ID":"1001","剧本名称":"雾港来信","剧本语种":"中文简体","剧本分类":"真人剧","剧本CPID":"4101","编剧":"示例编剧","创作类型":"原创","短剧ID":"7001"},
     {"剧本ID":"1002","剧本名称":"纸月","剧本语种":"英语","剧本分类":"漫剧","剧本CPID":"4102","编剧":"示例编剧","创作类型":"改编","改编源ID":"2001","短剧ID":"7002"},
   ],
   source: [
@@ -387,6 +389,7 @@ function filteredRecords() {
 
 function drawList() {
   const type = current();
+  $("attachments").hidden = state.tab !== "script";
   $("import").querySelector("span").textContent = type.action;
   $("add").querySelector("span").textContent = type.add;
   const target = $("list");
@@ -402,7 +405,7 @@ function drawList() {
   for (const record of rows) {
     const row = tag("tr");
     for (const field of type.columns) {
-      const className = field === type.name || field === "改编关联" ? "name" : /ID$/.test(field) ? "id" : "";
+      const className = field === "附件" ? "files" : field === type.name || field === "改编关联" ? "name" : /ID$/.test(field) ? "id" : "";
       row.append(tag("td",knownLabel(record,field) || "—",className));
     }
     data.append(row);
@@ -563,7 +566,8 @@ function updateControls() {
   }
 }
 
-function showImport() {
+function showImport(attachment = false) {
+  state.attachment = attachment;
   state.focusBack = document.activeElement;
   state.selected = null;
   state.busy = false;
@@ -574,9 +578,18 @@ function showImport() {
   $("dialogTitle").textContent = current().title;
   $("dialogSubtitle").textContent = "上传文件后点击「确认导入」。任意一行有误，整份文件均不导入。";
   $("importRule").textContent = current().id + "留空会新增，填入已有 ID 会更新。更新行的空白字段保留原值。";
+  $("templateRow").hidden = $("examples").hidden = attachment;
+  $("file").accept = attachment ? ".zip" : ".xlsx";
+  $("fileHint").textContent = attachment ? "仅支持 .zip 压缩包" : "支持 .xlsx。首行表头保持原样。";
+  $("importToast").hidden = true;
+  if (attachment) {
+    $("dialogTitle").textContent = "附件批量导入";
+    $("dialogSubtitle").textContent = "压缩包根目录下，每个文件夹以剧本名称命名。附件直接放在对应文件夹内。";
+    $("importRule").textContent = "例如  雾港来信 / 分集大纲.docx、雾港来信 / 正文.pdf\n仅新增附件，已有同名文件跳过。每个剧本最多 10 个附件，单个文件不超过 20 MB。\n支持 fdx、pdf、doc、docx、txt。";
+  }
   updateControls();
   dialog.showModal();
-  $("template").focus();
+  $(attachment ? "choose" : "template").focus();
 }
 
 function renderSelected() {
@@ -688,7 +701,7 @@ function finish(rows) {
   toast("导入成功，新增 " + added + " 行，更新 " + updated + " 行",5000);
 }
 
-async function unzip(bytes, wanted) {
+async function unzip(bytes, wanted, archive = false) {
   const view = new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   const decoder = new TextDecoder();
   let tail = bytes.length - 22;
@@ -706,6 +719,11 @@ async function unzip(bytes, wanted) {
     const offset = view.getUint32(position + 42,true);
     const name = decoder.decode(bytes.subarray(position + 46,position + 46 + nameLength));
     if (wanted(name)) {
+      if (archive) {
+        if (parts.has(name) || view.getUint16(position+8,true) & 1) throw Error("压缩包有重复路径或已加密。");
+        if (view.getUint32(offset,true) !== 0x04034b50) throw Error("压缩包损坏。");
+        parts.set(name,{expanded,method,offset,size,crc:view.getUint32(position+16,true)});
+      } else {
       if (expanded > 24 * 1024 * 1024) throw Error("工作簿内容过大，请拆分后重试。");
       const first = offset + 30 + view.getUint16(offset+26,true) + view.getUint16(offset+28,true);
       const data = bytes.subarray(first,first + size);
@@ -714,10 +732,55 @@ async function unzip(bytes, wanted) {
         const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
         parts.set(name,await new Response(stream).text());
       } else throw Error("工作簿压缩方式无法识别。");
+      }
     }
     position += 46 + nameLength + view.getUint16(position+30,true) + view.getUint16(position+32,true);
   }
   return parts;
+}
+
+async function importAttachments(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  const parts = await unzip(bytes, name => !name.split("/").some(part => part.startsWith(".") || part === "__MACOSX"), true)
+    .catch(() => { throw Error("无法读取压缩包，请检查文件是否损坏、加密或包含重复路径。"); });
+  const scripts = records.script.map(record => ({...record}));
+  let added = 0, skipped = 0;
+  for (const [path,entry] of parts) {
+    const segments = path.split("/");
+    if (segments.length !== 2 || path.includes("\\")) throw Error("请将附件直接放在以剧本名称命名的一级文件夹内。");
+    const [folder,name] = segments;
+    if (!name) continue;
+    const matches = scripts.filter(record => record["剧本名称"] === folder);
+    if (matches.length !== 1) throw Error(folder + (matches.length ? "匹配到多个剧本" : "未找到对应剧本"));
+    const record = matches[0];
+    const files = record["附件"]?.split("\n") || [];
+    if (files.includes(name)) { skipped++; continue; }
+    if (!/\.(fdx|pdf|docx?|txt)$/i.test(name) || entry.expanded > 20*1024*1024 || files.length >= 10) {
+      throw Error(path + " 违反附件格式、大小或数量限制");
+    }
+    const first = entry.offset + 30 + view.getUint16(entry.offset+26,true) + view.getUint16(entry.offset+28,true);
+    const content = bytes.subarray(first, first + entry.size);
+    if (entry.method !== 0 && entry.method !== 8) throw Error("压缩方式不支持");
+    const stream = new Blob([content]).stream();
+    const reader = (entry.method === 8 ? stream.pipeThrough(new DecompressionStream("deflate-raw")) : stream).getReader();
+    let crc = 0xffffffff, length = 0;
+    for (;;) {
+      const {value,done} = await reader.read();
+      if (done) break;
+      length += value.length;
+      if (length > entry.expanded) { await reader.cancel(); throw Error("压缩包损坏"); }
+      for (const byte of value) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
+    }
+    if (length !== entry.expanded || ((crc ^ 0xffffffff) >>> 0) !== entry.crc) throw Error("附件校验失败");
+    record["附件"] = [...files,name].join("\n");
+    added++;
+  }
+  if (!added && !skipped) throw Error("压缩包内没有附件");
+  records.script = scripts;
+  drawList();
+  dialog.close();
+  toast("附件导入完成，新增 " + added + " 个，跳过同名附件 " + skipped + " 个",5000);
 }
 
 async function readWorkbook(file) {
@@ -823,7 +886,8 @@ $("export").addEventListener("click",async event => {
   const fields = current().columns;
   csvFile("剧本列表（演示）.csv",[fields,...filteredRecords().map(record => fields.map(field => knownLabel(record,field)))]);
 });
-$("import").addEventListener("click",showImport);
+$("import").addEventListener("click",() => showImport());
+$("attachments").addEventListener("click",() => showImport(true));
 $("template").addEventListener("click",() => {
   const schema = current().schema;
   download(schema.fileName,templateBytes(schema),workbookMime);
@@ -833,7 +897,7 @@ $("file").addEventListener("change",event => {
   const file = event.target.files[0];
   event.target.value = "";
   if (!file) return;
-  if (!/\.xlsx$/i.test(file.name)) { toast("请选择 .xlsx 格式的文件",5000); return; }
+  if (state.attachment ? !/\.zip$/i.test(file.name) : !/\.xlsx$/i.test(file.name)) { toast(state.attachment ? "请选择 .zip 压缩包" : "请选择 .xlsx 格式的文件",5000); return; }
   state.selected = file;
   renderSelected();
 });
@@ -852,6 +916,7 @@ $("primary").addEventListener("click",async () => {
   $("importToast").hidden = true;
   updateControls();
   try {
+    if (state.attachment) { await importAttachments(state.selected); return; }
     const entries = state.selected.examples
       ? state.selected.examples.map((data,index) => ({line:index+2,data}))
       : await readWorkbook(state.selected);
@@ -864,7 +929,7 @@ $("primary").addEventListener("click",async () => {
     }
     finish(rows);
   } catch (error) {
-    toast(error instanceof Error ? error.message : "文件读取失败，请重新选择。",6000);
+    toast(state.attachment ? "导入失败，整包未导入。"+error.message : error.message,6000);
   } finally {
     state.busy = false;
     updateControls();
