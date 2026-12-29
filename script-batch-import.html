@@ -202,15 +202,17 @@ td.id{font-family:var(--ui-font-mono);font-size:11px}
 .pagination{min-height:58px;padding:13px 16px;display:flex;align-items:center;gap:12px;font-size:11px}
 .pagination .counter{margin-left:auto}
 .blank td{height:180px}
-dialog{width:min(780px,calc(100vw - 48px));max-width:var(--ui-modal-form-width);max-height:calc(100vh - 48px);margin:auto;padding:0;color:var(--ui-text-secondary);background:white;border:1px solid var(--ui-border);border-radius:var(--ui-radius-dialog);box-shadow:var(--ui-shadow-dialog)}
+dialog{width:min(780px,calc(100vw - 48px));max-width:var(--ui-modal-form-width);max-height:min(var(--ui-modal-form-max-height),calc(100dvh - 48px));margin:auto;padding:0;color:var(--ui-text-secondary);background:white;border:1px solid var(--ui-border);border-radius:var(--ui-radius-dialog);box-shadow:var(--ui-shadow-dialog)}
+html:has(dialog[open]){overflow:hidden}
 dialog::backdrop{background:var(--ui-overlay-color)}
 dialog[open]{display:flex;flex-direction:column}
 .dialog-head{position:relative;padding:23px 24px 18px;border-bottom:1px solid var(--ui-border)}
 h1{margin:0;color:var(--ui-text-primary);font-size:var(--ui-font-size-dialog);line-height:var(--ui-line-height-dialog);font-weight:600}
-.dialog-head p{font-size:12px;margin:6px 24px 0 0}
-.dialog-head .close{position:absolute;right:24px;top:24px}
-.dialog-body{overflow:auto;padding:20px 24px}
-.info{white-space:pre-line;line-height:1.8;padding:12px 14px;border:1px solid var(--ui-border);border-radius:5px;background:var(--ui-page-bg);font-size:12px}
+.dialog-head p{font-size:12px;line-height:1.8;margin:6px 24px 0 0}
+.dialog-head .close{position:absolute;right:20px;top:20px;width:28px;height:28px;display:grid;place-items:center;border-radius:5px}
+.dialog-head .close:hover{background:var(--ui-primary-soft)}
+.dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px 24px}
+.info{white-space:pre-line;line-height:1.8;margin:0 0 16px;padding:12px 14px;border:1px solid var(--ui-border);border-radius:5px;background:var(--ui-page-bg);font-size:12px}
 .upload{border:1px dashed var(--ui-border);border-radius:6px;padding:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .upload small{color:var(--ui-text-secondary)}
 .file-name{overflow-wrap:anywhere}
@@ -218,6 +220,18 @@ h1{margin:0;color:var(--ui-text-primary);font-size:var(--ui-font-size-dialog);li
 .dialog-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid var(--ui-border)}
 .dialog-foot .left{margin-right:auto}
 .demo-control{margin:16px 0 0;border-top:1px solid var(--ui-border);padding-top:12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px}
+.import-steps{display:grid;gap:16px}
+.template-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 14px;border:1px solid var(--ui-border);border-radius:var(--ui-radius-control)}
+.import-meta{display:grid;gap:4px}
+.import-meta strong{font-weight:550;color:var(--ui-text-primary)}
+.import-meta small{font-size:12px;color:var(--ui-text-secondary)}
+.file-area{justify-content:center;align-content:center;text-align:center;min-height:124px}
+.file-area.dragging{border-color:var(--ui-primary);background:var(--ui-primary-soft)}
+.file-area .import-meta{width:100%;overflow-wrap:anywhere}
+.file-area:has(#remove:not([hidden])){background:var(--ui-primary-soft);border-style:solid}
+.busy-icon{width:14px;height:14px;flex:none;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:turn .8s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.busy-icon{animation:none}}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 18px;z-index:var(--ui-z-toast);border-radius:7px;background:var(--ui-sidebar-bg);color:white;font-size:12px;max-width:80vw}
 td.files{min-width:150px;white-space:pre-line;overflow-wrap:anywhere;text-align:left}
  dialog .toast{z-index:var(--ui-z-dialog-toast);max-width:min(80vw,670px);max-height:40vh;overflow:auto;overflow-wrap:anywhere;line-height:18px}
@@ -226,6 +240,69 @@ td.files{min-width:150px;white-space:pre-line;overflow-wrap:anywhere;text-align:
 @media(max-width:1099px){.filter-grid{grid-template-columns:repeat(var(--ui-filter-grid-columns-small),minmax(0,1fr))}}
 @media(max-width:899px){.layout{grid-template-columns:minmax(0,1fr)} aside{display:none} dialog{width:calc(100vw - 32px)}}
 @media(max-width:520px){main{padding:12px}.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dialog-head,.dialog-body,.dialog-foot{padding-left:16px;padding-right:16px}dialog{width:calc(100vw - 24px);max-height:calc(100vh - 24px)}.bar{flex-wrap:wrap}}
+#createDialog[data-module="script"]{width:min(var(--ui-modal-form-width),calc(100vw - 48px))}
+#createDialog .dialog-head,#createDialog .dialog-foot{flex:none}
+.editor-section + .editor-section{margin-top:24px;padding-top:20px;border-top:1px solid var(--ui-border)}
+.editor-section header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.editor-section h2{border-left:3px solid var(--ui-primary);padding-left:10px;margin:0;font-size:var(--ui-font-size-section);line-height:var(--ui-line-height-section);color:var(--ui-text-primary);font-weight:600}
+.editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-form-row-gap) var(--editor-column-gap,var(--ui-form-column-gap))}
+.editor-field{display:grid;align-items:start;grid-template-columns:var(--editor-label-width,var(--ui-form-label-width)) minmax(0,1fr);gap:var(--editor-field-gap,var(--ui-form-field-gap));min-width:0}
+.editor-field.wide{grid-column:1/-1}
+.editor-label{font-size:13px;font-weight:500;line-height:20px;padding-top:10px}
+.editor-required{color:var(--ui-danger);margin-right:4px;font-weight:600}
+.editor-control{width:100%;min-width:0;max-width:none;height:var(--ui-form-control-height);padding:0 12px;border:1px solid var(--ui-border);border-radius:var(--ui-radius-control);background:var(--ui-surface);color:var(--ui-text-primary);font:13px/19.5px var(--ui-font-sans)}
+.editor-control:focus,.editor-control[aria-expanded="true"]{outline:0;border-color:var(--ui-primary);box-shadow:0 0 0 3px var(--ui-focus-color)}
+.editor-control[aria-invalid="true"]{border-color:var(--ui-danger)}
+.editor-control::placeholder,.editor-control.placeholder{color:var(--ui-text-muted)}
+.editor-control[readonly]{background:var(--ui-page-bg)}
+textarea.editor-control{height:112px;min-height:96px;padding:10px 12px;line-height:1.8;resize:vertical}
+.editor-error,.editor-hint{font-size:11px;line-height:var(--ui-line-height-hint);margin:5px 0 0}
+.editor-error{color:var(--ui-danger)}
+.editor-error:empty{display:none}
+.editor-hint{color:var(--ui-text-muted)}
+.editor-choices{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:var(--ui-form-control-height)}
+.editor-choice{position:relative;cursor:pointer}
+.editor-choice input{position:absolute;opacity:0}
+.editor-choice span{display:grid;place-items:center;min-width:58px;height:var(--ui-choice-height);padding:0 11px;border:1px solid var(--ui-border);border-radius:var(--ui-radius-control);font-size:12px}
+.editor-choice:hover span,.editor-choice input:checked + span{background:var(--ui-primary-soft);color:var(--ui-primary)}
+.editor-choice input:focus-visible + span{outline:2px solid var(--ui-primary);outline-offset:2px}
+.editor-choice input[aria-invalid="true"] + span{border-color:var(--ui-danger)}
+.editor-select{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+.editor-select span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.editor-select svg{flex:none}
+.editor-menu{position:fixed;z-index:var(--ui-z-dialog-popover);border:1px solid var(--ui-border);border-radius:var(--ui-radius-popover);padding:5px;background:var(--ui-surface);box-shadow:var(--ui-shadow-popover);overflow:auto;overscroll-behavior:contain}
+.editor-search{display:flex;gap:6px;padding:5px 4px 8px;border-bottom:1px solid var(--ui-border);margin-bottom:5px}
+.editor-search .editor-control{height:var(--ui-select-search-height);font-size:12px}
+.editor-options{overflow:auto;overscroll-behavior:contain}
+.editor-option{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;min-height:var(--ui-select-option-height);border-radius:var(--ui-radius-control);color:var(--ui-text-secondary);font-size:12px;cursor:pointer}
+.editor-option[aria-selected="true"],.editor-option.active,.editor-option:hover{background:var(--ui-primary-soft);color:var(--ui-primary-hover)}
+.editor-option svg{visibility:hidden;flex:none}
+.editor-option[aria-selected="true"] svg{visibility:visible}
+.editor-empty{padding:10px;color:var(--ui-text-muted);font-size:12px;text-align:center}
+.editor-files{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.editor-files ul{flex-basis:100%;list-style:none;margin:0;padding:0}
+.editor-files li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--ui-border);padding:6px 0;overflow-wrap:anywhere}
+.editor-files li button{flex:none}
+.editor-repeat{display:grid;gap:10px}
+.editor-repeat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.editor-drama-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.editor-repeat-row > .link{height:var(--ui-form-control-height)}
+.editor-repeat-row .link:not(:disabled):hover,.editor-files li .link:hover{color:var(--ui-danger)}
+.editor-repeat-row .editor-error{grid-column:1/-1;margin-top:-4px}
+.editor-repeat .editor-empty{border:1px dashed var(--ui-border);border-radius:var(--ui-radius-control);text-align:left}
+@media(max-width:1150px){
+  #createDialog{--editor-label-width:var(--ui-form-label-width-small);--editor-field-gap:10px;--editor-column-gap:var(--ui-form-column-gap-small)}
+}
+@media(max-width:899px){
+  #createDialog[data-module="script"]{width:calc(100vw - 32px)}
+  .editor-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+  #createDialog[data-module="script"]{width:calc(100vw - 24px)}
+  .editor-field{grid-template-columns:minmax(0,1fr);gap:6px}
+  .editor-label{padding:0}
+}
+
 </style>
 </head>
 <body>
@@ -236,6 +313,8 @@ td.files{min-width:150px;white-space:pre-line;overflow-wrap:anywhere;text-align:
   <symbol id="filter" viewBox="0 0 24 24"><path d="M4 6h16l-6 7v5l-4 2v-7Z"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5 M19 10a7 7 0 1 0 1 5"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
 </svg>
 <div class="layout">
   <aside aria-label="内容中台导航">
@@ -263,7 +342,7 @@ td.files{min-width:150px;white-space:pre-line;overflow-wrap:anywhere;text-align:
       </section>
       <section class="card results" aria-label="查询结果">
         <div class="bar">
-          <button class="btn primary" id="add" type="button" disabled title="原系统入口，仅展示"><svg class="svg"><use href="#plus"/></svg><span></span></button>
+          <button class="btn primary" id="add" type="button"><svg class="svg"><use href="#plus"/></svg><span></span></button>
           <button class="btn" id="import" type="button"><svg class="svg"><use href="#up"/></svg><span></span></button>
           <button class="btn" id="attachments" type="button"><svg class="svg"><use href="#up"/></svg>附件批量导入</button>
           <button class="btn" id="export" type="button"><svg class="svg"><use href="#down"/></svg>导出</button>
@@ -275,24 +354,33 @@ td.files{min-width:150px;white-space:pre-line;overflow-wrap:anywhere;text-align:
     </main>
   </div>
 </div>
-<dialog id="importDialog" aria-labelledby="dialogTitle">
+<dialog id="importDialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogSubtitle">
   <header class="dialog-head"><h1 id="dialogTitle"></h1><button type="button" class="link close" id="close" aria-label="关闭"><svg class="svg"><use href="#cross"/></svg></button><p id="dialogSubtitle"></p></header>
   <div class="dialog-body">
     <p class="info" id="importRule"></p>
-    <div id="uploadPane">
-      <p id="templateRow"><button class="btn" type="button" id="template"><svg class="svg"><use href="#down"/></svg>下载导入模板</button></p>
-      <div class="upload">
-        <button type="button" class="btn" id="choose">选择文件</button><input type="file" id="file" accept=".xlsx" hidden>
-        <button type="button" class="link" id="remove" hidden>移除文件</button><span class="file-name" id="filename"></span><small id="fileHint">支持 .xlsx。首行表头保持原样。</small>
+    <div class="import-steps" id="uploadPane">
+      <div class="template-row" id="templateRow">
+        <div class="import-meta"><strong>导入模板</strong><small>按模板填写，保留首行表头。</small></div>
+        <button class="btn" type="button" id="template"><svg class="svg"><use href="#down"/></svg>下载导入模板</button>
       </div>
-      <div class="demo-control" id="examples"><span>演示操作</span><button type="button" class="link" id="sample">使用演示数据</button><span><button type="button" class="link" id="validSample">使用正确数据</button></span></div>
+      <div class="upload file-area" id="dropArea">
+        <div class="import-meta"><strong id="filename" aria-live="polite">上传文件</strong><small id="fileHint"></small></div>
+        <button type="button" class="btn" id="choose">选择文件</button><input type="file" id="file" accept=".xlsx" hidden>
+        <button type="button" class="link" id="remove" hidden>移除文件</button>
+      </div>
     </div>
+    <div class="demo-control" id="examples"><span>演示操作</span><button type="button" class="link" id="sample">使用演示数据</button><button type="button" class="link" id="validSample">使用正确数据</button></div>
   </div>
   <footer class="dialog-foot">
     <button class="btn" type="button" id="back">取消</button>
     <button class="btn primary" type="button" id="primary" disabled>确认导入</button>
   </footer>
   <div class="toast" id="importToast" role="alert" hidden></div>
+</dialog>
+<dialog id="createDialog" aria-modal="true" aria-labelledby="createTitle">
+  <header class="dialog-head"><h1 id="createTitle"></h1><button type="button" class="link close" id="closeCreate" aria-label="关闭"><svg class="svg"><use href="#cross"/></svg></button></header>
+  <form id="createForm" class="dialog-body" novalidate></form>
+  <footer class="dialog-foot"><button type="button" class="btn" id="cancelCreate">取消</button><button type="submit" class="btn primary" form="createForm">保存</button></footer>
 </dialog>
 <dialog id="filterDialog" aria-labelledby="filterTitle">
   <header class="dialog-head"><h1 id="filterTitle">自定义筛选条件</h1></header>
@@ -559,6 +647,7 @@ function toast(message, duration = 2600) {
 
 function updateControls() {
   $("primary").textContent = state.busy ? "处理中…" : "确认导入";
+  if (state.busy) $("primary").prepend(tag("span",null,"busy-icon"));
   $("primary").disabled = state.busy || !state.selected;
   $("primary").setAttribute("aria-busy", String(state.busy));
   for (const id of ["back","close","choose","sample","validSample","remove"]) {
@@ -572,7 +661,9 @@ function showImport(attachment = false) {
   state.selected = null;
   state.busy = false;
   $("file").value = "";
-  $("filename").textContent = "";
+  $("filename").textContent = "上传文件";
+  $("choose").textContent = "选择文件";
+  $("dropArea").classList.remove("dragging");
   $("remove").hidden = true;
   $("fileHint").hidden = false;
   $("dialogTitle").textContent = current().title;
@@ -580,7 +671,7 @@ function showImport(attachment = false) {
   $("importRule").textContent = current().id + "留空会新增，填入已有 ID 会更新。更新行的空白字段保留原值。";
   $("templateRow").hidden = $("examples").hidden = attachment;
   $("file").accept = attachment ? ".zip" : ".xlsx";
-  $("fileHint").textContent = attachment ? "仅支持 .zip 压缩包" : "支持 .xlsx。首行表头保持原样。";
+  $("fileHint").textContent = attachment ? "选择或拖入一个 .zip 压缩包" : "选择或拖入一个 .xlsx 文件";
   $("importToast").hidden = true;
   if (attachment) {
     $("dialogTitle").textContent = "附件批量导入";
@@ -594,7 +685,8 @@ function showImport(attachment = false) {
 
 function renderSelected() {
   $("importToast").hidden = true;
-  $("filename").textContent = state.selected?.name || "";
+  $("filename").textContent = state.selected?.name || "上传文件";
+  $("choose").textContent = state.selected ? "更换文件" : "选择文件";
   $("remove").hidden = !state.selected;
   $("fileHint").hidden = !!state.selected;
   updateControls();
@@ -898,13 +990,29 @@ $("template").addEventListener("click",() => {
   download(schema.fileName,templateBytes(schema),workbookMime);
 });
 $("choose").addEventListener("click",() => $("file").click());
-$("file").addEventListener("change",event => {
-  const file = event.target.files[0];
-  event.target.value = "";
-  if (!file) return;
+function selectImportFile(files) {
+  if (state.busy || !files.length) return;
+  if (files.length !== 1) { toast("每次请选择一个文件",5000); return; }
+  const file = files[0];
   if (state.attachment ? !/\.zip$/i.test(file.name) : !/\.xlsx$/i.test(file.name)) { toast(state.attachment ? "请选择 .zip 压缩包" : "请选择 .xlsx 格式的文件",5000); return; }
   state.selected = file;
   renderSelected();
+}
+$("file").addEventListener("change",event => {
+  selectImportFile(event.target.files);
+  event.target.value = "";
+});
+$("dropArea").addEventListener("dragover",event => {
+  event.preventDefault();
+  if (!state.busy) $("dropArea").classList.add("dragging");
+});
+$("dropArea").addEventListener("dragleave",event => {
+  if (!$("dropArea").contains(event.relatedTarget)) $("dropArea").classList.remove("dragging");
+});
+$("dropArea").addEventListener("drop",event => {
+  event.preventDefault();
+  $("dropArea").classList.remove("dragging");
+  selectImportFile(event.dataTransfer.files);
 });
 $("remove").addEventListener("click",() => { state.selected = null; renderSelected(); $("choose").focus(); });
 function useSample(valid) {
@@ -947,9 +1055,537 @@ $("back").addEventListener("click",() => {
 $("close").addEventListener("click",() => dialog.close());
 dialog.addEventListener("cancel",event => { if (state.busy) event.preventDefault(); });
 dialog.addEventListener("close",() => { $("importToast").hidden = true; state.focusBack?.focus(); });
-const route = new URLSearchParams(location.search).get("module");
+const params = new URLSearchParams(location.search);
+const route = params.get("module");
 changeTab(route === "source" ? "source" : "script");
-if (route === "script" || route === "source") showImport();
+if ((route === "script" || route === "source") && params.get("dialog") !== "create") showImport();
+
+const createDialog = $("createDialog");
+const createForm = $("createForm");
+const createFields = new Map();
+let tempFiles = [];
+let createUid = 0;
+let activeSelect = null;
+
+function iconRef(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  const use = document.createElementNS(svg.namespaceURI,"use");
+  svg.setAttribute("class","svg");
+  svg.setAttribute("aria-hidden","true");
+  use.setAttribute("href","#" + name);
+  svg.append(use);
+  return svg;
+}
+
+function action(label, className = "link") {
+  const button = tag("button",label,className);
+  button.type = "button";
+  return button;
+}
+
+function control(placeholder = "", options = {}) {
+  const input = tag(options.multiline ? "textarea" : "input",null,"editor-control");
+  input.placeholder = placeholder;
+  if (options.numeric) input.inputMode = "numeric";
+  if (options.readOnly) input.readOnly = true;
+  if (options.max) input.maxLength = options.max;
+  return input;
+}
+
+function editorSection(title) {
+  const section = tag("section",null,"editor-section");
+  if (title) {
+    const header = tag("header");
+    header.append(tag("h2",title));
+    section.append(header);
+  }
+  const grid = tag("div",null,"editor-grid");
+  section.append(grid);
+  createForm.append(section);
+  return {section,grid};
+}
+
+function field(grid, name, input, options = {}) {
+  const row = tag("div",null,"editor-field" + (options.wide ? " wide" : ""));
+  const label = tag(input ? "label" : "span",name,"editor-label");
+  const body = tag("div");
+  const error = tag("p",null,"editor-error");
+  const uid = "create-" + (++createUid);
+  label.id = uid + "-label";
+  error.id = uid + "-error";
+  if (options.required) {
+    const required = tag("span","*","editor-required");
+    required.setAttribute("aria-hidden","true");
+    label.prepend(required);
+  }
+  if (input) {
+    input.id = uid;
+    label.htmlFor = uid;
+    input.setAttribute("aria-describedby",error.id);
+    if (options.required) input.setAttribute("aria-required","true");
+    body.append(input);
+  }
+  body.append(error);
+  row.append(label,body);
+  grid.append(row);
+  const item = {row,label,body,error,input};
+  createFields.set(name,item);
+  return item;
+}
+
+function inputField(grid, name, options = {}) {
+  const input = control(options.placeholder || "请输入" + name,{max:limits[name],...options});
+  input.name = name;
+  return field(grid,name,input,options);
+}
+
+function radioField(grid, name, values, initial, changed) {
+  const item = field(grid,name,null,{required:true});
+  const box = tag("div",null,"editor-choices");
+  box.setAttribute("role","radiogroup");
+  box.setAttribute("aria-labelledby",item.label.id);
+  box.setAttribute("aria-required","true");
+  for (const value of values) {
+    const input = tag("input");
+    input.type = "radio";
+    input.name = name;
+    input.value = value;
+    input.checked = value === initial;
+    input.setAttribute("aria-describedby",item.error.id);
+    if (changed) input.addEventListener("change",() => changed(value));
+    const label = tag("label",null,"editor-choice");
+    label.append(input,tag("span",value));
+    box.append(label);
+    item.input ??= input;
+  }
+  item.body.prepend(box);
+  return item;
+}
+
+const editorMenu = tag("div",null,"editor-menu");
+editorMenu.hidden = true;
+createDialog.append(editorMenu);
+
+function closeSelect(restore = false) {
+  if (!activeSelect) return;
+  const {button} = activeSelect;
+  button.setAttribute("aria-expanded","false");
+  editorMenu.hidden = true;
+  editorMenu.replaceChildren();
+  activeSelect = null;
+  if (restore && button.isConnected) button.focus({preventScroll:true});
+}
+
+function positionSelect() {
+  const {button,list} = activeSelect;
+  const rect = button.getBoundingClientRect();
+  const gutter = 12;
+  const gap = 6;
+  const below = innerHeight - rect.bottom - gutter - gap;
+  const above = rect.top - gutter - gap;
+  const width = Math.min(Math.max(160,rect.width),innerWidth - gutter * 2);
+  editorMenu.style.width = width + "px";
+  editorMenu.style.left = Math.max(gutter,Math.min(rect.left,innerWidth - width - gutter)) + "px";
+  list.style.maxHeight = Math.min(218,Math.max(34,Math.max(above,below) - 62)) + "px";
+  const height = editorMenu.getBoundingClientRect().height;
+  editorMenu.style.top = (height <= below || below >= above ? rect.bottom + gap : Math.max(gutter,rect.top - height - gap)) + "px";
+}
+
+function drawOptions() {
+  const {values,options,list,search} = activeSelect;
+  const term = search.value.trim().toLocaleLowerCase();
+  const visible = options.filter(([,text]) => text.toLocaleLowerCase().includes(term));
+  list.replaceChildren();
+  for (const [value,text] of visible) {
+    const row = tag("div",text,"editor-option");
+    row.id = "create-option-" + list.children.length;
+    row.dataset.value = value;
+    row.setAttribute("role","option");
+    row.setAttribute("aria-selected",String(values.includes(value)));
+    row.append(iconRef("check"));
+    list.append(row);
+  }
+  if (!visible.length) {
+    const message = tag("div",options.length ? "没有匹配的选项" : "暂无可选项","editor-empty");
+    message.setAttribute("role","status");
+    list.append(message);
+  }
+  pointOption([...list.querySelectorAll('[role="option"]')].findIndex(option => option.getAttribute("aria-selected") === "true"));
+  positionSelect();
+}
+
+function pointOption(index, scroll = false) {
+  const {list,search} = activeSelect;
+  const rows = [...list.querySelectorAll('[role="option"]')];
+  const picked = rows[index] || rows[0];
+  rows.forEach(row => row.classList.toggle("active",row === picked));
+  if (picked) {
+    search.setAttribute("aria-activedescendant",picked.id);
+    if (scroll) picked.scrollIntoView({block:"nearest"});
+  } else search.removeAttribute("aria-activedescendant");
+}
+
+function openSelect(config) {
+  if (activeSelect === config) { closeSelect(true); return; }
+  closeSelect();
+  activeSelect = config;
+  const search = control("输入关键词搜索");
+  search.type = "search";
+  search.setAttribute("role","combobox");
+  search.setAttribute("aria-label","搜索" + config.label);
+  search.setAttribute("aria-controls","create-options");
+  search.setAttribute("aria-expanded","true");
+  search.setAttribute("aria-autocomplete","list");
+  const wrap = tag("div",null,"editor-search");
+  const list = tag("div",null,"editor-options");
+  list.id = "create-options";
+  list.setAttribute("role","listbox");
+  list.setAttribute("aria-label",config.label + "选项");
+  if (config.multiple) list.setAttribute("aria-multiselectable","true");
+  wrap.append(search);
+  editorMenu.replaceChildren(wrap,list);
+  Object.assign(config,{search,list});
+  editorMenu.hidden = false;
+  config.button.setAttribute("aria-expanded","true");
+  drawOptions();
+  search.focus({preventScroll:true});
+  search.addEventListener("input",drawOptions);
+}
+
+function chooseOption(value) {
+  const {values,multiple,repaint} = activeSelect;
+  if (multiple && values.includes(value)) values.splice(values.indexOf(value),1);
+  else if (multiple) values.push(value);
+  else values.splice(0,values.length,...(value ? [value] : []));
+  repaint();
+  if (multiple) drawOptions();
+  else closeSelect(true);
+}
+
+function picker(name, entries, {multiple = false,clear = false} = {}) {
+  const button = action("", "editor-control editor-select");
+  const title = tag("span");
+  button.append(title,iconRef("chevron"));
+  button.setAttribute("aria-haspopup","listbox");
+  button.setAttribute("aria-expanded","false");
+  const input = tag("input");
+  input.type = "hidden";
+  input.name = name;
+  const values = [];
+  const options = clear ? [["","清空选择"],...entries] : entries;
+  const repaint = () => {
+    input.value = values.join(",");
+    button.classList.toggle("placeholder",!values.length);
+    title.textContent = values.map(value => entries.find(entry => entry[0] === value)?.[1]).join("、") || "请选择";
+    button.dispatchEvent(new Event("input",{bubbles:true}));
+  };
+  const config = {button,label:name,options,values,multiple,repaint};
+  button.addEventListener("click",() => openSelect(config));
+  button.addEventListener("keydown",event => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      openSelect(config);
+    }
+  });
+  repaint();
+  return {button,input};
+}
+
+function pickerField(grid, label, name, entries, options = {}) {
+  const {button,input} = picker(name,entries,options);
+  const item = field(grid,label,button,options);
+  item.body.prepend(input);
+  button.setAttribute("aria-labelledby",item.label.id + " " + button.id);
+}
+
+function clearError(target) {
+  const id = target.getAttribute("aria-describedby");
+  if (id && $(id)?.classList.contains("editor-error")) $(id).textContent = "";
+  const group = target.closest(".editor-choices");
+  if (group) group.querySelectorAll("[aria-invalid]").forEach(input => input.removeAttribute("aria-invalid"));
+  target.removeAttribute("aria-invalid");
+}
+
+function invalid(target, message) {
+  if (!target) return;
+  target.setAttribute("aria-invalid","true");
+  const error = $(target.getAttribute("aria-describedby"));
+  if (error) error.textContent = message;
+}
+
+function renderFileField(grid) {
+  const item = field(grid,"附件",null,{wide:true});
+  const box = tag("div",null,"editor-files");
+  const choose = action("选择附件","btn");
+  const input = tag("input");
+  input.type = "file";
+  input.multiple = true;
+  input.accept = ".fdx,.pdf,.doc,.docx,.txt";
+  input.hidden = true;
+  const count = tag("span",null,"editor-hint");
+  const list = tag("ul");
+  const hint = tag("p","支持 fdx、pdf、doc、docx、txt，单个文件不超过 20 MB。","editor-hint");
+  choose.setAttribute("aria-describedby",item.error.id);
+  const render = () => {
+    count.textContent = tempFiles.length + " / 10";
+    choose.disabled = tempFiles.length >= 10;
+    list.replaceChildren(...tempFiles.map((file,index) => {
+      const row = tag("li");
+      const remove = action("移除");
+      remove.setAttribute("aria-label","移除 " + file.name);
+      remove.onclick = () => {
+        tempFiles.splice(index,1);
+        clearError(choose);
+        render();
+        (list.children[index]?.querySelector("button") || choose).focus();
+      };
+      row.append(tag("span",file.name),remove);
+      return row;
+    }));
+  };
+  choose.onclick = () => input.click();
+  input.onchange = () => {
+    const files = [...input.files];
+    input.value = "";
+    if (!files.length) return;
+    if (files.some(file => !/\.(fdx|pdf|docx?|txt)$/i.test(file.name) || file.size > 20 * 1024 * 1024)) {
+      invalid(choose,"请选择支持的附件格式，且单个文件不超过 20 MB。");
+      return;
+    }
+    if (tempFiles.length + files.length > 10) { invalid(choose,"每个剧本最多添加 10 个附件。"); return; }
+    clearError(choose);
+    tempFiles.push(...files);
+    render();
+  };
+  box.append(choose,input,count,list);
+  item.body.prepend(box,hint);
+  render();
+}
+
+function repeatedRows(grid, kind) {
+  const isDrama = kind === "短剧ID / 名称";
+  const item = field(grid,kind,null,{wide:true});
+  const rows = tag("div",null,"editor-repeat");
+  const add = action(isDrama ? "添加短剧" : "新增关联","btn");
+  add.prepend(iconRef("plus"));
+  const empty = tag("div","暂无关联信息","editor-empty");
+
+  function updateRows() {
+    const entries = [...rows.querySelectorAll(".editor-repeat-row")];
+    empty.hidden = Boolean(entries.length);
+    add.disabled = !isDrama && entries.length >= 5;
+    entries.forEach((row,i) => {
+      const name = (isDrama ? "短剧" : "改编关联") + " " + (i + 1);
+      row.querySelector(".editor-control").setAttribute("aria-label",name + (isDrama ? " ID" : " 改编源内容名称"));
+      row.querySelector(".editor-select")?.setAttribute("aria-label",name + " 改编源内容名称");
+      row.querySelector("[data-remove]").setAttribute("aria-label","删除" + name);
+      row.querySelector("[data-remove]").disabled = isDrama && entries.length === 1;
+    });
+  }
+
+  function addRow(focus = true) {
+    const row = tag("div",null,"editor-repeat-row" + (isDrama ? " editor-drama-row" : ""));
+    const error = tag("p",null,"editor-error");
+    error.id = "create-repeat-error-" + (++createUid);
+    const remove = action("删除");
+    remove.dataset.remove = "";
+    let first;
+    if (isDrama) {
+      first = control("输入短剧ID",{numeric:true});
+      first.name = "短剧ID";
+      const name = control("短剧名称自动回显",{readOnly:true});
+      name.setAttribute("aria-label","短剧名称");
+      first.oninput = () => { name.value = dramas[first.value.trim()] || ""; };
+      row.append(first,name);
+    } else {
+      const entries = records.source.map(source => [source["改编源ID"],source["改编源内容名称"]]);
+      const {button,input} = picker("改编源ID",entries);
+      first = button;
+      row.append(button,input);
+    }
+    first.setAttribute("aria-describedby",error.id);
+    remove.onclick = () => {
+      const adjacent = row.nextElementSibling || (row.previousElementSibling?.matches(".editor-repeat-row") ? row.previousElementSibling : null);
+      row.remove();
+      updateRows();
+      (adjacent?.querySelector(".editor-control") || add).focus();
+    };
+    row.append(remove,error);
+    rows.append(row);
+    updateRows();
+    if (focus) first.focus();
+  }
+  add.onclick = () => addRow();
+  rows.append(empty);
+  item.body.prepend(rows,add);
+  if (isDrama) addRow(false);
+  else updateRows();
+  return item.row;
+}
+
+function scriptForm() {
+  const basic = editorSection("基本信息").grid;
+  inputField(basic,"剧本名称",{required:true});
+  inputField(basic,"剧本别名",{placeholder:"多个别名用逗号分隔"});
+  pickerField(basic,"剧本语种","剧本语种",languages.map(name => [name,name]),{required:true,multiple:true});
+  radioField(basic,"剧本分类",["漫剧","真人剧"]);
+  inputField(basic,"主角名称",{placeholder:"多个主角用逗号分隔"});
+  inputField(basic,"完本集数",{numeric:true});
+  inputField(basic,"页数",{numeric:true});
+  pickerField(basic,"剧本CP名称","剧本CPID",Object.entries(scriptPartners),{required:true});
+  inputField(basic,"合同编号（编剧）",{placeholder:"请输入合同编号"});
+  repeatedRows(basic,"短剧ID / 名称");
+  renderFileField(basic);
+  const writing = editorSection("创作信息").grid;
+  inputField(writing,"编剧",{required:true});
+  inputField(writing,"总编（笔名）");
+  radioField(writing,"创作类型",["原创","改编"],"原创",value => {
+    related.section.hidden = value !== "改编";
+  });
+  inputField(writing,"备注",{wide:true,multiline:true});
+  const related = editorSection("关联信息");
+  repeatedRows(related.grid,"改编源内容名称");
+  related.section.hidden = true;
+}
+
+function sourceForm() {
+  const {grid} = editorSection();
+  const typeChanged = type => {
+    for (const [key,names] of Object.entries(sourceFields)) {
+      for (const name of names) {
+        const item = createFields.get(name);
+        item.row.hidden = key !== type;
+        item.input.disabled = key !== type;
+        if (key !== type) clearError(item.input);
+      }
+    }
+  };
+  radioField(grid,"改编源类型",["小说","短剧"],"小说",typeChanged);
+  inputField(grid,"改编源内容名称",{required:true});
+  inputField(grid,"改编源书籍ID",{numeric:true});
+  inputField(grid,"改编源作者");
+  inputField(grid,"改编源短剧ID",{numeric:true});
+  inputField(grid,"改编源剧本ID",{numeric:true});
+  inputField(grid,"改编来源",{required:true});
+  pickerField(grid,"改编CP","改编CPID",Object.entries(sourcePartners),{clear:true});
+  typeChanged("小说");
+}
+
+function showCreate() {
+  createForm.replaceChildren();
+  createFields.clear();
+  tempFiles = [];
+  createDialog.dataset.module = state.tab;
+  $("createTitle").textContent = current().add;
+  if (state.tab === "script") scriptForm();
+  else sourceForm();
+  createDialog.showModal();
+  createForm.scrollTop = 0;
+  createFields.get(current().name).input.focus({preventScroll:true});
+}
+
+$("add").addEventListener("click",showCreate);
+$("closeCreate").onclick = $("cancelCreate").onclick = () => createDialog.close();
+createDialog.addEventListener("close",() => {
+  closeSelect();
+  tempFiles = [];
+  createForm.replaceChildren();
+  createFields.clear();
+  $("add").focus({preventScroll:true});
+});
+createForm.addEventListener("input",event => clearError(event.target));
+createForm.addEventListener("scroll",() => closeSelect(),{passive:true});
+window.addEventListener("resize",() => closeSelect());
+createDialog.addEventListener("click",event => {
+  if (activeSelect && !editorMenu.contains(event.target) && !activeSelect.button.contains(event.target)) closeSelect();
+},true);
+editorMenu.addEventListener("mousedown",event => {
+  if (event.target.closest("[data-value]")) event.preventDefault();
+});
+editorMenu.addEventListener("click",event => {
+  const option = event.target.closest("[data-value]");
+  if (option) chooseOption(option.dataset.value);
+});
+editorMenu.addEventListener("keydown",event => {
+  if (!activeSelect || event.isComposing) return;
+  const {list,button} = activeSelect;
+  const rows = [...list.querySelectorAll('[role="option"]')];
+  const index = rows.findIndex(row => row.classList.contains("active"));
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    pointOption(Math.max(0,Math.min(rows.length - 1,index + (event.key === "ArrowDown" ? 1 : -1))),true);
+  } else if (event.key === "Enter") {
+    event.preventDefault();
+    if (rows[index]) chooseOption(rows[index].dataset.value);
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    closeSelect(true);
+  } else if (event.key === "Tab") {
+    closeSelect();
+    button.focus({preventScroll:true});
+  }
+});
+createDialog.addEventListener("cancel",event => {
+  if (activeSelect) { event.preventDefault(); closeSelect(true); }
+});
+for (const modal of [createDialog,dialog]) {
+  modal.addEventListener("keydown",event => {
+    if (event.key !== "Tab" || event.defaultPrevented || editorMenu.contains(event.target)) return;
+    const controls = [...modal.querySelectorAll("button,input,textarea,a[href]")].filter(element =>
+      !element.disabled && element.type !== "hidden" && element.getClientRects().length &&
+      (element.type !== "radio" || element.checked || !element.closest(".editor-choices").querySelector(":checked") &&
+        element === element.closest(".editor-choices").querySelector("input")));
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (event.shiftKey && event.target === first) { event.preventDefault(); last.focus(); }
+    if (!event.shiftKey && event.target === last) { event.preventDefault(); first.focus(); }
+  });
+}
+
+createForm.addEventListener("submit",event => {
+  event.preventDefault();
+  closeSelect();
+  let first;
+  const fail = (target,message) => { invalid(target,message); first ??= target; };
+  createForm.querySelectorAll("[aria-invalid]").forEach(clearError);
+  const data = new FormData(createForm);
+  const row = Object.fromEntries([...data].map(([key,value]) => [key,value.trim()]));
+  if (state.tab === "script") {
+    for (const name of ["剧本名称","剧本语种","剧本分类","剧本CP名称","编剧"]) {
+      const target = createFields.get(name).input;
+      if (!row[name === "剧本CP名称" ? "剧本CPID" : name]) fail(target,"请填写或选择" + name);
+    }
+    const linked = [...createForm.querySelectorAll('input[name="短剧ID"]')];
+    for (const input of linked) {
+      if (input.value.trim() && !own(dramas,input.value.trim())) fail(input,"未找到该短剧，请检查 ID。");
+    }
+    row["短剧ID"] = linked.map(input => input.value.trim()).filter(Boolean).join(",");
+    const ids = row["创作类型"] === "改编" ? data.getAll("改编源ID") : [];
+    const links = [...createForm.querySelectorAll('input[name="改编源ID"]')];
+    ids.forEach((value,index) => {
+      const target = links[index].closest(".editor-repeat-row").querySelector("button");
+      if (!value) fail(target,"请选择改编源内容名称。");
+      else if (ids.indexOf(value) !== index) fail(target,"改编源已关联。");
+    });
+    row["改编源ID"] = ids.join("\n");
+    row["附件"] = tempFiles.map(file => file.name).join("\n");
+  } else {
+    for (const name of ["改编源内容名称","改编来源"]) {
+      if (!row[name]) fail(createFields.get(name).input,"请输入" + name);
+    }
+  }
+  for (const name of ["完本集数","页数","改编源书籍ID","改编源短剧ID","改编源剧本ID"]) {
+    if (row[name] && !numericId(row[name])) fail(createFields.get(name).input,"请输入整数。");
+  }
+  if (first) { first.focus(); return; }
+  row[current().id] = String(state.nextId[state.tab]++);
+  records[state.tab].unshift(row);
+  drawList();
+  createDialog.close();
+  toast("已新增" + (state.tab === "script" ? "剧本" : "改编源"));
+});
+
+if (params.get("dialog") === "create") showCreate();
 
 </script>
 </body>
