@@ -831,7 +831,8 @@
 </style>
 
 <script>
-const settlementAmountLabel = "分成收益-未抵保底";
+const settlementAmountLabel = "结算金额";
+const legacySettlementAmountLabel = "分成收益-未抵保底";
 document.addEventListener("DOMContentLoaded", () => {
   const privatePane = document.getElementById("internal-pane");
   const get = (id) => privatePane.querySelector("#settle-" + id);
@@ -1408,8 +1409,10 @@ document.addEventListener("DOMContentLoaded", () => {
       return { errors: [error.message] };
     }
     const [header, ...records] = csv;
+    const amountHeaderIndex = headers.indexOf(settlementAmountLabel);
     const importedHeaders = header?.fields.map((name, index) =>
-      name === "结算金额" && headers[index] === settlementAmountLabel ? settlementAmountLabel : name);
+      index === amountHeaderIndex && (name === settlementAmountLabel || name === legacySettlementAmountLabel)
+        ? settlementAmountLabel : name);
     if (importedHeaders?.length !== headers.length || headers.some((name, index) => importedHeaders[index] !== name)) {
       return { errors: ["表头需按顺序包含 " + headers.join("、") + "。"] };
     }
@@ -1817,7 +1820,7 @@ document.addEventListener("DOMContentLoaded", () => {
               </details>
             </div>
             <div class="merchant-results">
-              <div class="merchant-columns" id="merchant-columns" aria-hidden="true" hidden><span>书籍名 <span class="merchant-en" lang="en">Book Title</span></span><span>分成收益-未抵保底 <span class="merchant-en" lang="en">Revenue Share (Before Minimum Guarantee Offset)</span></span></div>
+              <div class="merchant-columns" id="merchant-columns" aria-hidden="true" hidden><span>书籍名 <span class="merchant-en" lang="en">Book Title</span></span><span>结算金额 <span class="merchant-en" lang="en">Settlement Amount</span></span></div>
               <div class="merchant-statements" id="merchant-statements"></div>
               <p class="merchant-empty" id="merchant-empty" role="status">暂无结算数据 <span class="merchant-en" lang="en">No settlement data</span></p>
             </div>
@@ -1834,7 +1837,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <dialog class="merchant-export-dialog" id="merchant-export-dialog" aria-labelledby="merchant-export-title" aria-describedby="merchant-export-description">
       <header>
         <h2 id="merchant-export-title">导出季度结算单 <span class="merchant-en" lang="en">Export Quarterly Statement</span></h2>
-        <p id="merchant-export-description">同一季度的三个月均发布结算单后可导出。 <span class="merchant-en" lang="en">Export is available once statements for all three months of the quarter are published.</span></p>
+        <p id="merchant-export-description">同一结算主体下的三个月均已锁账后可导出，合作方当月没有合作也可导出。金额为 0 的明细不进入文件，季度无收入时仍可下载空明细结算单。 <span class="merchant-en" lang="en">Export is available once all three months are locked for the selected settlement entity, even when this partner had no activity. Zero-amount details are omitted. An empty statement can still be downloaded when the quarter has no income.</span></p>
       </header>
       <div class="merchant-export-body">
         <div class="merchant-export-fields">
@@ -2505,6 +2508,16 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
       return visible;
     }
 
+    function lockedSubjectPeriods() {
+      const periods = new Set();
+      for (const [id, batch] of Object.entries(getPeriods())) {
+        if (batch.status !== 'locked') continue;
+        const period = batch.period ?? id.split('#', 1)[0];
+        if (batch.rows.some(row => (row.subject || 'storymatrix') === settlementSubject)) periods.add(period);
+      }
+      return periods;
+    }
+
     function showBilingual(element, [chinese, english]) {
       const translation = document.createElement('span');
       translation.className = 'merchant-en';
@@ -2516,7 +2529,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
     const englishMonth = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' });
     const monthNames = Array.from({ length: 12 }, (_, month) => englishMonth.format(Date.UTC(2026, month, 1)));
     const bookTitle = ['书籍名', 'Book Title'];
-    const revenueShare = [settlementAmountLabel, 'Revenue Share (Before Minimum Guarantee Offset)'];
+    const revenueShare = [settlementAmountLabel, 'Settlement Amount'];
     const currencyPending = ['币种待确认', 'Currency Pending'];
 
     function periodLabels(period) {
@@ -2536,12 +2549,11 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
       return Array.from({ length: 3 }, (_, index) => year + '-' + String(firstMonth + index).padStart(2, '0'));
     }
 
-    function quarterSettlement(visible, year, quarter) {
+    function quarterSettlement(visible, year, quarter, lockedPeriods = lockedSubjectPeriods()) {
       return quarterMonths(year, quarter).map(period => {
         const entries = visible.get(period) ?? [];
-        let state = 'ready';
-        if (!entries.length) state = 'missing';
-        else if (entries.some(entry => !/^[A-Z]{3}$/.test(entry.currency ?? ''))) state = 'currency';
+        let state = lockedPeriods.has(period) ? 'ready' : 'missing';
+        if (state === 'ready' && entries.some(entry => !/^[A-Z]{3}$/.test(entry.currency ?? ''))) state = 'currency';
         return { period, entries, state };
       });
     }
@@ -2558,16 +2570,17 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
       const months = quarterSettlement(visible, exportYear.value, Number(exportQuarter.value));
       const labels = {
         ready: ['已发布', 'Published'],
+        empty: ['已锁账，无合作', 'Locked, no activity'],
         missing: ['尚未发布', 'Not Published'],
         currency: currencyPending
       };
-      exportMonths.replaceChildren(...months.map(({ period, state }) => {
+      exportMonths.replaceChildren(...months.map(({ period, entries, state }) => {
         const item = document.createElement('li');
         item.dataset.state = state;
         const month = document.createElement('span');
         showBilingual(month, periodLabels(period));
         const status = document.createElement('span');
-        showBilingual(status, labels[state]);
+        showBilingual(status, state === 'ready' && !entries.length ? labels.empty : labels[state]);
         item.append(month, status);
         return item;
       }));
@@ -2576,15 +2589,16 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
 
     function openQuarterExport() {
       const visible = visibleSettlement();
+      const lockedPeriods = lockedSubjectPeriods();
       const today = new Date();
-      const latestPeriod = visible.keys().next().value;
-      const years = [...new Set([...visible.keys()].map(period => period.slice(0, 4)))];
+      const latestPeriod = [...lockedPeriods].sort().reverse()[0];
+      const years = [...new Set([...lockedPeriods].map(period => period.slice(0, 4)))];
       if (!years.length) years.push(String(today.getFullYear()));
       exportYear.replaceChildren(...years.map(year => new Option(periodLabels(year).join(' / '), year)));
       const year = years[0];
       const latestMonth = latestPeriod ? Number(latestPeriod.slice(5)) : today.getMonth() + 1;
       const latestReady = [4, 3, 2, 1].find(quarter =>
-        quarterSettlement(visible, year, quarter).every(month => month.state === 'ready'));
+        quarterSettlement(visible, year, quarter, lockedPeriods).every(month => month.state === 'ready'));
       exportQuarter.value = String(latestReady ?? Math.ceil(latestMonth / 3));
       setExportFeedback();
       picker.open = false;
@@ -2630,7 +2644,13 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
 
       const account = accountSelect.value;
       const partnerName = accountSelect.selectedOptions[0].dataset.merchantName;
-      const rows = months.flatMap(({ period, entries }) => entries.map(entry => ({ period, ...entry })));
+      const allRows = months.flatMap(({ period, entries }) => entries.map(entry => ({ period, ...entry })));
+      const parseAmountCents = (amount) => {
+        const match = /^(-?\d+)(?:\.(\d{1,2}))?$/.exec(String(amount).trim());
+        return match ? BigInt(match[1] + (match[2] ?? '').padEnd(2, '0')) : null;
+      };
+      const rows = allRows.filter(row => parseAmountCents(row.amount) !== 0n);
+      const noIncome = rows.length === 0;
       exporting = true;
       exportDownload.disabled = true;
       exportDownload.setAttribute('aria-busy', 'true');
@@ -2647,7 +2667,9 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, template 
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setExportFeedback(['Excel 文件已生成。', 'Excel file generated.']);
+        setExportFeedback(noIncome
+          ? ['本季度没有收入，已生成空明细结算单。', 'No income in this quarter. An empty statement was generated.']
+          : ['Excel 文件已生成。', 'Excel file generated.']);
       } catch {
         setExportFeedback(['导出失败，请重试。', 'Export failed. Try again.'], true);
       } finally {
