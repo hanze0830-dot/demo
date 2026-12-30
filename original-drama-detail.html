@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原始片库 · 短剧详情</title>
+<style>
+:root {
+  --ui-primary:#0da3a0; --ui-primary-hover:#098e8b; --ui-primary-soft:#edf8f6;
+  --ui-text-primary:#304d63; --ui-text-secondary:#536c7c; --ui-text-muted:#94a3b2;
+  --ui-page-bg:#f2f5f8; --ui-surface:#fff; --ui-border:#dbe4ed; --ui-sidebar-bg:#293446;
+  --ui-success:#348c70; --ui-gold:#b0914e; --ui-gold-bg:#faf5e9; --ui-danger:#b45e65;
+  --ui-focus-color:rgba(13,163,160,.12); --ui-shadow-soft:rgba(41,52,70,.03);
+  --ui-shadow-float:rgba(41,52,70,.12); --ui-shadow-modal:rgba(41,52,70,.2);
+  --ui-font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  --ui-font-mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box} html,body{height:100%;margin:0} body{font-family:var(--ui-font-sans);font-size:13px;color:var(--ui-text-secondary);background:var(--ui-page-bg)}
+button{font:inherit;cursor:pointer} button:focus-visible{outline:2px solid var(--ui-primary);outline-offset:2px}
+.shell{display:grid;grid-template-columns:200px minmax(0,1fr);height:100vh;min-width:0;overflow:hidden}.sidebar{background:var(--ui-sidebar-bg);color:#fff;display:flex;flex-direction:column;min-height:0}.profile{height:82px;padding:17px 14px;display:flex;gap:10px;align-items:center}.profile-mark{width:35px;height:35px;border-radius:10px;background:linear-gradient(145deg,#5b7fff,#0da3a0);display:grid;place-items:center;font-weight:700;font-size:18px}.profile strong{display:block;font-size:13px;line-height:20px}.profile small{display:block;color:rgba(255,255,255,.58);font-size:10px;line-height:16px}.side-nav{overflow:auto;padding:5px 6px 18px}.side-group,.side-leaf{display:flex;align-items:center;gap:9px;min-height:36px;border-radius:7px;padding:0 11px;color:rgba(255,255,255,.65);font-size:12px;text-decoration:none}.side-group{font-weight:500}.side-group.active{background:rgba(255,255,255,.08);color:#fff}.side-group.active .side-icon,.side-leaf.active .side-icon{color:var(--ui-primary)}.side-leaf{padding-left:36px;min-height:34px}.side-leaf.active{background:rgba(13,163,160,.2);color:#fff;font-weight:500}.side-icon{width:15px;text-align:center;color:rgba(255,255,255,.45)}.chevron{margin-left:auto;color:rgba(255,255,255,.45)}
+.main{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}.topbar{height:48px;background:#fff;border-bottom:1px solid var(--ui-border);display:flex;align-items:center;padding:0 16px;gap:16px;flex-shrink:0}.menu-btn,.top-tool,.tab-btn{border:0;background:transparent;color:var(--ui-text-secondary)}.menu-btn{width:32px;height:32px;border-radius:6px;color:var(--ui-primary);font-size:19px}.menu-btn:hover,.top-tool:hover{background:var(--ui-primary-soft);color:var(--ui-primary-hover)}.top-tabs{display:flex;align-items:stretch;height:100%;gap:2px}.top-tab{border:0;border-left:1px solid transparent;border-right:1px solid transparent;background:transparent;padding:0 13px;color:var(--ui-text-muted);font-size:12px}.top-tab.active{background:var(--ui-page-bg);border-color:var(--ui-border);color:var(--ui-text-primary);font-weight:550}.top-tools{margin-left:auto;display:flex;align-items:center;gap:12px}.top-tool{font-size:12px;padding:6px 8px;border-radius:5px}.content{flex:1 1 auto;min-height:0;overflow:auto;padding:0}.detail-shell{width:100%;height:100%;margin:0}.detail-window{background:var(--ui-surface);border:0;border-radius:0;box-shadow:none;overflow:hidden;min-height:100%;height:100%;display:flex;flex-direction:column}.detail-head{flex:0 0 48px;border-bottom:1px solid var(--ui-border);display:flex;align-items:center;justify-content:space-between;padding:0 18px}.detail-head h1{font-size:14px;line-height:21px;font-weight:600;color:var(--ui-text-primary);margin:0}.head-actions{display:flex;gap:4px}.head-actions button{width:28px;height:28px;border:1px solid transparent;background:transparent;border-radius:5px;color:var(--ui-text-muted);font-size:16px}.head-actions button:hover{background:var(--ui-primary-soft);color:var(--ui-primary-hover)}
+.module-tabs{display:flex;align-items:flex-end;gap:2px;flex:0 0 48px;padding:0 18px;border-bottom:1px solid var(--ui-border);overflow:auto}.module-tab{height:48px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--ui-text-secondary);padding:0 16px;font-size:12px;white-space:nowrap}.module-tab:hover{color:var(--ui-primary-hover);background:var(--ui-primary-soft)}.module-tab.active{background:var(--ui-primary-soft);color:var(--ui-primary);font-weight:550;border-bottom-color:var(--ui-primary)}
+.detail-body{flex:1 1 auto;min-height:0;overflow:auto;padding:18px 24px 28px;background:var(--ui-page-bg)}.hero-card,.info-card{background:#fff;border:1px solid var(--ui-border);border-radius:9px;box-shadow:0 2px 5px var(--ui-shadow-soft)}.hero-card{display:grid;grid-template-columns:clamp(180px, 21vw, 240px) minmax(0,1fr);gap:22px;padding:18px 22px;margin-bottom:16px}.cover{width:100%;aspect-ratio:3/4;position:relative;border:1px solid var(--ui-border);border-radius:6px;overflow:hidden;background:var(--ui-page-bg)}.cover img{position:relative;z-index:1;width:100%;height:100%;display:block;object-fit:cover}.cover-fallback{position:absolute;inset:0;display:flex;align-items:flex-end;padding:14px 12px;background:linear-gradient(155deg,#31485d 0%,#6e7f8b 48%,#d6a35c 100%);color:#fff;font-size:13px;line-height:19px;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.24)}.hero-copy{min-width:0;padding:3px 0}.eyebrow{font-size:11px;line-height:18px;color:var(--ui-text-muted);margin:0 0 8px}.hero-title{font-size:21px;line-height:30px;color:var(--ui-text-primary);font-weight:600;margin:0 0 8px}.hero-subtitle{font-size:12px;line-height:20px;color:var(--ui-text-secondary);margin:0 0 14px}.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 24px;border-top:1px solid var(--ui-border);padding-top:14px}.summary-item dt{font-size:11px;line-height:18px;color:var(--ui-text-muted);margin:0 0 3px}.summary-item dd{margin:0;color:var(--ui-text-primary);font-size:13px;line-height:20px;min-height:20px}.id-value{font-family:var(--ui-font-mono);font-size:11px;color:var(--ui-text-muted)}.status,.rating{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;line-height:18px;border-radius:5px;border:1px solid var(--ui-border);font-size:11px;font-weight:500}.status{color:var(--ui-success);background:var(--ui-primary-soft)}.status:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ui-success)}.rating{min-width:27px;justify-content:center;font-size:12px;font-weight:600;color:var(--ui-success);background:var(--ui-primary-soft)}
+.info-card{padding:20px 22px 4px;margin-bottom:16px}.card-heading{display:flex;align-items:center;gap:10px;margin:0 0 6px;color:var(--ui-text-primary);font-size:16px;line-height:26px;font-weight:600}.card-heading:before{content:"";width:3px;height:18px;border-radius:2px;background:var(--ui-primary)}.card-desc{font-size:12px;line-height:20px;color:var(--ui-text-muted);margin:0 0 18px}.field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:34px}.field{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;align-items:start;min-height:52px;margin-bottom:18px}.field.wide{grid-column:1/-1}.field-label{font-size:13px;line-height:20px;color:var(--ui-text-secondary);font-weight:500;padding-top:1px}.field-value{font-size:13px;line-height:20px;color:var(--ui-text-primary);min-width:0;overflow-wrap:anywhere}.field-value.muted{color:var(--ui-text-muted)}.field-value.mono{font-family:var(--ui-font-mono);font-size:11px;color:var(--ui-text-muted)}.tags{display:flex;flex-wrap:wrap;gap:6px}.tag-set{min-width:0}.tag-set-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.tag-count{font-size:11px;line-height:18px;color:var(--ui-text-muted)}.tag-toggle{border:0;background:transparent;color:var(--ui-primary);font-size:11px;line-height:18px;padding:0 2px;border-radius:4px}.tag-toggle:hover{color:var(--ui-primary-hover);background:var(--ui-primary-soft)}.tag-box{max-height:98px;overflow:auto;padding:4px;border:1px solid var(--ui-border);border-radius:5px;background:var(--ui-page-bg);scrollbar-width:thin}.tag-box .tags{padding:2px}.tag-box.expanded{max-height:none}.tag{display:inline-flex;align-items:center;min-height:25px;padding:3px 8px;border:1px solid var(--ui-border);border-radius:4px;background:var(--ui-primary-soft);color:var(--ui-primary);font-size:11px;line-height:17px}.tag.neutral{background:var(--ui-page-bg);color:var(--ui-text-secondary)}.tag.gold{background:var(--ui-gold-bg);color:var(--ui-gold)}.long-text{padding:10px 12px;border:1px solid var(--ui-border);border-radius:5px;background:var(--ui-page-bg);color:var(--ui-text-secondary);line-height:23px;min-height:64px}.section-divider{height:1px;background:var(--ui-border);grid-column:1/-1;margin:0 0 18px}.empty-value{color:var(--ui-text-muted)}
+.footer{flex:0 0 66px;border-top:1px solid var(--ui-border);display:flex;justify-content:flex-end;align-items:center;padding:0 22px;background:#fff}.footer button{height:40px;min-width:100px;border-radius:5px;padding:0 18px;border:1px solid var(--ui-border);background:#fff;color:var(--ui-text-secondary);font-size:13px;font-weight:500}.footer button:hover{background:var(--ui-primary-soft);color:var(--ui-primary-hover)}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:11px 18px;border-radius:7px;background:var(--ui-sidebar-bg);color:#fff;font-size:12px;line-height:18px;box-shadow:0 8px 28px var(--ui-shadow-float);opacity:0;pointer-events:none;transition:opacity .18s}.toast.show{opacity:1}.closed{display:none}.reopen{position:fixed;left:calc(50% - 60px);top:50%;height:40px;min-width:120px;border:1px solid var(--ui-border);border-radius:5px;background:#fff;color:var(--ui-primary);font-weight:500}
+@media(max-width:1180px){.content{padding:0}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.field.wide{grid-column:1/-1}}
+@media(max-width:760px){.shell{grid-template-columns:64px minmax(0,1fr);min-width:0}.profile{justify-content:center;padding:16px 0}.profile-copy,.side-group span:not(.side-icon),.side-leaf span:not(.side-icon),.chevron{display:none}.side-nav{padding:5px}.side-group,.side-leaf{justify-content:center;padding:0}.content{padding:0}.hero-card{grid-template-columns:144px minmax(0,1fr);gap:14px;padding:14px}.hero-title{font-size:18px;line-height:26px}.summary-grid{gap:10px 14px}.detail-body{padding:12px}.info-card{padding:18px 14px 2px}.field-grid{grid-template-columns:1fr}.field.wide{grid-column:auto}.field{grid-template-columns:92px minmax(0,1fr);gap:8px}.top-tools{display:none}}
+@media(max-width:520px){
+  .hero-card{grid-template-columns:minmax(0,1fr)}
+  .cover{max-width:180px;justify-self:center}
+  .summary-grid{grid-template-columns:1fr}
+  .field{grid-template-columns:1fr}
+  .top-tabs{overflow:auto;white-space:nowrap}
+}
+.summary-item dd{overflow-wrap:anywhere}
+.summary-item dd.id-value{font-size:11px;font-variant-numeric:tabular-nums}
+.basic-info{border:1px solid var(--ui-border);border-radius:5px;background:var(--ui-surface)}
+.basic-info summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:4px;background:var(--ui-page-bg);color:var(--ui-text-primary);font-size:12px;line-height:20px;font-weight:500;cursor:pointer;list-style:none}
+.basic-info summary::-webkit-details-marker{display:none}
+.basic-info summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 4px 4px 0}
+.basic-info[open] summary::after{transform:rotate(225deg);margin-top:8px}
+.basic-info summary:hover{background:var(--ui-primary-soft);color:var(--ui-primary-hover)}
+.basic-info summary:focus-visible{outline:2px solid var(--ui-primary);outline-offset:2px}
+.basic-info>.field-grid{padding:20px 22px 4px}
+.field-value.tags>.tag{border-radius:3px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="主导航">
+    <div class="profile"><div class="profile-mark">D</div><div class="profile-copy"><strong>演示账号</strong><small>内容中台 · 示例数据</small></div></div>
+    <nav class="side-nav">
+      <div class="side-group"><span class="side-icon">▦</span><span>系统管理</span><span class="chevron">›</span></div>
+      <div class="side-group active"><span class="side-icon">▣</span><span>海外内容中台</span><span class="chevron">⌄</span></div>
+      <div class="side-group"><span class="side-icon">□</span><span>内容管理</span><span class="chevron">⌄</span></div>
+      <a class="side-leaf active" href="#"><span class="side-icon">•</span><span>原始片库</span></a>
+      <a class="side-leaf" href="#"><span>无字幕片库</span></a><a class="side-leaf" href="#"><span>短剧资产库</span></a><a class="side-leaf" href="#"><span>字幕提取翻译</span></a><a class="side-leaf" href="#"><span>字幕合成</span></a><a class="side-leaf" href="#"><span>内容安全审核</span></a><a class="side-leaf" href="#"><span>短剧预约管理</span></a>
+      <div class="side-group"><span class="side-icon">◇</span><span>便捷工具</span><span class="chevron">›</span></div><div class="side-group"><span class="side-icon">◇</span><span>运营配置</span><span class="chevron">›</span></div><div class="side-group"><span class="side-icon">◇</span><span>系统设置</span><span class="chevron">›</span></div>
+    </nav>
+  </aside>
+  <main class="main">
+    <header class="topbar"><button class="menu-btn" aria-label="收起菜单">☰</button><div class="top-tabs"><button class="top-tab">首页</button><button class="top-tab active">原始片库 ×</button><button class="top-tab">短剧审核 ×</button></div><div class="top-tools"><button class="top-tool">⇩ 下载中心</button><button class="top-tool">☷ 技术反馈</button><button class="top-tool">☾ 主题</button><button class="top-tool">退出</button></div></header>
+    <div class="content"><div class="detail-shell" id="detailShell">
+      <section class="detail-window" aria-label="短剧详情">
+        <header class="detail-head"><h1>短剧详情</h1><div class="head-actions"><button type="button" data-action="minimize" aria-label="最小化">—</button><button type="button" data-action="maximize" aria-label="最大化或还原">□</button><button type="button" data-action="close" aria-label="关闭">×</button></div></header>
+        <nav class="module-tabs" aria-label="短剧详情页签" role="tablist">
+          <button class="module-tab active" role="tab" aria-selected="true">短剧信息</button><button class="module-tab" role="tab">版权</button><button class="module-tab" role="tab">原始配置</button><button class="module-tab" role="tab">附件</button><button class="module-tab" role="tab">剧集</button><button class="module-tab" role="tab">演员信息</button><button class="module-tab" role="tab">父子关系</button><button class="module-tab" role="tab">系列关系</button>
+        </nav>
+        <div class="detail-body">
+          <section class="hero-card">
+            <div class="cover"><div class="cover-fallback" aria-hidden="true">Merry Christmas,<br>Payment Declined</div><img src="https://hwresali.ikyuedu.com/data/cppartner/4x2/42x0/420x0/42000041246/42000041246.jpg?t=1798511783764" alt="短剧封面" onerror="this.style.display='none'"></div>
+            <div class="hero-copy"><h2 class="hero-title">Merry Christmas, Payment Declined</h2><p class="hero-subtitle">Merry Christmas, Payment Declined（英语仿真人剧）</p><dl class="summary-grid">
+                <div class="summary-item"><dt>短剧 ID</dt><dd class="id-value">42000000001</dd></div>
+                <div class="summary-item"><dt>原版短剧 ID</dt><dd class="id-value">42000000001</dd></div>
+                <div class="summary-item"><dt>总集数</dt><dd>45 集</dd></div>
+                <div class="summary-item"><dt>免费集数</dt><dd>9 集</dd></div>
+                <div class="summary-item"><dt>剧集总时长</dt><dd>53m51s</dd></div>
+                <div class="summary-item"><dt>集均时长</dt><dd>1m11s</dd></div>
+                <div class="summary-item"><dt>质量评级</dt><dd><span class="rating">A</span></dd></div>
+                <div class="summary-item"><dt>断更状态</dt><dd>正常</dd></div>
+                <div class="summary-item"><dt>主角</dt><dd>Camille Hale, Loretta Hale</dd></div>
+                <div class="summary-item"><dt>上架时间</dt><dd>2026-12-18</dd></div>
+                <div class="summary-item"><dt>授权设置</dt><dd>按原版剧 CP 授权期限计算</dd></div>
+              </dl></div>
+          </section>
+          <section class="info-card"><h2 class="card-heading">上架与版权</h2><p class="card-desc">上架时间、版权范围和签约信息</p><div class="field-grid">
+            <div class="field"><div class="field-label">付费上架时间</div><div class="field-value">2026-12-15</div></div><div class="field"><div class="field-label">免费上架时间</div><div class="field-value">2026-12-15</div></div><div class="field"><div class="field-label">版权生效范围</div><div class="field-value"><div class="tags"><span class="tag neutral">0</span><span class="tag neutral">1</span><span class="tag neutral">2</span></div></div></div>
+            <div class="field"><div class="field-label">是否首发</div><div class="field-value">二轮</div></div><div class="field"><div class="field-label">首发平台</div><div class="field-value"><div class="tags"><span class="tag">点众</span><span class="tag">新阅</span></div></div></div><div class="field"><div class="field-label">签约主体</div><div class="field-value">示例影视有限公司</div></div>
+            <div class="field"><div class="field-label">保底金</div><div class="field-value">500 美金</div></div><div class="field"><div class="field-label">广告支持</div><div class="field-value">否</div></div><div class="field"><div class="field-label">制作机构</div><div class="field-value muted">—</div></div>
+          </div></section>
+          <section class="info-card"><h2 class="card-heading">内容信息</h2><p class="card-desc">分类、标签及剧情文本</p><div class="field-grid">
+            <div class="field"><div class="field-label">2.0分类</div><div class="field-value"><div class="tag-set" data-tag-set><div class="tag-set-head"><span class="tag-count">共 3 个</span><button class="tag-toggle" type="button" data-tag-toggle hidden>展开全部</button></div><div class="tag-box"><div class="tags"><span class="tag">Overseas Short Drama</span><span class="tag">Overseas Short Drama</span><span class="tag">Overseas Short Drama</span></div></div></div></div></div><div class="field"><div class="field-label">3.0标签</div><div class="field-value"><div class="tag-set" data-tag-set><div class="tag-set-head"><span class="tag-count">共 8 个</span><button class="tag-toggle" type="button" data-tag-toggle hidden>展开全部</button></div><div class="tag-box"><div class="tags"><span class="tag">Modern</span><span class="tag">Strong Female Lead</span><span class="tag">Counterattack</span><span class="tag">Betrayal</span><span class="tag">Family Intrigue</span><span class="tag">Independent Woman</span><span class="tag">Strong-Willed</span><span class="tag">Justice Served</span></div></div></div></div></div><div class="field"><div class="field-label">主分类</div><div class="field-value muted">—</div></div>
+            <div class="field wide">
+              <div class="field-label">标记</div>
+              <div class="field-value tags">
+                <span class="tag">引入</span>
+                <span class="tag">海外原创</span>
+                <span class="tag">漫剧</span>
+                <span class="tag">仿真人剧</span>
+                <span class="tag">英语</span>
+                <span class="tag">美国</span>
+                <span class="tag">AI</span>
+                <span class="tag">字幕剧</span>
+              </div>
+            </div>
+            <div class="field wide"><div class="field-label">简介</div><div class="field-value"><div class="long-text">On Christmas Eve, her mother-in-law hangs stockings for every grandchild but Camille's five-year-old. Camille, the nurse who has quietly paid the family's bills for seven years, cancels Maui and turns off every autopay. Now they find out what that cost.</div></div></div>
+            <div class="field wide"><div class="field-label">在故事中的描述</div><div class="field-value muted">—</div></div><div class="field"><div class="field-label">点众备案号</div><div class="field-value muted">—</div></div><div class="field"><div class="field-label">备注</div><div class="field-value muted">—</div></div>
+          </div></section>
+          <details class="basic-info">
+            <summary>基础信息</summary>
+            <div class="field-grid">
+            <div class="field"><div class="field-label">作者</div><div class="field-value muted">—</div></div><div class="field"><div class="field-label">短剧别名</div><div class="field-value">Merry Christmas, Payment Declined（英语仿真人剧）</div></div>
+            <div class="field"><div class="field-label">男主演</div><div class="field-value muted">—</div></div><div class="field"><div class="field-label">女主演</div><div class="field-value muted">—</div></div>
+            <div class="field"><div class="field-label">编剧</div><div class="field-value muted">—</div></div><div class="field"><div class="field-label">制作人</div><div class="field-value muted">—</div></div>
+            <div class="field"><div class="field-label">导演</div><div class="field-value muted">—</div></div><div class="field"><div class="field-label">短剧名称(合规版)</div><div class="field-value muted">—</div></div>
+            </div>
+          </details>
+        </div>
+        <footer class="footer"><button type="button" data-action="close">关闭</button></footer>
+      </section>
+    </div><button class="reopen closed" id="reopen" type="button">重新打开详情</button></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const shell=document.getElementById('detailShell');
+const toast=document.getElementById('toast');
+const reopen=document.getElementById('reopen');
+let toastTimer;
+function showToast(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2200)}
+document.querySelectorAll('.module-tab').forEach((tab,index)=>tab.addEventListener('click',()=>{document.querySelectorAll('.module-tab').forEach(item=>{item.classList.toggle('active',item===tab);item.setAttribute('aria-selected',String(item===tab))});if(index>0)showToast('当前 Demo 聚焦「短剧信息」第一页面，其他页签保留入口。')}));
+document.querySelectorAll('[data-action="maximize"]').forEach(button=>button.addEventListener('click',()=>{document.body.classList.toggle('maximized');const active=document.body.classList.contains('maximized');document.querySelector('.detail-window').style.borderRadius='0';document.querySelector('.detail-window').style.minHeight='100%';showToast(active?'已展开详情页':'已还原详情页')}));
+document.querySelectorAll('[data-action="minimize"]').forEach(button=>button.addEventListener('click',()=>showToast('最小化入口保留，Demo 不改变页面数据。')));
+document.querySelectorAll('[data-action="close"]').forEach(button=>button.addEventListener('click',()=>{shell.classList.add('closed');reopen.classList.remove('closed');showToast('已关闭短剧详情')}));
+reopen.addEventListener('click',()=>{shell.classList.remove('closed');reopen.classList.add('closed');showToast('已重新打开短剧详情')});
+document.querySelectorAll('[data-tag-set]').forEach(set=>{const box=set.querySelector('.tag-box');const toggle=set.querySelector('[data-tag-toggle]');if(box.scrollHeight>box.clientHeight+1){toggle.hidden=false;toggle.addEventListener('click',()=>{const expanded=box.classList.toggle('expanded');toggle.textContent=expanded?'收起':'展开全部';toggle.setAttribute('aria-expanded',String(expanded))})}});
+</script>
+</body>
+</html>
