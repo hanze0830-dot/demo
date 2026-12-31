@@ -267,7 +267,7 @@
     .merchant-export-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
     body:has(.merchant-export-dialog[open]) { overflow: hidden; }
     .merchant-export-dialog > header { padding: 20px 24px 16px; border-bottom: 1px solid var(--merchant-line); }
-    .merchant-export-dialog h2 { margin: 0 0 4px; font-size: 17px; line-height: 26px; }
+    .merchant-export-dialog h2 { margin: 0; font-size: 17px; line-height: 26px; }
     .merchant-export-dialog p { margin: 0; color: #60656d; font-size: 12px; }
     .merchant-export-body { min-height: 0; overflow: auto; padding: 16px 24px; }
     .merchant-export-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr); gap: 12px; }
@@ -1876,10 +1876,9 @@ document.addEventListener("DOMContentLoaded", () => {
         </section>
       </main>
     </div>
-    <dialog class="merchant-export-dialog" id="merchant-export-dialog" aria-labelledby="merchant-export-title" aria-describedby="merchant-export-description">
+    <dialog class="merchant-export-dialog" id="merchant-export-dialog" aria-labelledby="merchant-export-title">
       <header>
         <h2 id="merchant-export-title">导出季度结算单 <span class="merchant-en" lang="en">Export Quarterly Statement</span></h2>
-        <p id="merchant-export-description">当前主体三个月均已锁账即可导出。无合作月份和零金额明细省略，按币种分别生成结算单。 <span class="merchant-en" lang="en">Export after all three months are locked. Months without activity and zero amounts are omitted. Each currency gets a separate statement.</span></p>
       </header>
       <div class="merchant-export-body">
         <div class="merchant-export-fields">
