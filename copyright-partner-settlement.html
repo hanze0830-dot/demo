@@ -1919,7 +1919,7 @@ const statementTemplate = {
   columnWidths: ["14", "43.1057692307692", "61.2115384615385", "31.125"],
   sheetFormat: '<sheetFormatPr defaultColWidth="9" defaultRowHeight="16.8"/>',
   blockRows(startRow) {
-    const fixedRows = [[0, "32", [["A", "10", "我公司对上述结算信息无异议，并声明自上述结算周期以前的结算账单均结算完毕。特此声明。"], ["B", "11", null], ["C", "11", null], ["D", "12", null]]], [1, "26", [["A", "13", null], ["B", "14", null], ["C", "15", null], ["D", "16", null]]], [2, "26", [["A", "13", null], ["B", "14", null], ["C", "14", null], ["D", "17", "（盖章-财务章或公章）"]]], [3, "26", [["A", "18", null], ["B", "19", null], ["C", "20", null], ["D", "21", "   年    月   日"]]], [5, null, [["A", "22", "【备注】"]]], [6, null, [["A", "22", "1、本结算确认书请加盖公章确认；"]]], [7, null, [["A", "23", "2、本结算确认函快递地址联系对应商务"]]], [8, null, [["A", "23", null]]], [9, null, [["A", "23", null]]], [10, null, [["A", "23", null]]]];
+    const fixedRows = [[0, "48", [["A", "10", "我公司对上述结算信息无异议，并声明自上述结算周期以前的结算账单均结算完毕。特此声明。\nWe confirm that we have no objections to the settlement information above and that all statements for periods before the above settlement period have been fully settled."], ["B", "11", null], ["C", "11", null], ["D", "12", null]]], [1, "26", [["A", "13", null], ["B", "14", null], ["C", "15", null], ["D", "16", null]]], [2, "40", [["A", "13", null], ["B", "14", null], ["C", "14", null], ["D", "17", "（盖章-财务章或公章）\n(Finance seal or company seal)"]]], [3, "40", [["A", "18", null], ["B", "19", null], ["C", "20", null], ["D", "21", "   年    月   日\nYear       Month       Day"]]], [5, "34", [["A", "22", "【备注】\nNotes"]]], [6, "34", [["A", "22", "1、本结算确认书请加盖公章确认；\n1. Please confirm this statement by affixing your company seal."]]], [7, "34", [["A", "23", "2、本结算确认函快递地址联系对应商务\n2. Please contact your business representative for the mailing address for this settlement confirmation."]]], [8, null, [["A", "23", null]]], [9, null, [["A", "23", null]]], [10, null, [["A", "23", null]]]];
     return fixedRows.map(([offset, height, cells]) => {
       const number = startRow + offset;
       const dimensions = height ? ' ht="' + height + '" customHeight="1"' : '';
@@ -2047,15 +2047,15 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, subject }
     return { value: formatCents(cents), s: total ? style.totalAmount : style.amount, format: 'number', formula };
   }
 
-  addRow(1, 28, [text(legalNames[subject], style.title), blank(style.title), blank(style.title), text(selectedYear + ' Q' + quarterNumber + ' 结算确认书', style.center)]);
+  addRow(1, 54, [text(legalNames[subject], style.title), blank(style.title), blank(style.title), text(selectedYear + ' Q' + quarterNumber + '\n结算确认书\nSettlement Confirmation', style.center)]);
   merges.push('A1:C1');
-  const partnerRowHeight = Math.max(22, 10 + 12 * Math.ceil(displayPartner.length / 46));
-  addRow(2, partnerRowHeight, [text('合作方名称', style.center), text(displayPartner, style.center), blank(style.center), blank(style.center)]);
+  const partnerRowHeight = Math.max(38, 10 + 12 * Math.ceil(displayPartner.length / 46));
+  addRow(2, partnerRowHeight, [text('合作方名称\nPartner Name', style.center), text(displayPartner, style.center), blank(style.center), blank(style.center)]);
   merges.push('B2:D2');
-  addRow(3, 22, ['月份', '分成项目', settlementAmountLabel, '币种'].map((label) => text(label, style.header)));
+  addRow(3, 38, ['月份\nMonth', '分成项目\nRevenue Share Item', '结算金额\nSettlement Amount', '币种\nCurrency'].map((label) => text(label, style.header)));
 
   if (!rowsForSummary.length) {
-    addRow(summaryFirstRow, 22, [text('本季度没有收入'), blank(style.text), blank(style.text), blank(style.text)]);
+    addRow(summaryFirstRow, 38, [text('本季度没有收入\nNo income in this quarter'), blank(style.text), blank(style.text), blank(style.text)]);
     merges.push('A4:D4');
   }
   rowsForSummary.forEach(({ period, currency, subtotal, month }, index) => {
@@ -2072,8 +2072,8 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, subject }
   quarterly.forEach(([currency, subtotal], index) => {
     const row = summaryLastRow + 1 + index;
     const formula = 'ROUND(SUMIF($D$' + summaryFirstRow + ':$D$' + summaryLastRow + ',D' + row + ',$C$' + summaryFirstRow + ':$C$' + summaryLastRow + '),2)';
-    addRow(row, 27, [
-      text('季度合计', style.total), blank(style.total),
+    addRow(row, 38, [
+      text('季度合计\nQuarterly Total', style.total), blank(style.total),
       amount(subtotal.cents, subtotal.magnitude <= excelCentsLimit, formula, true), text(currency, style.total)
     ]);
     merges.push('A' + row + ':B' + row);
@@ -2081,9 +2081,13 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, subject }
 
   sheetRows.push(...template.blockRows(confirmationRow));
   merges.push('A' + confirmationRow + ':D' + confirmationRow);
-  addRow(detailLabelRow, 24, [text('结算详情', style.header), blank(style.header), blank(style.header), blank(style.header), blank(style.header)]);
+  for (const offset of [5, 6, 7]) {
+    const row = confirmationRow + offset;
+    merges.push('A' + row + ':D' + row);
+  }
+  addRow(detailLabelRow, 38, [text('结算详情\nSettlement Details', style.header), blank(style.header), blank(style.header), blank(style.header), blank(style.header)]);
   merges.push('A' + detailLabelRow + ':E' + detailLabelRow);
-  addRow(detailLabelRow + 1, 24, ['时间', '合作方名称', '短剧名称', settlementAmountLabel, '币种'].map((label) => text(label, style.header)));
+  addRow(detailLabelRow + 1, 38, ['时间\nPeriod', '合作方名称\nPartner Name', '短剧名称\nDrama Title', '结算金额\nSettlement Amount', '币种\nCurrency'].map((label) => text(label, style.header)));
   details.forEach(({ period, bookName, currency, cents }, index) => {
     const wraps = Math.max(1, Math.ceil(String(bookName).length / 25), Math.ceil(displayPartner.length / 18), Math.ceil(formatCents(cents, true).length / 28));
     addRow(firstDetailRow + index, Math.min(90, 10 + 12 * wraps), [
@@ -2120,14 +2124,25 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, subject }
     '<font>' + (bold ? '<b/>' : '') + '<sz val="' + size + '"/><color rgb="FF202020"/><name val="微软雅黑"/><family val="2"/></font>'
   );
   const cellStyles = [
-    xf(0, 0, 'left'), xf(1, 1, 'center', 0, true), xf(2, 2, 'center'), xf(0, 2, 'center'), xf(0, 2, 'left', 0, true),
-    xf(0, 2, 'right', 4), xf(0, 2, 'right', 49, true), xf(2, 2, 'center'), xf(2, 2, 'right', 4), xf(2, 2, 'right', 49, true)
+    xf(0, 0, 'left'), xf(1, 1, 'center', 0, true), xf(2, 2, 'center', 0, true), xf(0, 2, 'center', 0, true), xf(0, 2, 'left', 0, true),
+    xf(0, 2, 'right', 4), xf(0, 2, 'right', 49, true), xf(2, 2, 'center', 0, true), xf(2, 2, 'right', 4), xf(2, 2, 'right', 49, true)
   ];
   // Keep the original style IDs for the template rows and append the styles for generated cells.
   for (const [group, entries] of [[templateFonts, fonts], [templateBorders, borders], [templateCellStyles, cellStyles]]) {
     const extra = new DOMParser().parseFromString('<styles xmlns="' + spreadsheet + '">' + entries.join('') + '</styles>', 'application/xml');
     group.append(...extra.documentElement.children);
     group.setAttribute('count', String(group.childElementCount));
+  }
+  for (const index of [17, 21, 22, 23]) {
+    const cellStyle = templateCellStyles.children[index];
+    let alignment = cellStyle.querySelector('alignment');
+    if (!alignment) {
+      alignment = templateStyles.createElementNS(spreadsheet, 'alignment');
+      cellStyle.append(alignment);
+    }
+    cellStyle.setAttribute('applyAlignment', '1');
+    alignment.setAttribute('wrapText', '1');
+    alignment.setAttribute('vertical', 'center');
   }
   const stylesXml = new XMLSerializer().serializeToString(templateStyles);
 
@@ -2142,7 +2157,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, subject }
     '_rels/.rels': xmlHead + '<Relationships xmlns="' + packageRels + '"><Relationship Id="rId1" Type="' +
       officeRels + '/officeDocument" Target="xl/workbook.xml"/></Relationships>',
     'xl/workbook.xml': xmlHead + '<workbook xmlns="' + spreadsheet + '" xmlns:r="' + officeRels + '">' +
-      '<bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="季度结算单" sheetId="1" r:id="rId1"/></sheets>' +
+      '<bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="季度结算单 Quarterly Statement" sheetId="1" r:id="rId1"/></sheets>' +
       '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>',
     'xl/_rels/workbook.xml.rels': xmlHead + '<Relationships xmlns="' + packageRels + '">' +
       '<Relationship Id="rId1" Type="' + officeRels + '/worksheet" Target="worksheets/sheet1.xml"/>' +
