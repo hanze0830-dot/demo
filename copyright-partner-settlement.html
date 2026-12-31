@@ -2120,8 +2120,8 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, subject }
   }
   const allEdges = ['left', 'right', 'top', 'bottom'];
   const borders = [[], ['top', 'bottom'], allEdges].map(border);
-  const fonts = [[11, false], [14, false], [11, true]].map(([size, bold]) =>
-    '<font>' + (bold ? '<b/>' : '') + '<sz val="' + size + '"/><color rgb="FF202020"/><name val="微软雅黑"/><family val="2"/></font>'
+  const fonts = [11, 14, 11].map(size =>
+    '<font><sz val="' + size + '"/><color rgb="FF202020"/><name val="黑体"/><family val="2"/></font>'
   );
   const cellStyles = [
     xf(0, 0, 'left'), xf(1, 1, 'center', 0, true), xf(2, 2, 'center', 0, true), xf(0, 2, 'center', 0, true), xf(0, 2, 'left', 0, true),
@@ -2143,6 +2143,11 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, subject }
     cellStyle.setAttribute('applyAlignment', '1');
     alignment.setAttribute('wrapText', '1');
     alignment.setAttribute('vertical', 'center');
+  }
+  for (const font of templateFonts.children) {
+    font.querySelector('b')?.remove();
+    font.querySelector('scheme')?.remove();
+    font.querySelector('name').setAttribute('val', '黑体');
   }
   const stylesXml = new XMLSerializer().serializeToString(templateStyles);
 
