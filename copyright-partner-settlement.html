@@ -2064,7 +2064,7 @@ function makeQuarterSettlementXlsx({ partnerName, year, quarter, rows, subject }
     const rowEnd = firstDetailRow + month.end;
     const formula = 'ROUND(SUMIF($E$' + rowStart + ':$E$' + rowEnd + ',D' + row + ',$D$' + rowStart + ':$D$' + rowEnd + '),2)';
     addRow(row, 22, [
-      text(period, style.center), text(subject === 'storymatrix' ? '成品剧分成' : '应付', style.center),
+      text(period, style.center), text('成品剧分成', style.center),
       amount(subtotal.cents, subtotal.magnitude <= excelCentsLimit, formula), text(currency, style.center)
     ]);
   });
